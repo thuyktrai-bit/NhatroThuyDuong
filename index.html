@@ -159,54 +159,20 @@
       </div>
 
       <div id="authLoginBody" class="p-6 space-y-4">
-        <!-- Real Google Sign-In Container (rendered when Client ID configured) -->
-        <div id="googleRealBtnWrap" class="hidden flex justify-center"></div>
-
-        <!-- Primary Gmail / Google Button -->
-        <button type="button" onclick="promptGoogleMockSignIn()" class="w-full flex items-center justify-center gap-2.5 py-2.5 px-4 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 font-bold text-sm shadow-sm transition">
-          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24"><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/></svg>
-          Đăng nhập bằng Google / Gmail
-        </button>
-
-        <div class="relative flex py-1 items-center">
-          <div class="flex-grow border-t border-slate-200"></div>
-          <span class="flex-shrink mx-3 text-[11px] font-semibold uppercase text-slate-400">Hoặc Email / Mật khẩu</span>
-          <div class="flex-grow border-t border-slate-200"></div>
-        </div>
-
         <form id="emailLoginForm" class="space-y-3">
           <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Địa chỉ Gmail / Email</label>
-            <input id="loginEmailInput" type="email" required placeholder="vd: ngovanthanh.tdhouse@gmail.com" class="w-full text-sm border border-slate-300 rounded-xl px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Email</label>
+            <input id="loginEmailInput" type="email" required autocomplete="username" placeholder="Nhập địa chỉ email đã được cấp quyền" class="w-full text-sm border border-slate-300 rounded-xl px-3 py-2.5 bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
           </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Mật khẩu (tùy chọn với Gmail đã cấp quyền)</label>
-            <input id="loginPasswordInput" type="password" placeholder="Nhập mật khẩu nếu có" class="w-full text-sm border border-slate-300 rounded-xl px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Mật khẩu</label>
+            <input id="loginPasswordInput" type="password" required autocomplete="current-password" placeholder="Nhập mật khẩu" class="w-full text-sm border border-slate-300 rounded-xl px-3 py-2.5 bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
           </div>
           <div id="loginErrorMsg" class="hidden text-xs font-semibold text-rose-700 bg-rose-50 border border-rose-200 rounded-lg p-2.5"></div>
-          <button type="submit" class="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm shadow-sm transition">
+          <button id="btnLoginSubmit" type="submit" class="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm shadow-sm transition">
             Đăng nhập
           </button>
         </form>
-
-        <!-- Quick Demo Login Helpers -->
-        <div class="pt-2 border-t border-slate-200 space-y-2">
-          <div class="text-[11px] font-semibold text-slate-500 text-center">Đăng nhập nhanh để trải nghiệm phân quyền:</div>
-          <div class="grid grid-cols-2 gap-2">
-            <button type="button" onclick="loginWithEmail('ngovanthanh.tdhouse@gmail.com', '', 'demo')" class="px-2 py-2 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold hover:bg-emerald-100 transition">
-              Chủ trọ (OWNER)
-            </button>
-            <button type="button" onclick="loginDemoRole('MANAGER')" class="px-2 py-2 rounded-lg bg-indigo-50 border border-indigo-200 text-indigo-800 text-xs font-bold hover:bg-indigo-100 transition">
-              Quản lý (MANAGER)
-            </button>
-            <button type="button" onclick="loginDemoRole('STAFF')" class="px-2 py-2 rounded-lg bg-amber-50 border border-amber-200 text-amber-800 text-xs font-bold hover:bg-amber-100 transition">
-              Nhân viên (STAFF)
-            </button>
-            <button type="button" onclick="loginDemoTenant()" class="px-2 py-2 rounded-lg bg-sky-50 border border-sky-200 text-sky-800 text-xs font-bold hover:bg-sky-100 transition">
-              Khách thuê (TENANT)
-            </button>
-          </div>
-        </div>
       </div>
 
       <!-- UNAUTHORIZED SCREEN -->
@@ -1477,39 +1443,46 @@
 
     /** Tải dữ liệu từ Google Sheets bằng fetch() method GET */
     async function loadFromGoogleSheets() {
-      setCloudSyncStatus("saving", "Đang tải từ Sheets...");
+      setCloudSyncStatus("saving", "Đang tải dữ liệu...");
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 12000);
       try {
         const res = await fetch(GAS_API_URL + "?t=" + Date.now(), {
           method: "GET",
           redirect: "follow",
-          cache: "no-store"
+          cache: "no-store",
+          signal: ctrl.signal
         });
+        clearTimeout(timer);
         if (!res.ok) throw new Error("HTTP " + res.status);
         const text = await res.text();
         if (!text || text.trim() === "" || text.trim() === "{}" || text.trim() === "null") {
-          // Sheet trống: giữ dữ liệu khởi tạo mặc định và đồng bộ lần đầu lên Sheets
-          setCloudSyncStatus("saving", "Khởi tạo lên Sheets...");
-          await pushToGoogleSheetsNow();
+          setCloudSyncStatus("synced", "Sheet trống (dùng dữ liệu mặc định)");
           return;
         }
-        const parsed = JSON.parse(text);
+        let parsed;
+        try {
+          parsed = JSON.parse(text);
+        } catch (parseErr) {
+          throw new Error("Phản hồi không phải JSON hợp lệ");
+        }
         const candidate = (parsed && parsed.data && typeof parsed.data === "object") ? parsed.data : parsed;
         if (candidate && Array.isArray(candidate.rooms) && candidate.rooms.length > 0) {
           const migrated = DataStore.migrateToLatest(parsed);
           applyMigratedDataToState(migrated);
-          // Vẫn cache nhẹ bản mới nhất để mở offline không trắng màn hình
           DataStore.save(state);
           renderAll();
-          applyAuthRoute();
+          const ses = getSessionUser();
+          if (ses && ses.role === "TENANT") renderTenantPortal(ses);
           const hhmm = new Date().toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" });
           setCloudSyncStatus("synced", "Đã đồng bộ " + hhmm);
         } else {
-          // Nếu Sheet chưa có danh sách phòng hợp lệ, đẩy dữ liệu hiện có lên Sheets
-          await pushToGoogleSheetsNow();
+          setCloudSyncStatus("synced", "Đã kết nối (chưa có dữ liệu phòng trên Sheet)");
         }
       } catch (err) {
-        console.warn("[GAS GET] Fallback offline:", err);
-        setCloudSyncStatus("error", "Chưa kết nối Sheets (dùng tạm máy)");
+        clearTimeout(timer);
+        console.warn("[GAS GET] Fallback:", err);
+        setCloudSyncStatus("error", "Chưa tải được Sheets — bấm thử lại");
       }
     }
 
@@ -6222,7 +6195,7 @@
     ];
 
     const DEFAULT_AUTH_CONFIG = {
-      requireLogin: false,
+      requireLogin: true,
       googleClientId: "",
       adminEmails: [
         "ngovanthanh.tdhouse@gmail.com",
@@ -6347,24 +6320,7 @@
     }
 
     function initGoogleOAuthIfConfigured() {
-      const cid = state.authConfig && state.authConfig.googleClientId ? state.authConfig.googleClientId.trim() : "";
-      const wrap = document.getElementById("googleRealBtnWrap");
-      if (!wrap) return;
-      if (!cid || typeof google === "undefined" || !google.accounts || !google.accounts.id) {
-        wrap.classList.add("hidden");
-        return;
-      }
-      wrap.classList.remove("hidden");
-      google.accounts.id.initialize({
-        client_id: cid,
-        callback: (resp) => {
-          const payload = parseJwtPayload(resp.credential);
-          if (payload && payload.email) {
-            loginWithEmail(payload.email, "", "google", payload.name || "", payload.sub || null, payload.picture || "");
-          }
-        }
-      });
-      google.accounts.id.renderButton(wrap, { theme: "outline", size: "large", text: "signin_with", shape: "pill", width: 320 });
+      // Đã chuyển sang xác thực Email & Mật khẩu trực tiếp qua Google Apps Script
     }
 
     function resolveUserRoleByEmail(email) {
@@ -6535,11 +6491,14 @@
         const t = btn.dataset.tab;
         btn.classList.toggle("hidden", tabs[t] === false);
       });
-      // Update header badge
+      // Hide phân quyền / cài đặt hệ thống for MANAGER & STAFF (OWNER only)
       const btnAC = document.getElementById("btnOpenAccessControl");
-      if (btnAC) {
-        btnAC.classList.toggle("hidden", role !== "OWNER" && role !== "MANAGER");
-      }
+      if (btnAC) btnAC.classList.toggle("hidden", role !== "OWNER");
+      document.querySelectorAll('button[onclick*="openStaffModal"]').forEach(el => {
+        el.classList.toggle("hidden", role !== "OWNER");
+      });
+      const btnReset = document.getElementById("btnResetData");
+      if (btnReset) btnReset.classList.toggle("hidden", role !== "OWNER");
       if (role === "STAFF" && tabs[state.activeTab] === false) {
         switchTab("billing");
       }
@@ -6939,12 +6898,80 @@
       showToast("Đã gửi phản hồi cho khách thuê!");
     }
 
+    async function loginViaGoogleAppsScript(email, matKhau) {
+      const errEl = document.getElementById("loginErrorMsg");
+      const btn = document.getElementById("btnLoginSubmit");
+      if (errEl) { errEl.classList.add("hidden"); errEl.textContent = ""; }
+      const normEmail = String(email || "").trim().toLowerCase();
+      const pwd = String(matKhau || "");
+      if (!normEmail || !pwd) {
+        if (errEl) {
+          errEl.textContent = "Vui lòng nhập đầy đủ Email và Mật khẩu!";
+          errEl.classList.remove("hidden");
+        }
+        return;
+      }
+      if (btn) { btn.disabled = true; btn.textContent = "Đang kiểm tra đăng nhập..."; }
+      try {
+        const res = await fetch(GAS_API_URL, {
+          method: "POST",
+          redirect: "follow",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "login",
+            email: normEmail,
+            matKhau: pwd
+          })
+        });
+        const text = await res.text();
+        let data;
+        try {
+          data = JSON.parse(text);
+        } catch (e) {
+          throw new Error("Phản hồi từ máy chủ không hợp lệ.");
+        }
+        if (data && data.status === "success") {
+          const vaiTroRaw = String(data.vaiTro || data.role || "TENANT").toUpperCase();
+          const role = ["OWNER", "MANAGER", "STAFF", "TENANT"].includes(vaiTroRaw) ? vaiTroRaw : "TENANT";
+          const phongDuocXem = data.phongDuocXem || data.roomId || data.assigned_room_id || null;
+          const displayName = data.hoTen || data.name || normEmail.split("@")[0];
+          const sessionObj = {
+            email: data.email || normEmail,
+            name: displayName,
+            role,
+            vaiTro: role,
+            phongDuocXem,
+            assigned_room_id: phongDuocXem,
+            assigned_property_ids: Array.isArray(data.assigned_property_ids) ? data.assigned_property_ids : (role === "OWNER" ? (state.properties || DEFAULT_PROPERTIES).map(p => p.id) : ["PROP_A", "PROP_B", "PROP_K"]),
+            provider: "apps_script"
+          };
+          setSessionUser(sessionObj);
+          document.getElementById("loginPasswordInput").value = "";
+          applyAuthRoute();
+          showToast(role === "TENANT" ? `Xin chào khách thuê Phòng ${phongDuocXem || ''}!` : `Đăng nhập thành công (${role})`);
+          // Tải ngay toàn bộ dữ liệu phòng trọ mới nhất từ Google Sheets sau khi đăng nhập
+          await loadFromGoogleSheets();
+        } else {
+          if (errEl) {
+            errEl.textContent = (data && data.message) ? data.message : "Chưa được cấp quyền truy cập hoặc sai mật khẩu!";
+            errEl.classList.remove("hidden");
+          }
+        }
+      } catch (err) {
+        if (errEl) {
+          errEl.textContent = "Không thể kết nối máy chủ đăng nhập (" + (err.message || "lỗi mạng") + "). Vui lòng thử lại!";
+          errEl.classList.remove("hidden");
+        }
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = "Đăng nhập"; }
+      }
+    }
+
     document.getElementById("emailLoginForm").addEventListener("submit", (e) => {
       e.preventDefault();
-      loginWithEmail(
+      loginViaGoogleAppsScript(
         document.getElementById("loginEmailInput").value,
-        document.getElementById("loginPasswordInput").value,
-        "password"
+        document.getElementById("loginPasswordInput").value
       );
     });
 
@@ -6953,7 +6980,11 @@
       applyDarkModeFromStorage();
       renderAll();
       applyAuthRoute();
-      loadFromGoogleSheets();
+      if (getSessionUser()) {
+        loadFromGoogleSheets();
+      } else {
+        setCloudSyncStatus("synced", "Chờ đăng nhập");
+      }
       try {
         const manifest = {
           name: "Quản Lý Nhà trọ Thùy Dương",
