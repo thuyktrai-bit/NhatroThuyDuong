@@ -6729,34 +6729,308 @@
       });
     }
 
+    // ================= ĐỒNG BỘ 2 CHIỀU RBAC VỚI SHEET "PhanQuyen" =================
+    let _rbacSheetUsers = [];
+    let _rbacSyncState = { loading: false, saving: false, text: "", isError: false };
+    let _rbacPendingDeleteIdx = -1;
+    let _rbacPendingDeleteTimer = null;
+
+    function normalizeSheetUser(raw) {
+      const obj = raw || {};
+      const email = String(obj.email || obj.Email || "").trim().toLowerCase();
+      const rawPass = obj.matKhau !== undefined ? obj.matKhau : (obj.password !== undefined ? obj.password : (obj.MatKhau !== undefined ? obj.MatKhau : ""));
+      const matKhau = String(rawPass === null ? "" : rawPass);
+      const roleRaw = String(obj.vaiTro || obj.role || obj.VaiTro || "TENANT").trim().toUpperCase();
+      const vaiTro = ["OWNER", "MANAGER", "STAFF", "TENANT"].includes(roleRaw) ? roleRaw : "TENANT";
+      const rawRoom = obj.phongDuocXem !== undefined ? obj.phongDuocXem : (obj.roomId !== undefined ? obj.roomId : (obj.assigned_room_id !== undefined ? obj.assigned_room_id : (obj.PhongDuocXem !== undefined ? obj.PhongDuocXem : "")));
+      const phongDuocXem = String(rawRoom === null ? "" : rawRoom).trim();
+      return { email, matKhau, vaiTro, phongDuocXem };
+    }
+
+    function getFallbackSheetUsersFromState() {
+      const list = Array.isArray(state.users) ? state.users : [];
+      return list
+        .filter(u => u && u.email)
+        .map(u => normalizeSheetUser({
+          email: u.email,
+          matKhau: u.matKhau ?? u.password ?? "",
+          vaiTro: u.vaiTro || u.role || "TENANT",
+          phongDuocXem: u.phongDuocXem ?? u.assigned_room_id ?? ""
+        }));
+    }
+
+    function updateRbacSyncStatusUI(text, isError) {
+      _rbacSyncState.text = text || "";
+      _rbacSyncState.isError = !!isError;
+      const el = document.getElementById("rbacSyncStatus");
+      if (!el) return;
+      el.textContent = _rbacSyncState.text;
+      el.className = "text-[11px] font-semibold px-2 py-0.5 rounded-full " + (
+        _rbacSyncState.isError
+          ? "bg-rose-100 text-rose-700 border border-rose-200"
+          : (_rbacSyncState.loading || _rbacSyncState.saving)
+            ? "bg-amber-100 text-amber-800 border border-amber-200"
+            : "bg-emerald-100 text-emerald-800 border border-emerald-200"
+      );
+    }
+
+    function buildRbacUserRowsHtml() {
+      const session = getSessionUser();
+      const currentEmail = String(session && session.email || "").trim().toLowerCase();
+      const isCurrentOwner = !session || session.role === "OWNER";
+      const roomOptions = (state.rooms || []).map(r => r.id);
+
+      if (!_rbacSheetUsers.length) {
+        return `<tr><td colspan="5" class="py-3 px-2 text-center text-slate-500 italic">${_rbacSyncState.loading ? 'Đang tải danh sách từ sheet PhanQuyen...' : 'Chưa có tài khoản nào trong sheet PhanQuyen.'}</td></tr>`;
+      }
+
+      return _rbacSheetUsers.map((u, idx) => {
+        const isSelfOwner = isCurrentOwner && u.vaiTro === "OWNER" && currentEmail && u.email === currentEmail;
+        return `
+          <tr class="${isSelfOwner ? 'bg-indigo-50/70' : 'hover:bg-slate-50'}">
+            <td class="py-1.5 px-2 font-semibold whitespace-nowrap">
+              <div class="flex items-center gap-1.5">
+                <span>${escapeHtmlNote(u.email)}</span>
+                ${isSelfOwner ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-indigo-600 text-white font-bold">Đang đăng nhập</span>` : ''}
+              </div>
+            </td>
+            <td class="py-1.5 px-2">
+              <input type="text" value="${escapeHtmlNote(u.matKhau)}" placeholder="Mật khẩu"
+                onchange="rbacUpdateUser(${idx}, 'matKhau', this.value)"
+                class="w-28 text-[11px] border border-slate-300 rounded px-1.5 py-1 bg-white font-mono" />
+            </td>
+            <td class="py-1.5 px-2">
+              <select ${isSelfOwner ? 'disabled title="Không thể hạ quyền tài khoản OWNER đang đăng nhập"' : ''}
+                onchange="rbacUpdateUser(${idx}, 'vaiTro', this.value)"
+                class="text-[11px] font-bold border border-slate-300 rounded px-1.5 py-1 bg-white ${isSelfOwner ? 'opacity-70 cursor-not-allowed' : ''}">
+                ${["OWNER","MANAGER","STAFF","TENANT"].map(rl => `<option value="${rl}" ${u.vaiTro === rl ? 'selected' : ''}>${rl}</option>`).join("")}
+              </select>
+            </td>
+            <td class="py-1.5 px-2">
+              <input type="text" list="rbacRoomListDatalist" value="${escapeHtmlNote(u.phongDuocXem)}"
+                placeholder="${u.vaiTro === 'TENANT' ? 'VD: A1' : 'Trống / Tất cả'}"
+                onchange="rbacUpdateUser(${idx}, 'phongDuocXem', this.value)"
+                class="w-24 text-[11px] border border-slate-300 rounded px-1.5 py-1 bg-white" />
+            </td>
+            <td class="py-1.5 px-2 text-right whitespace-nowrap">
+              ${isSelfOwner
+                ? `<span class="text-[10px] font-semibold text-indigo-700" title="Tài khoản OWNER đang đăng nhập được bảo vệ">Đã bảo vệ</span>`
+                : (_rbacPendingDeleteIdx === idx
+                    ? `<button type="button" onclick="rbacDeleteUser(${idx}, true)" class="px-2 py-1 rounded bg-rose-600 hover:bg-rose-700 text-white font-bold text-[10px]">Chắc chắn?</button>`
+                    : `<button type="button" onclick="rbacDeleteUser(${idx}, false)" class="px-2 py-1 rounded bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-[10px]">Xóa</button>`)
+              }
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function refreshRbacTableDOM() {
+      const tbody = document.getElementById("rbacUsersTbody");
+      if (tbody) tbody.innerHTML = buildRbacUserRowsHtml();
+      const cntEl = document.getElementById("rbacUsersCount");
+      if (cntEl) cntEl.textContent = String(_rbacSheetUsers.length);
+    }
+
+    async function fetchUsersFromSheet() {
+      _rbacSyncState.loading = true;
+      updateRbacSyncStatusUI("Đang tải từ sheet PhanQuyen...", false);
+      refreshRbacTableDOM();
+      try {
+        const res = await fetch(GAS_API_URL, {
+          method: "POST",
+          redirect: "follow",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "getUsers" })
+        });
+        const text = await res.text();
+        let data;
+        try {
+          data = JSON.parse(text);
+        } catch (e) {
+          throw new Error("Phản hồi từ Apps Script không hợp lệ");
+        }
+        const rawList = Array.isArray(data)
+          ? data
+          : (Array.isArray(data && data.users) ? data.users : (Array.isArray(data && data.data) ? data.data : null));
+
+        if (data && data.status === "error") {
+          throw new Error(data.message || "Không lấy được dữ liệu từ sheet PhanQuyen");
+        }
+        if (!rawList) {
+          throw new Error("Không tìm thấy danh sách users trong phản hồi getUsers");
+        }
+
+        _rbacSheetUsers = rawList
+          .map(normalizeSheetUser)
+          .filter(u => u.email);
+
+        // Đồng bộ tạm vào state.users để các phần khác tham khảo
+        const merged = [..._rbacSheetUsers];
+        state.users = merged.map((u, idx) => {
+          const existing = (Array.isArray(state.users) ? state.users : []).find(x => String(x.email || "").toLowerCase() === u.email);
+          return {
+            ...(existing || {}),
+            id: (existing && existing.id) || ("USR_SHEET_" + idx + "_" + Date.now()),
+            email: u.email,
+            matKhau: u.matKhau,
+            password: u.matKhau,
+            vaiTro: u.vaiTro,
+            role: u.vaiTro,
+            phongDuocXem: u.phongDuocXem,
+            assigned_room_id: u.phongDuocXem || null,
+            full_name: (existing && existing.full_name) || u.email.split("@")[0],
+            status: (existing && existing.status) || "ACTIVE",
+            assigned_property_ids: (existing && existing.assigned_property_ids) || (state.properties || DEFAULT_PROPERTIES).map(p => p.id)
+          };
+        });
+
+        _rbacSyncState.loading = false;
+        const now = new Date();
+        const hh = String(now.getHours()).padStart(2, "0");
+        const mm = String(now.getMinutes()).padStart(2, "0");
+        updateRbacSyncStatusUI(`Đã tải ${_rbacSheetUsers.length} tài khoản (${hh}:${mm})`, false);
+        refreshRbacTableDOM();
+      } catch (err) {
+        _rbacSyncState.loading = false;
+        updateRbacSyncStatusUI("Lỗi tải sheet PhanQuyen: " + (err.message || "Lỗi mạng"), true);
+        refreshRbacTableDOM();
+      }
+    }
+
+    async function syncUsersToSheet() {
+      _rbacSyncState.saving = true;
+      updateRbacSyncStatusUI("Đang đồng bộ lên Google Sheets...", false);
+      const payloadUsers = _rbacSheetUsers.map(u => ({
+        email: String(u.email || "").trim().toLowerCase(),
+        matKhau: String(u.matKhau ?? ""),
+        vaiTro: String(u.vaiTro || "TENANT").toUpperCase(),
+        phongDuocXem: String(u.phongDuocXem ?? "").trim()
+      }));
+      try {
+        const res = await fetch(GAS_API_URL, {
+          method: "POST",
+          redirect: "follow",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "syncUsers", users: payloadUsers })
+        });
+        const text = await res.text();
+        let data = null;
+        try { data = JSON.parse(text); } catch (e) {}
+        if (data && data.status === "error") {
+          throw new Error(data.message || "Apps Script từ chối đồng bộ");
+        }
+        _rbacSyncState.saving = false;
+        updateRbacSyncStatusUI("Đã đồng bộ lên Google Sheets", false);
+        showToast("Đã đồng bộ lên Google Sheets");
+        return true;
+      } catch (err) {
+        _rbacSyncState.saving = false;
+        updateRbacSyncStatusUI("Chưa đồng bộ được: " + (err.message || "Lỗi mạng"), true);
+        showToast("Lỗi đồng bộ sheet PhanQuyen: " + (err.message || "Lỗi mạng"), "error");
+        return false;
+      }
+    }
+
+    async function rbacAddUser() {
+      const emailEl = document.getElementById("rbacNewEmail");
+      const passEl = document.getElementById("rbacNewMatKhau");
+      const roleEl = document.getElementById("rbacNewVaiTro");
+      const roomEl = document.getElementById("rbacNewPhong");
+      const email = String(emailEl ? emailEl.value : "").trim().toLowerCase();
+      const matKhau = String(passEl ? passEl.value : "").trim();
+      const vaiTro = String(roleEl ? roleEl.value : "TENANT").toUpperCase();
+      const phongDuocXem = String(roomEl ? roomEl.value : "").trim();
+
+      if (!email || !email.includes("@")) {
+        showToast("Vui lòng nhập Email hợp lệ!", "error");
+        return;
+      }
+      if (!matKhau) {
+        showToast("Vui lòng nhập Mật khẩu cho tài khoản mới!", "error");
+        return;
+      }
+      if (_rbacSheetUsers.some(u => u.email.toLowerCase() === email)) {
+        showToast("Email này đã tồn tại trong danh sách phân quyền!", "error");
+        return;
+      }
+
+      _rbacSheetUsers.push({ email, matKhau, vaiTro, phongDuocXem });
+      addAuditLog("CREATE", "user", email, `Thêm tài khoản ${email} (${vaiTro}) phòng ${phongDuocXem || "—"}`);
+      if (emailEl) emailEl.value = "";
+      if (passEl) passEl.value = "";
+      if (roomEl) roomEl.value = "";
+      refreshRbacTableDOM();
+      await syncUsersToSheet();
+    }
+
+    async function rbacUpdateUser(idx, field, val) {
+      const u = _rbacSheetUsers[idx];
+      if (!u) return;
+      const session = getSessionUser();
+      const currentEmail = String(session && session.email || "").trim().toLowerCase();
+      const isSelfOwner = (!session || session.role === "OWNER") && u.vaiTro === "OWNER" && currentEmail && u.email === currentEmail;
+
+      if (field === "vaiTro" && isSelfOwner && val !== "OWNER") {
+        showToast("Không thể hạ quyền tài khoản OWNER đang đăng nhập!", "error");
+        refreshRbacTableDOM();
+        return;
+      }
+
+      if (field === "vaiTro") {
+        u.vaiTro = ["OWNER", "MANAGER", "STAFF", "TENANT"].includes(String(val).toUpperCase()) ? String(val).toUpperCase() : "TENANT";
+      } else if (field === "matKhau") {
+        u.matKhau = String(val ?? "");
+      } else if (field === "phongDuocXem") {
+        u.phongDuocXem = String(val ?? "").trim();
+      }
+
+      addAuditLog("UPDATE", "user", u.email, `Cập nhật ${field} trên sheet PhanQuyen`);
+      refreshRbacTableDOM();
+      await syncUsersToSheet();
+    }
+
+    async function rbacDeleteUser(idx, confirmed) {
+      const u = _rbacSheetUsers[idx];
+      if (!u) return;
+      const session = getSessionUser();
+      const currentEmail = String((session && session.email) || "").trim().toLowerCase();
+
+      if (u.vaiTro === "OWNER" && currentEmail && u.email.toLowerCase() === currentEmail) {
+        showToast("Không thể xóa tài khoản OWNER đang đăng nhập hiện tại!", "error");
+        return;
+      }
+
+      if (!confirmed) {
+        _rbacPendingDeleteIdx = idx;
+        if (_rbacPendingDeleteTimer) clearTimeout(_rbacPendingDeleteTimer);
+        refreshRbacTableDOM();
+        showToast(`Bấm "Chắc chắn?" để xóa tài khoản ${u.email}`, "error");
+        _rbacPendingDeleteTimer = setTimeout(() => {
+          _rbacPendingDeleteIdx = -1;
+          refreshRbacTableDOM();
+        }, 5000);
+        return;
+      }
+
+      if (_rbacPendingDeleteTimer) clearTimeout(_rbacPendingDeleteTimer);
+      _rbacPendingDeleteIdx = -1;
+      _rbacSheetUsers.splice(idx, 1);
+      addAuditLog("DELETE", "user", u.email, `Xóa tài khoản ${u.email} khỏi sheet PhanQuyen`);
+      refreshRbacTableDOM();
+      await syncUsersToSheet();
+    }
+
     function openAccessControlModal() {
       const cfg = state.authConfig || DEFAULT_AUTH_CONFIG;
-      const props = state.properties || DEFAULT_PROPERTIES;
-      const users = state.users || [];
       const reqs = state.maintenanceRequests || [];
       const logs = (state.auditLogs || []).slice(0, 25);
       const session = getSessionUser();
       const isOwner = !session || session.role === "OWNER";
 
-      const userRows = users.map(u => `
-        <tr>
-          <td class="py-1.5 px-2 font-semibold">${escapeHtmlNote(u.email)}</td>
-          <td class="py-1.5 px-2">${escapeHtmlNote(u.full_name || '')}</td>
-          <td class="py-1.5 px-2">
-            <select ${!isOwner ? 'disabled' : ''} onchange="updateUserRoleOrStatus('${u.id}', 'role', this.value)" class="text-[11px] font-bold border border-slate-300 rounded px-1 py-0.5 bg-white">
-              ${["OWNER","MANAGER","STAFF","TENANT"].map(rl => `<option value="${rl}" ${u.role === rl ? 'selected' : ''}>${rl}</option>`).join("")}
-            </select>
-          </td>
-          <td class="py-1.5 px-2">
-            <select ${!isOwner ? 'disabled' : ''} onchange="updateUserRoleOrStatus('${u.id}', 'status', this.value)" class="text-[11px] font-bold border border-slate-300 rounded px-1 py-0.5 bg-white">
-              <option value="ACTIVE" ${u.status === 'ACTIVE' ? 'selected' : ''}>ACTIVE</option>
-              <option value="INVITED" ${u.status === 'INVITED' ? 'selected' : ''}>INVITED</option>
-              <option value="DISABLED" ${u.status === 'DISABLED' ? 'selected' : ''}>DISABLED</option>
-            </select>
-          </td>
-          <td class="py-1.5 px-2 text-[10px]">${u.role === 'TENANT' ? `Phòng ${u.assigned_room_id || '—'}` : (u.assigned_property_ids || []).map(pid => (props.find(p => p.id === pid)?.name || pid)).join(', ')}</td>
-        </tr>
-      `).join("");
+      if (!_rbacSheetUsers.length) {
+        _rbacSheetUsers = getFallbackSheetUsersFromState();
+      }
 
       const roomRows = state.rooms.filter(r => canAccessProperty(r.property_id)).map(r => {
         const ems = (r.tenantEmails || (r.tenant_email ? [r.tenant_email] : [])).join(", ");
@@ -6793,41 +7067,62 @@
         </div>
       `).join("") : `<div class="text-xs text-slate-500 italic">Chưa có nhật ký thao tác.</div>`;
 
+      const roomDatalistOpts = (state.rooms || []).map(r => `<option value="${r.id}"></option>`).join("");
+
       openModal("Quản lý Tài khoản (RBAC), Cơ sở trọ & Nhật ký", `
+        <datalist id="rbacRoomListDatalist">${roomDatalistOpts}</datalist>
         <div class="space-y-4 text-xs max-h-[78vh] overflow-y-auto pr-1">
           ${isOwner ? `
-          <div class="p-3 rounded-xl bg-indigo-50 border border-indigo-200 space-y-2">
-            <div class="font-bold text-indigo-900">1. Mời / Thêm tài khoản Gmail mới & Cấu hình Google OAuth</div>
-            <div class="grid grid-cols-1 sm:grid-cols-4 gap-2">
-              <input id="invUserEmail" placeholder="Gmail mới..." class="border border-slate-300 rounded px-2 py-1.5 bg-white sm:col-span-2" />
-              <input id="invUserName" placeholder="Họ tên" class="border border-slate-300 rounded px-2 py-1.5 bg-white" />
-              <select id="invUserRole" class="border border-slate-300 rounded px-2 py-1.5 bg-white font-bold">
-                <option value="MANAGER">MANAGER (Quản lý)</option>
-                <option value="STAFF">STAFF (Nhân viên)</option>
-                <option value="OWNER">OWNER (Chủ trọ)</option>
-                <option value="TENANT">TENANT (Khách thuê)</option>
-              </select>
-            </div>
+          <div class="p-3 rounded-xl bg-indigo-50 border border-indigo-200 space-y-2.5">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <div class="flex flex-wrap items-center gap-2">
-                <span class="text-slate-700 font-semibold">Giao dãy:</span>
-                ${props.map(p => `<label class="inline-flex items-center gap-1"><input type="checkbox" class="invPropChk" value="${p.id}" checked /> ${p.name}</label>`).join("")}
+              <div class="font-bold text-indigo-900">1. Quản lý Tài khoản (RBAC) — Đồng bộ sheet PhanQuyen (<span id="rbacUsersCount">${_rbacSheetUsers.length}</span>)</div>
+              <div class="flex items-center gap-1.5">
+                <span id="rbacSyncStatus" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200">Chờ tải...</span>
+                <button type="button" onclick="fetchUsersFromSheet()" class="px-2 py-0.5 rounded bg-white border border-indigo-300 text-indigo-800 hover:bg-indigo-100 font-bold text-[11px]">Tải lại</button>
               </div>
-              <button type="button" onclick="inviteNewUser()" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white font-bold">+ Mời Gmail</button>
             </div>
-            <div class="max-h-40 overflow-y-auto border border-indigo-200 rounded-lg bg-white">
+
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+              <input id="rbacNewEmail" type="email" placeholder="Email đăng nhập..." class="border border-slate-300 rounded px-2 py-1.5 bg-white sm:col-span-4" />
+              <input id="rbacNewMatKhau" type="text" placeholder="Mật khẩu..." class="border border-slate-300 rounded px-2 py-1.5 bg-white sm:col-span-3" />
+              <select id="rbacNewVaiTro" class="border border-slate-300 rounded px-2 py-1.5 bg-white font-bold sm:col-span-2">
+                <option value="MANAGER">MANAGER</option>
+                <option value="STAFF">STAFF</option>
+                <option value="OWNER">OWNER</option>
+                <option value="TENANT" selected>TENANT</option>
+              </select>
+              <input id="rbacNewPhong" type="text" list="rbacRoomListDatalist" placeholder="Phòng (VD: A1)" class="border border-slate-300 rounded px-2 py-1.5 bg-white sm:col-span-2" />
+              <button type="button" onclick="rbacAddUser()" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold sm:col-span-1">+ Thêm</button>
+            </div>
+
+            <div class="max-h-56 overflow-y-auto overflow-x-auto border border-indigo-200 rounded-lg bg-white">
               <table class="w-full text-left text-[11px]">
-                <thead><tr><th class="py-1.5 px-2">Email</th><th class="py-1.5 px-2">Họ tên</th><th class="py-1.5 px-2">Role</th><th class="py-1.5 px-2">Trạng thái</th><th class="py-1.5 px-2">Phạm vi</th></tr></thead>
-                <tbody class="divide-y divide-slate-200">${userRows}</tbody>
+                <thead class="bg-slate-50 border-b border-slate-200 sticky top-0">
+                  <tr>
+                    <th class="py-1.5 px-2">Email</th>
+                    <th class="py-1.5 px-2">Mật khẩu (matKhau)</th>
+                    <th class="py-1.5 px-2">Vai trò (vaiTro)</th>
+                    <th class="py-1.5 px-2">Phòng được xem</th>
+                    <th class="py-1.5 px-2 text-right">Thao tác</th>
+                  </tr>
+                </thead>
+                <tbody id="rbacUsersTbody" class="divide-y divide-slate-200">${buildRbacUserRowsHtml()}</tbody>
               </table>
             </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1 border-t border-indigo-200">
-              <input id="cfgGoogleClientId" value="${escapeHtmlNote(cfg.googleClientId || '')}" placeholder="Google OAuth Client ID (xxxxx.apps.googleusercontent.com)" class="border border-slate-300 rounded px-2 py-1.5 bg-white" />
-              <div class="flex items-center justify-between gap-2">
-                <label class="inline-flex items-center gap-1.5 font-semibold text-indigo-900 cursor-pointer"><input id="cfgRequireLogin" type="checkbox" ${cfg.requireLogin ? 'checked' : ''} /> Bắt buộc đăng nhập</label>
-                <button type="button" onclick="saveAuthConfig()" class="px-3 py-1.5 rounded-lg bg-indigo-600 text-white font-bold">Lưu cấu hình</button>
-              </div>
+
+            <div class="text-[11px] text-indigo-800/80">
+              Mọi thay đổi Thêm / Sửa / Xóa đều tự động đồng bộ xuống sheet <strong>PhanQuyen</strong> trên Google Sheets. Tài khoản <strong>OWNER</strong> đang đăng nhập được bảo vệ không thể xóa.
             </div>
+            <details class="pt-1 border-t border-indigo-200/80">
+              <summary class="cursor-pointer text-[11px] font-semibold text-indigo-900 select-none">Cấu hình đăng nhập nâng cao</summary>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-2">
+                <input id="cfgGoogleClientId" value="${escapeHtmlNote(cfg.googleClientId || '')}" placeholder="Google OAuth Client ID (tùy chọn)" class="border border-slate-300 rounded px-2 py-1.5 bg-white" />
+                <div class="flex items-center justify-between gap-2">
+                  <label class="inline-flex items-center gap-1.5 font-semibold text-indigo-900 cursor-pointer"><input id="cfgRequireLogin" type="checkbox" checked disabled /> Bắt buộc đăng nhập</label>
+                  <button type="button" onclick="saveAuthConfig()" class="px-3 py-1.5 rounded-lg bg-indigo-600 text-white font-bold">Lưu cấu hình</button>
+                </div>
+              </div>
+            </details>
           </div>` : ''}
 
           <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 space-y-2">
@@ -6851,25 +7146,15 @@
           </div>
         </div>
       `);
+
+      // Tự động gọi getUsers khi OWNER mở mục Quản lý Tài khoản (RBAC)
+      if (isOwner) {
+        fetchUsersFromSheet();
+      }
     }
 
     function inviteNewUser() {
-      const email = String(document.getElementById("invUserEmail").value || "").trim().toLowerCase();
-      if (!email || !email.includes("@")) { showToast("Vui lòng nhập Gmail hợp lệ", "error"); return; }
-      const name = String(document.getElementById("invUserName").value || "").trim() || email.split("@")[0];
-      const role = document.getElementById("invUserRole").value || "STAFF";
-      const propIds = Array.from(document.querySelectorAll(".invPropChk:checked")).map(c => c.value);
-      if (!Array.isArray(state.users)) state.users = [];
-      if (state.users.some(u => u.email === email)) { showToast("Email này đã có trong hệ thống!", "error"); return; }
-      state.users.push({
-        id: "USR_" + Date.now(), email, google_id: null, full_name: name, avatar_url: "",
-        role, status: "INVITED", assigned_property_ids: role === "OWNER" ? (state.properties || DEFAULT_PROPERTIES).map(p => p.id) : propIds,
-        assigned_room_id: null, password: "", provider: "google", created_at: formatTodayVn(), last_login_at: ""
-      });
-      addAuditLog("CREATE", "user", email, `Mời ${email} vai trò ${role}`);
-      saveState();
-      openAccessControlModal();
-      showToast(`Đã mời ${email} (${role})!`);
+      return rbacAddUser();
     }
 
     function updateUserRoleOrStatus(userId, field, val) {
@@ -6882,10 +7167,12 @@
     }
 
     function saveAuthConfig() {
+      const cidEl = document.getElementById("cfgGoogleClientId");
+      const reqEl = document.getElementById("cfgRequireLogin");
       state.authConfig = {
         ...(state.authConfig || DEFAULT_AUTH_CONFIG),
-        googleClientId: String(document.getElementById("cfgGoogleClientId").value || "").trim(),
-        requireLogin: !!document.getElementById("cfgRequireLogin").checked
+        googleClientId: cidEl ? String(cidEl.value || "").trim() : (state.authConfig?.googleClientId || ""),
+        requireLogin: reqEl ? !!reqEl.checked : true
       };
       addAuditLog("UPDATE", "authConfig", "settings", "Cập nhật Google OAuth / Bắt buộc đăng nhập");
       saveState();
