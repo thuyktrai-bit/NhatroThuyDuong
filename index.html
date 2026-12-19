@@ -143,7 +143,179 @@
 <body class="min-h-screen flex flex-col">
 
   <!-- AUTHENTICATION OVERLAY (Google OAuth / Gmail + Email/Password fallback) -->
-  <div id="authOverlay" class="fixed inset-0 z-[90] flex items-center justify-center p-4 bg-slate-900/75 backdrop-blur-sm no-print">
+  <!-- PUBLIC LANDING PAGE (Trang chủ giới thiệu công khai - Không lộ dữ liệu nội bộ) -->
+  <div id="publicLandingPage" class="min-h-screen flex flex-col bg-white text-slate-800 no-print">
+    <!-- Sticky Header -->
+    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-11 h-11 rounded-xl bg-red-600 border-2 border-amber-300 text-white flex flex-col items-center justify-center leading-none shrink-0 shadow-sm">
+            <span class="text-[10px] font-black tracking-tight">TD HOUSE</span>
+            <span class="text-[9px] font-bold text-emerald-200 mt-0.5">Green</span>
+          </div>
+          <div class="min-w-0">
+            <div class="font-extrabold text-sm sm:text-base text-emerald-800 leading-tight truncate">TD HOUSE Green</div>
+            <div class="text-[11px] sm:text-xs font-semibold text-red-600 leading-tight truncate">Nhà trọ Thùy Dương</div>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <a href="#td-tien-ich" class="hidden md:inline-flex px-3 py-1.5 text-sm font-medium text-slate-600 hover:text-emerald-800 transition">Tiện ích</a>
+          <a href="#td-hinh-anh" class="hidden md:inline-flex px-3 py-1.5 text-sm font-medium text-slate-600 hover:text-emerald-800 transition">Hình ảnh</a>
+          <a href="#td-lien-he" class="hidden md:inline-flex px-3 py-1.5 text-sm font-medium text-slate-600 hover:text-emerald-800 transition">Liên hệ</a>
+          <button type="button" onclick="showLoginOverlay()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs sm:text-sm shadow-sm transition whitespace-nowrap">
+            <i data-lucide="log-in" class="w-4 h-4"></i>
+            <span>Đăng nhập hệ thống</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Hero Banner -->
+    <section class="relative overflow-hidden bg-gradient-to-br from-emerald-950 via-emerald-800 to-green-700 text-white">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 py-16 sm:py-24 text-center space-y-5 relative z-10">
+        <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/15 border border-white/20 text-xs sm:text-sm font-semibold text-emerald-100">
+          🌿 Không gian sống xanh • An toàn • Thân thiện
+        </div>
+        <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight leading-tight">
+          TD HOUSE Green<br />
+          <span class="text-amber-300">Nhà trọ Thùy Dương</span>
+        </h1>
+        <p class="max-w-2xl mx-auto text-sm sm:text-lg text-emerald-50/95 leading-relaxed">
+          Điểm đến an cư lý tưởng tại Thôn Gia Thượng, xã Quang Minh, Thành phố Hà Nội. Môi trường sống sạch đẹp, an ninh đảm bảo cùng cộng đồng cư dân văn minh, gắn kết.
+        </p>
+        <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+          <button type="button" onclick="showLoginOverlay()" class="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-900 font-extrabold text-sm sm:text-base shadow-lg transition">
+            <i data-lucide="shield-check" class="w-4 h-4"></i>
+            Đăng nhập hệ thống
+          </button>
+          <a href="#td-lien-he" class="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-white/15 hover:bg-white/25 border border-white/40 text-white font-bold text-sm sm:text-base transition">
+            📞 Liên hệ xem phòng
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tổng quan & Tiện ích -->
+    <section id="td-tien-ich" class="max-w-6xl mx-auto px-4 sm:px-6 py-14 sm:py-16 w-full">
+      <div class="text-center max-w-2xl mx-auto mb-10 space-y-2">
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-emerald-800">Vì sao nên chọn TD HOUSE Green?</h2>
+        <p class="text-sm sm:text-base text-slate-600">Chúng tôi xây dựng không gian lưu trú thoải mái như ở nhà, đáp ứng trọn vẹn nhu cầu sinh hoạt và nghỉ ngơi của người đi làm và sinh viên.</p>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        <div class="rounded-2xl border border-slate-200 bg-slate-50 p-6 space-y-2.5 hover:shadow-md transition">
+          <div class="text-3xl">📍</div>
+          <h3 class="font-bold text-emerald-800 text-base">Vị trí kết nối thuận tiện</h3>
+          <p class="text-sm text-slate-600 leading-relaxed">Tọa lạc tại Thôn Gia Thượng, xã Quang Minh, TP. Hà Nội. Thuận tiện di chuyển tới KCN Quang Minh, sân bay Nội Bài và chợ dân sinh.</p>
+        </div>
+        <div class="rounded-2xl border border-slate-200 bg-slate-50 p-6 space-y-2.5 hover:shadow-md transition">
+          <div class="text-3xl">🛡️</div>
+          <h3 class="font-bold text-emerald-800 text-base">An ninh & Giờ giấc linh hoạt</h3>
+          <p class="text-sm text-slate-600 leading-relaxed">Khu dân cư an toàn, hệ thống camera giám sát 24/7, giờ giấc tự do văn minh, tôn trọng không gian riêng tư của từng phòng.</p>
+        </div>
+        <div class="rounded-2xl border border-slate-200 bg-slate-50 p-6 space-y-2.5 hover:shadow-md transition">
+          <div class="text-3xl">🌱</div>
+          <h3 class="font-bold text-emerald-800 text-base">Không gian xanh thoáng mát</h3>
+          <p class="text-sm text-slate-600 leading-relaxed">Khuôn viên sạch sẽ, nhiều ánh sáng tự nhiên, vệ sinh khu vực chung định kỳ mang lại cảm giác thư thái mỗi ngày.</p>
+        </div>
+        <div class="rounded-2xl border border-slate-200 bg-slate-50 p-6 space-y-2.5 hover:shadow-md transition">
+          <div class="text-3xl">🤝</div>
+          <h3 class="font-bold text-emerald-800 text-base">Cộng đồng văn hóa gắn kết</h3>
+          <p class="text-sm text-slate-600 leading-relaxed">Môi trường sống thân thiện, thường xuyên có các hoạt động giao lưu gắn kết tình cảm giữa chủ trọ và khách thuê.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Thư viện hình ảnh -->
+    <section id="td-hinh-anh" class="bg-slate-50 border-y border-slate-200 py-14 sm:py-16">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6">
+        <div class="text-center max-w-2xl mx-auto mb-10 space-y-2">
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-emerald-800">Hình ảnh & Hoạt động thực tế</h2>
+          <p class="text-sm sm:text-base text-slate-600">Không gian sinh hoạt và nét đẹp văn hóa cộng đồng tại Nhà trọ Thùy Dương.</p>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <div class="rounded-2xl overflow-hidden bg-white border border-slate-200 shadow-sm">
+            <div class="h-52 bg-gradient-to-br from-emerald-100 to-green-200 flex flex-col items-center justify-center p-5 text-center text-emerald-900">
+              <div class="text-4xl mb-2">🏠</div>
+              <div class="font-bold text-sm">Phòng trọ thực tế</div>
+              <div class="text-xs text-emerald-800/80 mt-1">Liên hệ Zalo 0975 408 105 để xem ảnh/video mới nhất</div>
+            </div>
+            <div class="px-4 py-3.5 text-sm font-semibold text-slate-800">Không gian phòng ở sạch sẽ, thoáng mát</div>
+          </div>
+          <div class="rounded-2xl overflow-hidden bg-white border border-slate-200 shadow-sm">
+            <div class="h-52 bg-gradient-to-br from-teal-100 to-emerald-200 flex flex-col items-center justify-center p-5 text-center text-emerald-900">
+              <div class="text-4xl mb-2">🌿</div>
+              <div class="font-bold text-sm">Khuôn viên & Chỗ để xe</div>
+              <div class="text-xs text-emerald-800/80 mt-1">Nhiều ánh sáng tự nhiên, camera an ninh 24/7</div>
+            </div>
+            <div class="px-4 py-3.5 text-sm font-semibold text-slate-800">Khuôn viên TD HOUSE Green yên tĩnh, nhiều ánh sáng</div>
+          </div>
+          <div class="rounded-2xl overflow-hidden bg-white border border-slate-200 shadow-sm">
+            <div class="h-52 bg-gradient-to-br from-amber-100 to-emerald-100 flex flex-col items-center justify-center p-5 text-center text-emerald-900">
+              <div class="text-4xl mb-2">🎉</div>
+              <div class="font-bold text-sm">Cộng đồng văn hóa Trọ Thùy Dương</div>
+              <div class="text-xs text-emerald-800/80 mt-1">Thân thiện, văn minh và gắn kết</div>
+            </div>
+            <div class="px-4 py-3.5 text-sm font-semibold text-slate-800">Hoạt động giao lưu Cộng đồng văn hóa Trọ Thùy Dương</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Liên hệ & Bản đồ -->
+    <section id="td-lien-he" class="max-w-6xl mx-auto px-4 sm:px-6 py-14 sm:py-16 w-full">
+      <div class="text-center max-w-2xl mx-auto mb-10 space-y-2">
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-emerald-800">Liên hệ xem phòng & Đặt phòng</h2>
+        <p class="text-sm sm:text-base text-slate-600">Quý khách có nhu cầu thuê phòng vui lòng liên hệ trực tiếp để được tư vấn và hẹn lịch xem phòng thực tế.</p>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch">
+        <div class="rounded-2xl bg-emerald-50 border border-emerald-200 p-6 sm:p-8 flex flex-col justify-between gap-6">
+          <div class="space-y-4">
+            <div>
+              <div class="text-[11px] font-bold uppercase tracking-wide text-slate-500">Cơ sở lưu trú</div>
+              <div class="text-base sm:text-lg font-extrabold text-slate-900 mt-0.5">TD HOUSE Green - Nhà trọ Thùy Dương</div>
+            </div>
+            <div>
+              <div class="text-[11px] font-bold uppercase tracking-wide text-slate-500">Địa chỉ</div>
+              <div class="text-base font-bold text-slate-900 mt-0.5">Thôn Gia Thượng, xã Quang Minh, Thành phố Hà Nội</div>
+            </div>
+            <div>
+              <div class="text-[11px] font-bold uppercase tracking-wide text-slate-500">Hotline / Zalo hỗ trợ</div>
+              <div class="text-base font-bold text-slate-900 mt-0.5">0975 408 105</div>
+            </div>
+            <div>
+              <div class="text-[11px] font-bold uppercase tracking-wide text-slate-500">Thời gian tiếp khách xem phòng</div>
+              <div class="text-base font-bold text-slate-900 mt-0.5">07:30 – 21:00 (Tất cả các ngày trong tuần)</div>
+            </div>
+          </div>
+          <div class="space-y-2.5">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <a href="tel:0975408105" class="py-3 px-4 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold text-sm text-center transition">📞 Gọi: 0975 408 105</a>
+              <a href="https://zalo.me/0975408105" target="_blank" rel="noopener noreferrer" class="py-3 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm text-center transition">💬 Nhắn Zalo</a>
+            </div>
+            <a href="https://www.google.com/maps/place/Nh%C3%A0+Tr%E1%BB%8D+Th%C3%B9y+D%C6%B0%C6%A1ng/@21.1994708,105.6186302,12z/data=!4m10!1m2!2m1!1zbmFoZiB0cuG7jSB0aMO5eSBkdW9uZw!3m6!1s0x3134ff5a855b64d5:0x5f8211fd5992931a!8m2!3d21.1994708!4d105.7710655!15sChZuaMOgIHRy4buNIHRow7l5IGR1b25nkgEOYm9hcmRpbmdfaG91c2XgAQA!16s%2Fg%2F11jfd11d_f?authuser=0&entry=ttu&g_ep=EgoyMDI2MTIxNi4wIKXMDSoASAFQAw%3D%3D" target="_blank" rel="noopener noreferrer" class="block w-full py-3 px-4 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm text-center transition">🗺️ Mở vị trí trên Google Maps</a>
+          </div>
+        </div>
+        <div class="rounded-2xl bg-slate-100 border border-slate-200 p-6 sm:p-8 flex flex-col items-center justify-center text-center space-y-3 min-h-[280px]">
+          <div class="text-5xl">📍</div>
+          <h3 class="text-xl font-extrabold text-emerald-800">Bản đồ chỉ đường Google Maps</h3>
+          <p class="text-sm text-slate-600 leading-relaxed">
+            <strong>TD HOUSE Green - Nhà trọ Thùy Dương</strong><br />
+            Thôn Gia Thượng, xã Quang Minh, Thành phố Hà Nội<br />
+            Tọa độ: 21.1994708, 105.7710655
+          </p>
+          <a href="https://www.google.com/maps/place/Nh%C3%A0+Tr%E1%BB%8D+Th%C3%B9y+D%C6%B0%C6%A1ng/@21.1994708,105.6186302,12z/data=!4m10!1m2!2m1!1zbmFoZiB0cuG7jSB0aMO5eSBkdW9uZw!3m6!1s0x3134ff5a855b64d5:0x5f8211fd5992931a!8m2!3d21.1994708!4d105.7710655!15sChZuaMOgIHRy4buNIHRow7l5IGR1b25nkgEOYm9hcmRpbmdfaG91c2XgAQA!16s%2Fg%2F11jfd11d_f?authuser=0&entry=ttu&g_ep=EgoyMDI2MTIxNi4wIKXMDSoASAFQAw%3D%3D" target="_blank" rel="noopener noreferrer" class="mt-2 inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-900 font-extrabold text-sm transition shadow-sm">
+            Xem bản đồ & Chỉ đường ngay
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <footer class="mt-auto bg-slate-900 text-slate-400 text-center py-6 px-4 text-xs sm:text-sm">
+      © 2026 TD HOUSE Green - Nhà trọ Thùy Dương • Thôn Gia Thượng, xã Quang Minh, Thành phố Hà Nội.
+    </footer>
+  </div>
+
+  <div id="authOverlay" style="display: none !important;" class="hidden fixed inset-0 z-[90] flex items-center justify-center p-4 bg-slate-900/75 backdrop-blur-sm no-print">
     <div class="w-full max-w-md bg-white rounded-2xl border border-slate-200 shadow-2xl overflow-hidden">
       <div class="p-6 text-center space-y-2 border-b border-slate-200 bg-slate-50">
         <div class="flex justify-center">
@@ -175,6 +347,9 @@
             Đăng nhập
           </button>
         </form>
+        <button type="button" onclick="showLandingPage()" class="w-full py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs transition flex items-center justify-center gap-1.5">
+          ← Quay lại trang giới thiệu
+        </button>
       </div>
 
       <!-- UNAUTHORIZED SCREEN -->
@@ -1491,6 +1666,93 @@
     }
 
     /** Gửi toàn bộ dữ liệu lên Google Sheets bằng fetch() method POST */
+    // ================= NÉN ẢNH CANVAS (1000px, JPEG 0.7) & UPLOAD GOOGLE DRIVE =================
+    function buildDriveImageFileName(roomId, label, ext) {
+      const safePart = (s) => String(s || "")
+        .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+        .replace(/đ/g, "d").replace(/Đ/g, "D")
+        .replace(/[^a-zA-Z0-9_-]+/g, "_")
+        .replace(/^_+|_+$/g, "");
+      const d = new Date();
+      const dateStr = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+      const rPart = safePart(roomId || "NhaTro") || "NhaTro";
+      const lPart = safePart(label || "Anh").slice(0, 32) || "Anh";
+      return `${rPart}_${lPart}_${dateStr}.${ext || "jpg"}`;
+    }
+
+    async function uploadImageToDrive(dataUrlOrBase64, fileName, mimeType) {
+      const rawStr = String(dataUrlOrBase64 || "");
+      let mime = mimeType || "image/jpeg";
+      let base64 = rawStr;
+      const m = rawStr.match(/^data:([^;]+);base64,([\s\S]+)$/);
+      if (m) {
+        mime = m[1] || mime;
+        base64 = m[2];
+      }
+      const res = await fetch(GAS_API_URL, {
+        method: "POST",
+        redirect: "follow",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({
+          action: "uploadImage",
+          base64,
+          fileName: fileName || buildDriveImageFileName("NhaTro", "Anh", "jpg"),
+          mimeType: mime
+        })
+      });
+      const text = await res.text();
+      let data = null;
+      try { data = JSON.parse(text); } catch (e) {}
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      if (data && data.status === "error") throw new Error(data.message || "Lỗi upload Google Drive");
+      const url = data && (data.url || data.fileUrl || data.link || data.webViewLink || data.driveUrl);
+      if (!url) throw new Error("Không nhận được đường link Google Drive từ Apps Script");
+      return String(url);
+    }
+
+    async function scrubBase64ImagesInObject(node, contextLabel, stats) {
+      if (!node || typeof node !== "object") return node;
+      if (Array.isArray(node)) {
+        for (let i = 0; i < node.length; i++) {
+          const v = node[i];
+          if (typeof v === "string" && v.startsWith("data:image/") && v.length > 300) {
+            try {
+              const url = await uploadImageToDrive(v, buildDriveImageFileName(contextLabel || "Anh", "Cu_" + i, "jpg"), "image/jpeg");
+              node[i] = url;
+              if (stats) stats.migrated++;
+            } catch (e) {
+              console.warn("[GAS CLEANUP] Không upload được ảnh base64 cũ, lược bỏ để bảo vệ ô A1:", e);
+              node[i] = "";
+              if (stats) stats.dropped++;
+            }
+          } else if (v && typeof v === "object") {
+            await scrubBase64ImagesInObject(v, contextLabel, stats);
+          }
+        }
+        return node;
+      }
+      const nextCtx = node.id ? String(node.id) : (node.roomId ? String(node.roomId) : contextLabel);
+      for (const k of Object.keys(node)) {
+        const v = node[k];
+        if (typeof v === "string" && v.startsWith("data:image/") && v.length > 300) {
+          try {
+            const nameLabel = node.caption || node.name || node.title || k;
+            const url = await uploadImageToDrive(v, buildDriveImageFileName(nextCtx || "Anh", nameLabel, "jpg"), "image/jpeg");
+            node[k] = url;
+            if (k === "dataUrl" && !node.url) node.url = url;
+            if (stats) stats.migrated++;
+          } catch (e) {
+            console.warn("[GAS CLEANUP] Không upload được ảnh base64 cũ (" + k + "), lược bỏ để bảo vệ ô A1:", e);
+            node[k] = "";
+            if (stats) stats.dropped++;
+          }
+        } else if (v && typeof v === "object") {
+          await scrubBase64ImagesInObject(v, nextCtx, stats);
+        }
+      }
+      return node;
+    }
+
     async function pushToGoogleSheetsNow() {
       if (_gasIsSyncing) {
         _gasNeedsResave = true;
@@ -1500,12 +1762,36 @@
       setCloudSyncStatus("saving", "Đang lưu...");
       try {
         const envelope = DataStore.exportEnvelope(state);
+        const cleanupStats = { migrated: 0, dropped: 0 };
+        // Tự động chuyển mọi chuỗi ảnh data:image/... cũ thành link Google Drive (hoặc lược bỏ nếu lỗi) để ô A1 luôn < 50.000 ký tự
+        await scrubBase64ImagesInObject(envelope, "NhaTro", cleanupStats);
+        if (cleanupStats.migrated > 0 || cleanupStats.dropped > 0) {
+          // Đồng bộ lại bản sạch vào state hiện tại (không lưu chuỗi base64 dài)
+          await scrubBase64ImagesInObject(state, "NhaTro", { migrated: 0, dropped: 0 });
+        }
+        let bodyStr = JSON.stringify(envelope);
+        if (bodyStr.length > 48000) {
+          console.warn("[GAS POST] Gói dữ liệu vượt 48.000 ký tự (" + bodyStr.length + "), tiến hành dọn dẹp chuỗi data: dài.");
+          const stripLongData = (o) => {
+            if (!o || typeof o !== "object") return;
+            for (const key of Object.keys(o)) {
+              const val = o[key];
+              if (typeof val === "string" && val.startsWith("data:") && val.length > 200) {
+                o[key] = "";
+              } else if (val && typeof val === "object") {
+                stripLongData(val);
+              }
+            }
+          };
+          stripLongData(envelope);
+          bodyStr = JSON.stringify(envelope);
+        }
         // Dùng Content-Type text/plain để tránh lỗi CORS preflight OPTIONS với Google Apps Script
         const res = await fetch(GAS_API_URL, {
           method: "POST",
           redirect: "follow",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify(envelope)
+          body: bodyStr
         });
         if (!res.ok) throw new Error("HTTP " + res.status);
         const hhmm = new Date().toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" });
@@ -3786,11 +4072,24 @@
               <input name="moveOutDate" type="text" placeholder="VD: 30/12/2026" value="${r.moveOutDate || ''}" class="w-full border border-slate-200 rounded-lg px-3 py-2" />
             </div>
           </div>
-          <div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 space-y-1.5">
-            <label class="block text-xs font-bold text-emerald-900">🔐 Cấp quyền truy cập Gmail cho người thuê Phòng ${r.id}</label>
-            <input name="tenantEmails" type="text" value="${escapeHtmlNote((r.tenantEmails || (r.tenant_email ? [r.tenant_email] : [])).join(', '))}" placeholder="VD: khachthue1@gmail.com, khachthue2@gmail.com" class="w-full text-xs border border-emerald-300 rounded-lg px-2.5 py-1.5 bg-white" />
-            <div class="text-[10px] text-emerald-800">Nhập các địa chỉ Gmail cách nhau bằng dấu phẩy. Khi khách đăng nhập đúng Gmail này sẽ chỉ xem được Phòng ${r.id} (Chỉ đọc).</div>
-          </div>
+          ${isOwnerOrAdminSession() ? `
+          <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-1.5">
+              <label class="block text-xs font-bold text-emerald-900">🔐 Cấp quyền truy cập Gmail cho người thuê Phòng ${r.id}</label>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-700 text-white">Chỉ Chủ trọ & ADMIN</span>
+            </div>
+            <div>
+              <input name="tenantEmails" type="text" value="${escapeHtmlNote((r.tenantEmails || (r.tenant_email ? [r.tenant_email] : [])).join(', '))}" placeholder="VD: khachthue1@gmail.com, khachthue2@gmail.com" class="w-full text-xs border border-emerald-300 rounded-lg px-2.5 py-1.5 bg-white" />
+            </div>
+            <div class="space-y-1">
+              <label class="block text-[11px] font-bold text-emerald-900">🔑 Mã PIN đăng nhập (do Chủ trọ / Quản trị hệ thống tạo)</label>
+              <div class="flex items-center gap-2">
+                <input id="editRoomTenantPin" name="tenantPin" type="text" inputmode="numeric" value="${escapeHtmlNote(r.tenantPin || '')}" placeholder="VD: 123456" class="flex-1 text-xs font-mono border border-emerald-300 rounded-lg px-2.5 py-1.5 bg-white" />
+                <button type="button" onclick="generateEditRoomPin('${escapeHtmlNote(r.id)}')" class="px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold whitespace-nowrap transition">Tạo PIN</button>
+              </div>
+            </div>
+            <div class="text-[10px] text-emerald-800">Nhập các địa chỉ Gmail cách nhau bằng dấu phẩy kèm Mã PIN. Khi bấm Lưu, tài khoản đăng nhập sẽ tự động đồng bộ lên Google Sheets bảng <strong>PhanQuyen</strong> và khách chỉ xem được Phòng ${r.id} (Chỉ đọc).</div>
+          </div>` : ''}
           <div class="flex items-center justify-between p-2.5 rounded-xl bg-indigo-50 border border-indigo-200">
             <div class="text-xs font-semibold text-indigo-900">Ảnh chụp hiện trạng phòng: <span class="font-bold">${(r.photos && r.photos.length) ? r.photos.length + ' ảnh' : 'Chưa có ảnh'}</span></div>
             <button type="button" onclick="openRoomPhotosModal('${r.id}')" class="px-3 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-semibold hover:bg-indigo-700 transition">📷 Quản lý ảnh phòng</button>
@@ -3835,9 +4134,20 @@
         rec.ebikeFee = Number(fd.get("ebikeFee") || 0);
         r.baseRent = rec.roomFee;
         r.deposit = Number(fd.get("deposit") || 0);
-        const rawEmails = String(fd.get("tenantEmails") || "").split(",").map(s => s.trim().toLowerCase()).filter(Boolean);
-        r.tenantEmails = Array.from(new Set(rawEmails));
-        r.tenant_email = r.tenantEmails[0] || "";
+        let didChangeTenantAccess = false;
+        if (isOwnerOrAdminSession()) {
+          const prevEmails = (r.tenantEmails || []).join(",");
+          const prevPin = String(r.tenantPin || "");
+          const rawEmails = String(fd.get("tenantEmails") || "").split(",").map(s => s.trim().toLowerCase()).filter(Boolean);
+          const nextPin = String(fd.get("tenantPin") || "").trim();
+          r.tenantEmails = Array.from(new Set(rawEmails));
+          r.tenant_email = r.tenantEmails[0] || "";
+          r.tenantPin = nextPin;
+          didChangeTenantAccess = (r.tenantEmails.join(",") !== prevEmails) || (nextPin !== prevPin);
+          if (didChangeTenantAccess || (r.tenantEmails.length && nextPin)) {
+            syncRoomTenantToPhanQuyen(r, r.tenantEmails, nextPin);
+          }
+        }
         r.moveOutDate = String(fd.get("moveOutDate") || "").trim();
         r.equipment = String(fd.get("equipment") || "").split("\n").map(s => s.trim()).filter(Boolean);
         const rawNote = String(fd.get("customNote") || "").trim();
@@ -4709,7 +5019,7 @@
           const canvas = document.createElement("canvas");
           canvas.width = w; canvas.height = h;
           canvas.getContext("2d").drawImage(img, 0, 0, w, h);
-          cb({ name: file.name, type: "image/jpeg", dataUrl: canvas.toDataURL("image/jpeg", 0.78) });
+          cb({ name: file.name, type: "image/jpeg", dataUrl: canvas.toDataURL("image/jpeg", 0.7) });
         };
         img.src = ev.target.result;
       };
@@ -4717,7 +5027,7 @@
     }
 
 
-    function compressImageToDataUrl(file, maxDim = 1000, quality = 0.72) {
+    function compressImageToDataUrl(file, maxDim = 1000, quality = 0.7) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onload = () => {
@@ -4791,11 +5101,14 @@
       const today = formatTodayVn();
       for (const f of files) {
         try {
-          const dataUrl = await compressImageToDataUrl(f, 1000, 0.72);
+          const dataUrl = await compressImageToDataUrl(f, 1000, 0.7);
+          const driveFileName = buildDriveImageFileName(roomId, f.name.replace(/\.[^.]+$/, ""), "jpg");
+          const driveUrl = await uploadImageToDrive(dataUrl, driveFileName, "image/jpeg");
           r.photos.push({
             id: "RP_" + Date.now() + "_" + Math.floor(Math.random() * 1000),
             caption: f.name.replace(/\.[^.]+$/, ""),
-            dataUrl,
+            dataUrl: driveUrl,
+            url: driveUrl,
             addedAt: today
           });
         } catch (e) {
@@ -5061,8 +5374,22 @@
       const r = state.rooms.find(x => x.id === roomId);
       const t = r.tenants.find(x => x.id === tenantId);
       if (!t.docs) t.docs = {};
-      compressImageIfNeeded(file, (savedObj) => {
-        t.docs[key] = savedObj;
+      compressImageIfNeeded(file, async (savedObj) => {
+        if (file.type.startsWith("image/") && savedObj.dataUrl && savedObj.dataUrl.startsWith("data:image/")) {
+          showToast("Đang tải ảnh lên Google Drive...");
+          try {
+            const driveName = buildDriveImageFileName(roomId, (t.name || "Khach") + "_" + key, "jpg");
+            const driveUrl = await uploadImageToDrive(savedObj.dataUrl, driveName, "image/jpeg");
+            t.docs[key] = { name: driveName, type: "image/jpeg", dataUrl: driveUrl, url: driveUrl };
+          } catch (err) {
+            console.warn("[uploadImage] Lỗi upload ảnh khách thuê:", err);
+            showToast("Không tải được ảnh lên Google Drive — vui lòng thử lại!");
+            return;
+          }
+        } else {
+          t.docs[key] = savedObj;
+        }
+        saveState();
         if (file.type.startsWith("image/")) {
           scanDocumentImage(file, key, () => {}, (parsed) => {
             if (parsed) {
@@ -5204,21 +5531,16 @@
 
     function parseQuyenChiTiet(raw, vaiTro) {
       const role = String(vaiTro || "").trim().toUpperCase();
-      if (role === "ADMIN") return [...RBAC_ALL_CODES];
+      if (role === "OWNER" || role === "ADMIN") return [...RBAC_ALL_CODES];
       if (role === "TENANT") return [];
       const str = Array.isArray(raw) ? raw.join(",") : String(raw === undefined || raw === null ? "" : raw).trim();
       if (str.toUpperCase() === "ALL") return [...RBAC_ALL_CODES];
-      const parsed = str ? Array.from(new Set(str.split(",").map(s => s.trim()).filter(c => RBAC_ALL_CODES.includes(c)))) : [];
-      if (role === "OWNER") {
-        // Chủ trọ mặc định mở 6 quyền vận hành; chỉ có quyền thứ 7 (phan_quyen) khi được ADMIN cấp rõ ràng hoặc ALL
-        return parsed.length ? Array.from(new Set([...RBAC_OWNER_DEFAULT_CODES, ...parsed])) : [...RBAC_OWNER_DEFAULT_CODES];
-      }
-      return parsed;
+      return str ? Array.from(new Set(str.split(",").map(s => s.trim()).filter(c => RBAC_ALL_CODES.includes(c)))) : [];
     }
 
     function formatQuyenChiTiet(codes, vaiTro) {
       const role = String(vaiTro || "").trim().toUpperCase();
-      if (role === "ADMIN") return "ALL";
+      if (role === "OWNER" || role === "ADMIN") return "ALL";
       if (role === "TENANT") return "";
       const valid = Array.from(new Set((codes || []).map(c => String(c || "").trim()).filter(c => RBAC_ALL_CODES.includes(c))));
       if (valid.length === RBAC_ALL_CODES.length) return "ALL";
@@ -5232,11 +5554,9 @@
       const r = String(session.role || session.vaiTro || "").toUpperCase();
       const rawQ = String(session.quyenChiTiet || "").trim().toUpperCase();
       // Riêng quyền phan_quyen CHỈ dành cho ADMIN (hoặc tài khoản được cấp rõ ràng mã phan_quyen / ALL)
-      if (r === "ADMIN" || rawQ === "ALL") return true;
+      if (r === "OWNER" || r === "ADMIN" || rawQ === "ALL") return true;
       if (r === "TENANT") return false;
       const list = Array.isArray(session.permsList) ? session.permsList : parseQuyenChiTiet(session.quyenChiTiet, r);
-      if (code === "phan_quyen") return list.includes("phan_quyen");
-      if (r === "OWNER") return true;
       return list.includes(code);
     }
 
@@ -5283,7 +5603,7 @@
       });
 
       const canSystem = isOwnerOrAdmin || hasPerm("he_thong");
-      const canStaff  = isAdmin || hasPerm("phan_quyen");
+      const canStaff  = isOwnerOrAdmin || hasPerm("phan_quyen");
 
       const isBackupAllowed = (role === "ADMIN" || role === "OWNER");
       const backupGroup = document.getElementById("adminBackupToolsGroup");
@@ -5603,8 +5923,21 @@
       const r = state.rooms.find(x => x.id === roomId);
       if (!r) return;
       const c = getRoomContract(r);
-      compressImageIfNeeded(file, (savedObj) => {
-        c.attachedFile = savedObj;
+      compressImageIfNeeded(file, async (savedObj) => {
+        if (file.type.startsWith("image/") && savedObj.dataUrl && savedObj.dataUrl.startsWith("data:image/")) {
+          showToast("Đang tải ảnh hợp đồng lên Google Drive...");
+          try {
+            const driveName = buildDriveImageFileName(roomId, "HopDong", "jpg");
+            const driveUrl = await uploadImageToDrive(savedObj.dataUrl, driveName, "image/jpeg");
+            c.attachedFile = { name: driveName, type: "image/jpeg", dataUrl: driveUrl, url: driveUrl };
+          } catch (err) {
+            console.warn("[uploadImage] Lỗi upload ảnh hợp đồng:", err);
+            showToast("Không tải được ảnh hợp đồng lên Google Drive — vui lòng thử lại!");
+            return;
+          }
+        } else {
+          c.attachedFile = savedObj;
+        }
         saveState();
         openRoomContractModal(roomId);
         renderContracts();
@@ -6423,18 +6756,45 @@
       });
     }
 
+    function showLandingPage() {
+      const landing = document.getElementById("publicLandingPage");
+      const overlay = document.getElementById("authOverlay");
+      lockMainContainers();
+      if (overlay) {
+        overlay.classList.add("hidden");
+        overlay.style.setProperty("display", "none", "important");
+      }
+      if (landing) {
+        landing.classList.remove("hidden");
+        landing.style.setProperty("display", "flex", "important");
+      }
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function showLoginOverlay() {
+      const landing = document.getElementById("publicLandingPage");
+      const overlay = document.getElementById("authOverlay");
+      document.getElementById("authLoginBody")?.classList.remove("hidden");
+      document.getElementById("authUnauthorizedBody")?.classList.add("hidden");
+      if (landing) {
+        landing.classList.add("hidden");
+        landing.style.setProperty("display", "none", "important");
+      }
+      if (overlay) {
+        overlay.classList.remove("hidden");
+        overlay.style.setProperty("display", "flex", "important");
+      }
+      initGoogleOAuthIfConfigured();
+      if (window.lucide) lucide.createIcons();
+      setTimeout(() => { document.getElementById("loginEmailInput")?.focus(); }, 60);
+    }
+
     function signOutToLogin() {
       setSessionUser(null);
       document.getElementById("authLoginBody").classList.remove("hidden");
       document.getElementById("authUnauthorizedBody").classList.add("hidden");
-      lockMainContainers();
-      const overlay = document.getElementById("authOverlay");
-      if (overlay) {
-        overlay.classList.remove("hidden");
-        overlay.style.removeProperty("display");
-      }
-      initGoogleOAuthIfConfigured();
-      if (window.lucide) lucide.createIcons();
+      showLandingPage();
     }
 
     function applyRoleNavVisibility(session) {
@@ -6443,23 +6803,23 @@
 
     function applyAuthRoute() {
       const session = getSessionUser();
+      const landing = document.getElementById("publicLandingPage");
       const overlay = document.getElementById("authOverlay");
       const tpRoot = document.getElementById("tenantPortalRoot");
       const aHeader = document.getElementById("adminTopHeader");
       const aMain = document.getElementById("adminMainContent");
       const mNav = document.getElementById("mobileBottomNav");
 
-      // Luôn khóa toàn bộ giao diện và bắt buộc đăng nhập nếu chưa có xác thực hợp lệ
+      // Chưa đăng nhập: hiển thị Trang chủ giới thiệu công khai (không lộ dữ liệu nội bộ)
       if (!session || session.provider !== "apps_script") {
-        lockMainContainers();
-        if (overlay) {
-          overlay.classList.remove("hidden");
-          overlay.style.removeProperty("display");
-        }
-        initGoogleOAuthIfConfigured();
+        showLandingPage();
         return;
       }
 
+      if (landing) {
+        landing.classList.add("hidden");
+        landing.style.setProperty("display", "none", "important");
+      }
       if (overlay) {
         overlay.classList.add("hidden");
         overlay.style.setProperty("display", "none", "important");
@@ -6663,9 +7023,9 @@
       const hoTen = String(obj.hoTen || obj.full_name || obj.name || obj.HoTen || "").trim();
       const soDienThoai = String(obj.soDienThoai || obj.phone || obj.SoDienThoai || "").trim();
       const chucVu = String(obj.chucVu !== undefined ? obj.chucVu : (obj.ChucVu !== undefined ? obj.ChucVu : (obj.roleLabel || "")) || "").trim();
-      const rawPerms = obj.quyenChiTiet !== undefined ? obj.quyenChiTiet : (obj.QuyenChiTiet !== undefined ? obj.QuyenChiTiet : (vaiTro === "ADMIN" ? "ALL" : (vaiTro === "OWNER" ? RBAC_OWNER_DEFAULT_CODES.join(",") : "")));
+      const rawPerms = obj.quyenChiTiet !== undefined ? obj.quyenChiTiet : (obj.QuyenChiTiet !== undefined ? obj.QuyenChiTiet : ((vaiTro === "OWNER" || vaiTro === "ADMIN") ? "ALL" : ""));
       const parsedCodes = parseQuyenChiTiet(rawPerms, vaiTro);
-      const quyenChiTiet = (String(rawPerms).trim().toUpperCase() === "ALL" || vaiTro === "ADMIN")
+      const quyenChiTiet = (String(rawPerms).trim().toUpperCase() === "ALL" || vaiTro === "OWNER" || vaiTro === "ADMIN")
         ? "ALL"
         : formatQuyenChiTiet(parsedCodes, vaiTro);
       return { email, matKhau, vaiTro, phongDuocXem, hoTen, soDienThoai, quyenChiTiet, chucVu };
@@ -6676,7 +7036,7 @@
       if (!session) return false;
       const r = String(session.role || session.vaiTro || "").toUpperCase();
       const rawQ = String(session.quyenChiTiet || "").trim().toUpperCase();
-      return r === "ADMIN" || rawQ === "ALL" || hasPerm("phan_quyen");
+      return r === "OWNER" || r === "ADMIN" || rawQ === "ALL" || hasPerm("phan_quyen");
     }
 
     function updateRbacSyncStatusUI(text, isError) {
@@ -6923,10 +7283,8 @@
 
     function onRbacEditorRoleChange(role) {
       const r = String(role || "").toUpperCase();
-      if (r === "ADMIN") {
+      if (r === "OWNER" || r === "ADMIN") {
         toggleAllRbacPerms(true);
-      } else if (r === "OWNER") {
-        document.querySelectorAll(".rbacPermChk").forEach(chk => { chk.checked = RBAC_OWNER_DEFAULT_CODES.includes(chk.value); });
       } else if (r === "TENANT") {
         toggleAllRbacPerms(false);
       } else if (r === "MANAGER") {
@@ -7029,15 +7387,29 @@
       const curName = (session && (session.hoTen || session.name || session.email)) || "—";
       const curRoleLabel = (session && (session.chucVu || RBAC_ROLE_META[session.role]?.label || session.role)) || "—";
 
-      const roomRows = state.rooms.filter(r => canAccessProperty(r.property_id)).map(r => {
+      const isOwnerOrAdmin = isOwnerOrAdminSession();
+      const roomRows = isOwnerOrAdmin ? state.rooms.filter(r => canAccessProperty(r.property_id)).map(r => {
         const ems = (r.tenantEmails || (r.tenant_email ? [r.tenant_email] : [])).join(", ");
+        const pin = String(r.tenantPin || "");
+        const safeId = escapeHtmlNote(r.id);
         return `
-          <tr>
-            <td class="py-1.5 px-2 font-bold">${r.id} <span class="text-[10px] font-normal text-slate-500">(${r.zone})</span></td>
-            <td class="py-1.5 px-2"><input type="text" value="${escapeHtmlNote(ems)}" placeholder="Chưa cấp Gmail" onchange="updateRoomTenantEmails('${r.id}', this.value)" class="w-full text-xs border border-slate-300 rounded px-2 py-1" /></td>
+          <tr class="hover:bg-emerald-50/40">
+            <td class="py-1.5 px-2 font-bold whitespace-nowrap">${safeId} <span class="text-[10px] font-normal text-slate-500">(${escapeHtmlNote(r.zone)})</span></td>
+            <td class="py-1.5 px-2">
+              <input id="roomEmail_${safeId}" type="text" value="${escapeHtmlNote(ems)}" placeholder="khach@gmail.com" class="w-full min-w-[160px] text-xs border border-slate-300 rounded px-2 py-1 bg-white" />
+            </td>
+            <td class="py-1.5 px-2">
+              <input id="roomPin_${safeId}" type="text" inputmode="numeric" value="${escapeHtmlNote(pin)}" placeholder="VD: 123456" class="w-28 text-xs font-mono border border-slate-300 rounded px-2 py-1 bg-white" />
+            </td>
+            <td class="py-1.5 px-2 whitespace-nowrap text-right">
+              <div class="inline-flex items-center gap-1">
+                <button type="button" onclick="generateRoomTenantPin('${safeId}')" title="Tạo ngẫu nhiên mã PIN 6 số" class="px-2 py-1 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 text-[10px] font-semibold">Tạo PIN</button>
+                <button type="button" onclick="saveRoomTenantAccess('${safeId}')" class="px-2.5 py-1 rounded bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-bold">Lưu</button>
+              </div>
+            </td>
           </tr>
         `;
-      }).join("");
+      }).join("") : "";
 
       const reqHtml = reqs.length ? reqs.map(mr => `
         <div class="p-2.5 rounded-xl border border-slate-200 bg-slate-50 text-xs space-y-1.5">
@@ -7088,15 +7460,29 @@
             <div id="rbacUsersCards" class="space-y-2">${buildRbacUserCardsHtml()}</div>
           </div>
 
+          ${isOwnerOrAdmin ? `
           <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 space-y-2">
-            <div class="font-bold text-emerald-900">2. Cấp quyền Gmail cho từng phòng (Khách thuê chỉ xem phòng mình)</div>
-            <div class="max-h-44 overflow-y-auto border border-emerald-200 rounded-lg bg-white">
+            <div class="flex flex-wrap items-center justify-between gap-1.5">
+              <div class="font-bold text-emerald-900">2. Cấp quyền truy cập Khách từng phòng (Email & Mã PIN đăng nhập)</div>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-700 text-white">Chỉ Chủ trọ & ADMIN</span>
+            </div>
+            <div class="max-h-60 overflow-y-auto overflow-x-auto border border-emerald-200 rounded-lg bg-white">
               <table class="w-full text-left text-xs">
-                <thead><tr><th class="py-1.5 px-2">Phòng</th><th class="py-1.5 px-2">Gmail được cấp quyền</th></tr></thead>
+                <thead class="bg-emerald-50/70 border-b border-emerald-200 sticky top-0">
+                  <tr>
+                    <th class="py-1.5 px-2">Phòng</th>
+                    <th class="py-1.5 px-2">Email khách thuê</th>
+                    <th class="py-1.5 px-2">Mã PIN đăng nhập</th>
+                    <th class="py-1.5 px-2 text-right">Thao tác</th>
+                  </tr>
+                </thead>
                 <tbody class="divide-y divide-slate-200">${roomRows}</tbody>
               </table>
             </div>
-          </div>
+            <div class="text-[11px] text-emerald-900/80">
+              Nhập Email (nhiều email cách nhau bằng dấu phẩy) và Mã PIN rồi bấm <strong>Lưu</strong>. Tài khoản khách thuê (<strong>TENANT</strong>) sẽ tự động đồng bộ vào sheet <strong>PhanQuyen</strong> và chỉ xem được duy nhất phòng đó.
+            </div>
+          </div>` : ''}
 
           <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 space-y-2">
             <div class="font-bold text-amber-900">3. Báo cáo sự cố / Sửa chữa (${reqs.length})</div>
@@ -7145,15 +7531,197 @@
       showToast("Đã lưu cấu hình đăng nhập!");
     }
 
-    function updateRoomTenantEmails(roomId, raw) {
+    function isOwnerOrAdminSession() {
+      const session = getSessionUser();
+      if (!session) return false;
+      const r = String(session.role || session.vaiTro || "").toUpperCase();
+      return r === "OWNER" || r === "ADMIN";
+    }
+
+    function generateEditRoomPin(roomId) {
+      if (!isOwnerOrAdminSession()) {
+        showToast("Chỉ Chủ trọ (OWNER) và Quản trị hệ thống (ADMIN) mới có quyền tạo mã PIN!", "error");
+        return;
+      }
+      const el = document.getElementById("editRoomTenantPin");
+      if (!el) return;
+      const pin = String(Math.floor(100000 + Math.random() * 900000));
+      el.value = pin;
+      showToast(`Đã tạo mã PIN ${pin} cho Phòng ${roomId} — bấm Lưu thay đổi để đồng bộ lên PhanQuyen!`);
+    }
+
+    async function syncRoomTenantToPhanQuyen(roomObj, emailList, pin) {
+      if (!isOwnerOrAdminSession() || !roomObj) return false;
+      const roomId = roomObj.id;
+      const cleanEmails = Array.from(new Set((emailList || []).map(s => String(s || "").trim().toLowerCase()).filter(Boolean)));
+      if (cleanEmails.some(em => !em.includes("@"))) {
+        showToast(`Email khách thuê Phòng ${roomId} chưa hợp lệ — chưa đồng bộ PhanQuyen!`, "error");
+        return false;
+      }
+      if (cleanEmails.length && !String(pin || "").trim()) {
+        showToast(`Vui lòng nhập Mã PIN cho khách Phòng ${roomId} để đồng bộ tài khoản lên sheet PhanQuyen!`, "error");
+        return false;
+      }
+
+      // Nếu chưa tải danh sách PhanQuyen từ Google Sheets, tự động tải trước để không ghi đè tài khoản khác
+      if (!_rbacSheetUsers.length) {
+        await fetchUsersFromSheet();
+      }
+
+      const tenantName = String(roomObj.tenant || (Array.isArray(roomObj.tenants) && roomObj.tenants[0] && roomObj.tenants[0].name) || ("Khách Phòng " + roomId)).trim();
+      const tenantPhone = String(roomObj.phone || (Array.isArray(roomObj.tenants) && roomObj.tenants[0] && roomObj.tenants[0].phone) || "").trim();
+
+      _rbacSheetUsers = _rbacSheetUsers.filter(u => {
+        const uRole = String(u.vaiTro || "").toUpperCase();
+        const uRoom = String(u.phongDuocXem || "").trim();
+        if (uRole === "TENANT" && uRoom === roomId && !cleanEmails.includes(String(u.email || "").toLowerCase())) {
+          return false;
+        }
+        return true;
+      });
+
+      cleanEmails.forEach(em => {
+        const idx = _rbacSheetUsers.findIndex(u => String(u.email || "").toLowerCase() === em);
+        if (idx >= 0) {
+          const curRole = String(_rbacSheetUsers[idx].vaiTro || "").toUpperCase();
+          if (curRole === "OWNER" || curRole === "ADMIN") return;
+          _rbacSheetUsers[idx] = {
+            ..._rbacSheetUsers[idx],
+            email: em,
+            matKhau: String(pin || "").trim(),
+            vaiTro: "TENANT",
+            phongDuocXem: roomId,
+            hoTen: _rbacSheetUsers[idx].hoTen || tenantName,
+            soDienThoai: _rbacSheetUsers[idx].soDienThoai || tenantPhone,
+            quyenChiTiet: "",
+            chucVu: _rbacSheetUsers[idx].chucVu || ("Khách thuê Phòng " + roomId)
+          };
+        } else {
+          _rbacSheetUsers.push({
+            email: em,
+            matKhau: String(pin || "").trim(),
+            vaiTro: "TENANT",
+            phongDuocXem: roomId,
+            hoTen: tenantName,
+            soDienThoai: tenantPhone,
+            quyenChiTiet: "",
+            chucVu: "Khách thuê Phòng " + roomId
+          });
+        }
+      });
+
+      refreshRbacTableDOM();
+      const ok = await syncUsersToSheet();
+      if (ok) {
+        addAuditLog("UPDATE", "room_access", roomId, `Đồng bộ tài khoản khách Phòng ${roomId} lên sheet PhanQuyen`);
+      }
+      return ok;
+    }
+
+    function generateRoomTenantPin(roomId) {
+      if (!isOwnerOrAdminSession()) {
+        showToast("Chỉ Chủ trọ (OWNER) và Quản trị hệ thống (ADMIN) mới có quyền cấp mã PIN khách thuê!", "error");
+        return;
+      }
+      const pinEl = document.getElementById("roomPin_" + roomId);
+      if (!pinEl) return;
+      const pin = String(Math.floor(100000 + Math.random() * 900000));
+      pinEl.value = pin;
+      showToast(`Đã tạo mã PIN ${pin} cho Phòng ${roomId} — bấm Lưu để đồng bộ!`);
+    }
+
+    async function saveRoomTenantAccess(roomId) {
+      if (!isOwnerOrAdminSession()) {
+        showToast("Chỉ Chủ trọ (OWNER) và Quản trị hệ thống (ADMIN) mới có quyền cấp quyền khách thuê!", "error");
+        return;
+      }
       const r = state.rooms.find(x => x.id === roomId);
       if (!r) return;
-      const list = Array.from(new Set(String(raw || "").split(",").map(s => s.trim().toLowerCase()).filter(Boolean)));
-      r.tenantEmails = list;
-      r.tenant_email = list[0] || "";
-      addAuditLog("UPDATE", "room", roomId, `Cập nhật Gmail khách thuê: ${list.join(", ") || "trống"}`);
+      const emailEl = document.getElementById("roomEmail_" + roomId);
+      const pinEl = document.getElementById("roomPin_" + roomId);
+      const rawEmails = emailEl ? emailEl.value : "";
+      const pin = String(pinEl ? pinEl.value : "").trim();
+      const emailList = Array.from(new Set(
+        String(rawEmails || "")
+          .split(",")
+          .map(s => s.trim().toLowerCase())
+          .filter(Boolean)
+      ));
+
+      if (emailList.some(em => !em.includes("@"))) {
+        showToast(`Email khách thuê Phòng ${roomId} chưa hợp lệ!`, "error");
+        return;
+      }
+      if (emailList.length && !pin) {
+        showToast(`Vui lòng nhập Mã PIN đăng nhập cho khách Phòng ${roomId}!`, "error");
+        return;
+      }
+
+      r.tenantEmails = emailList;
+      r.tenant_email = emailList[0] || "";
+      r.tenantPin = pin;
+
+      // Đồng bộ danh sách tài khoản TENANT của phòng này vào mảng _rbacSheetUsers
+      const tenantName = String(r.tenant || (Array.isArray(r.tenants) && r.tenants[0] && r.tenants[0].name) || ("Khách Phòng " + roomId)).trim();
+      const tenantPhone = String(r.phone || (Array.isArray(r.tenants) && r.tenants[0] && r.tenants[0].phone) || "").trim();
+
+      // Giữ nguyên các tài khoản khác (không phải TENANT cũ của phòng này)
+      _rbacSheetUsers = _rbacSheetUsers.filter(u => {
+        const uRole = String(u.vaiTro || "").toUpperCase();
+        const uRoom = String(u.phongDuocXem || "").trim();
+        if (uRole === "TENANT" && uRoom === roomId && !emailList.includes(String(u.email || "").toLowerCase())) {
+          return false;
+        }
+        return true;
+      });
+
+      emailList.forEach(em => {
+        const idx = _rbacSheetUsers.findIndex(u => String(u.email || "").toLowerCase() === em);
+        if (idx >= 0) {
+          const curRole = String(_rbacSheetUsers[idx].vaiTro || "").toUpperCase();
+          if (curRole === "OWNER" || curRole === "ADMIN") {
+            return; // Không ghi đè tài khoản OWNER/ADMIN
+          }
+          _rbacSheetUsers[idx] = {
+            ..._rbacSheetUsers[idx],
+            email: em,
+            matKhau: pin,
+            vaiTro: "TENANT",
+            phongDuocXem: roomId,
+            hoTen: _rbacSheetUsers[idx].hoTen || tenantName,
+            soDienThoai: _rbacSheetUsers[idx].soDienThoai || tenantPhone,
+            quyenChiTiet: "",
+            chucVu: _rbacSheetUsers[idx].chucVu || ("Khách thuê Phòng " + roomId)
+          };
+        } else {
+          _rbacSheetUsers.push({
+            email: em,
+            matKhau: pin,
+            vaiTro: "TENANT",
+            phongDuocXem: roomId,
+            hoTen: tenantName,
+            soDienThoai: tenantPhone,
+            quyenChiTiet: "",
+            chucVu: "Khách thuê Phòng " + roomId
+          });
+        }
+      });
+
+      addAuditLog("UPDATE", "room", roomId, `Cấp quyền khách thuê (${emailList.join(", ") || "đã xóa"}) • PIN: ${pin ? "đã đặt" : "trống"}`);
       saveState();
-      showToast(`Đã cập nhật Gmail cấp quyền Phòng ${roomId}`);
+      refreshRbacTableDOM();
+      await syncUsersToSheet();
+      showToast(`Đã lưu Email & Mã PIN cho khách Phòng ${roomId}!`);
+    }
+
+    function updateRoomTenantEmails(roomId, raw) {
+      if (!isOwnerOrAdminSession()) {
+        showToast("Chỉ Chủ trọ (OWNER) và Quản trị hệ thống (ADMIN) mới có quyền cấp quyền khách thuê!", "error");
+        return;
+      }
+      const el = document.getElementById("roomEmail_" + roomId);
+      if (el) el.value = raw;
+      return saveRoomTenantAccess(roomId);
     }
 
     function updateMaintStatus(id, status) {
@@ -7215,9 +7783,9 @@
           const hoTen = data.hoTen || data.name || normEmail.split("@")[0];
           const soDienThoai = data.soDienThoai || data.phone || "";
           const chucVu = String(data.chucVu !== undefined ? data.chucVu : (data.ChucVu !== undefined ? data.ChucVu : "") || "").trim();
-          const rawQuyen = data.quyenChiTiet !== undefined ? data.quyenChiTiet : (role === "ADMIN" ? "ALL" : (role === "OWNER" ? RBAC_OWNER_DEFAULT_CODES.join(",") : ""));
+          const rawQuyen = data.quyenChiTiet !== undefined ? data.quyenChiTiet : ((role === "OWNER" || role === "ADMIN") ? "ALL" : "");
           const permsList = parseQuyenChiTiet(rawQuyen, role);
-          const quyenChiTiet = (role === "ADMIN" || String(rawQuyen).trim().toUpperCase() === "ALL") ? "ALL" : formatQuyenChiTiet(permsList, role);
+          const quyenChiTiet = (role === "OWNER" || role === "ADMIN" || String(rawQuyen).trim().toUpperCase() === "ALL") ? "ALL" : formatQuyenChiTiet(permsList, role);
           const sessionObj = {
             email: data.email || normEmail,
             hoTen,
