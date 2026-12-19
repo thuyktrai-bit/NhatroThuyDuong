@@ -1463,21 +1463,13 @@
 
       /** Đọc dữ liệu từ localStorage có fallback v3/v2/v1 & tự migrate */
       load() {
+        // Không dùng localStorage làm nguồn dữ liệu chính: mọi dữ liệu vận hành tải trực tiếp từ Google Sheets (doGet)
         try {
-          const rawStr = localStorage.getItem(STORAGE_KEY)
-            || localStorage.getItem("nha_tro_thuy_duong_v3")
-            || localStorage.getItem("nha_tro_thuy_duong_v2")
-            || localStorage.getItem("nha_tro_quang_minh_v1");
-          if (rawStr) {
-            const parsed = JSON.parse(rawStr);
-            const migrated = this.migrateToLatest(parsed);
-            if (Array.isArray(migrated.rooms) && migrated.rooms.length > 0) {
-              return migrated;
-            }
-          }
-        } catch (err) {
-          console.error("[DataStore.load] Fallback to initial seed due to error:", err);
-        }
+          localStorage.removeItem(STORAGE_KEY);
+          localStorage.removeItem("nha_tro_thuy_duong_v3");
+          localStorage.removeItem("nha_tro_thuy_duong_v2");
+          localStorage.removeItem("nha_tro_quang_minh_v1");
+        } catch (err) {}
         return this.migrateToLatest({
           schemaVersion: SCHEMA_VERSION,
           data: {
@@ -1499,18 +1491,8 @@
 
       /** Lưu dữ liệu có đóng gói envelope (schemaVersion + updatedAt) */
       save(srcState) {
-        try {
-          const data = this.extractDomainData(srcState);
-          const envelope = {
-            app: "td-house-green",
-            schemaVersion: SCHEMA_VERSION,
-            updatedAt: new Date().toISOString(),
-            data
-          };
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(envelope));
-        } catch (err) {
-          console.error("[DataStore.save] Failed:", err);
-        }
+        // Ngừng lưu dữ liệu phòng trọ/khách thuê/hóa đơn vào localStorage — đồng bộ thẳng lên Google Sheets qua saveAllData
+        return true;
       },
 
       /** Xuất file JSON chuẩn kèm metadata & checksum */
@@ -1535,7 +1517,7 @@
         } catch (e) {
           return { ok: false, error: "File không phải định dạng JSON hợp lệ." };
         }
-        const candidate = (parsed && parsed.data && typeof parsed.data === "object") ? parsed.data : parsed;
+        const candidate = (parsed && parsed.appState && typeof parsed.appState === "object") ? (parsed.appState.data || parsed.appState) : ((parsed && parsed.data && typeof parsed.data === "object") ? parsed.data : parsed);
         if (!candidate || !Array.isArray(candidate.rooms) || candidate.rooms.length === 0) {
           return { ok: false, error: "Thiếu danh sách phòng (rooms) hoặc dữ liệu trống." };
         }
@@ -1647,7 +1629,7 @@
         }
         const candidate = (parsed && parsed.data && typeof parsed.data === "object") ? parsed.data : parsed;
         if (candidate && Array.isArray(candidate.rooms) && candidate.rooms.length > 0) {
-          const migrated = DataStore.migrateToLatest(parsed);
+          const migrated = DataStore.migrateToLatest((parsed && parsed.appState) ? parsed.appState : parsed);
           applyMigratedDataToState(migrated);
           DataStore.save(state);
           renderAll();
@@ -1753,6 +1735,95 @@
       return node;
     }
 
+    function pickCleanDriveLinks(obj) {
+      const links = [];
+      if (!obj || typeof obj !== "object") return "";
+      const addIfUrl = (v) => {
+        if (typeof v === "string" && /^https?:\/\//i.test(v.trim())) {
+          links.push(v.trim());
+        }
+      };
+      Object.keys(obj).forEach(k => {
+        const val = obj[k];
+        if (!val) return;
+        if (typeof val === "string") addIfUrl(val);
+        else if (typeof val === "object") {
+          addIfUrl(val.url);
+          addIfUrl(val.dataUrl);
+        }
+      });
+      return Array.from(new Set(links)).join(", ");
+    }
+
+    function extractKhachHangForSheets(srcState) {
+      const rows = [];
+      const rooms = Array.isArray(srcState && srcState.rooms) ? srcState.rooms : [];
+      rooms.forEach(r => {
+        const statusLabel = r.status === "occupied" ? "Đang thuê" : (r.status === "empty" ? "Phòng trống" : String(r.status || ""));
+        const deposit = Number(r.deposit || 0);
+        const roomPhotoLinks = Array.isArray(r.photos)
+          ? r.photos.map(p => (p && (p.url || p.dataUrl))).filter(u => typeof u === "string" && /^https?:\/\//i.test(u))
+          : [];
+        const tenants = Array.isArray(r.tenants) && r.tenants.length ? r.tenants : null;
+
+        if (tenants) {
+          tenants.forEach(t => {
+            const docLinks = pickCleanDriveLinks(t.docs);
+            const allLinks = [docLinks, roomPhotoLinks.join(", ")].filter(Boolean).join(", ");
+            rows.push({
+              phong: String(r.id || ""),
+              hoTen: String(t.name || t.hoTen || r.tenant || "").trim(),
+              soDienThoai: String(t.phone || t.soDienThoai || r.phone || "").trim(),
+              cccd: String(t.cccd || "").trim(),
+              ngayVao: String(t.moveInDate || t.startDate || r.moveInDate || "").trim(),
+              tienCoc: deposit,
+              trangThai: statusLabel,
+              linkAnh: allLinks
+            });
+          });
+        } else if (r.status === "occupied" || (r.tenant && String(r.tenant).trim())) {
+          rows.push({
+            phong: String(r.id || ""),
+            hoTen: String(r.tenant || "").trim(),
+            soDienThoai: String(r.phone || "").trim(),
+            cccd: String(r.cccd || "").trim(),
+            ngayVao: String(r.moveInDate || "").trim(),
+            tienCoc: deposit,
+            trangThai: statusLabel,
+            linkAnh: roomPhotoLinks.join(", ")
+          });
+        }
+      });
+      return rows;
+    }
+
+    function extractHoaDonForSheets(srcState) {
+      const rows = [];
+      const rooms = Array.isArray(srcState && srcState.rooms) ? srcState.rooms : [];
+      rooms.forEach(r => {
+        const hist = Array.isArray(r.history) ? r.history : [];
+        hist.forEach(h => {
+          if (!h || !h.month) return;
+          const phiKhac = Number(h.netFee || 0) + Number(h.ebikeFee || 0) + Number(h.otherFee || 0) + Number(h.debt || 0);
+          const trangThaiThu = h.paid ? "Đã thu" : (h.status || "Chưa thu");
+          rows.push({
+            thangNam: String(h.month || ""),
+            phong: String(r.id || ""),
+            khachThue: String(h.tenantName || r.tenant || "").trim(),
+            tienPhong: Number(h.roomFee || 0),
+            dienCu: Number(h.elecOld || 0),
+            dienMoi: (h.elecNew === null || h.elecNew === "" || isNaN(h.elecNew)) ? 0 : Number(h.elecNew),
+            nuocCu: Number(h.waterOld || 0),
+            nuocMoi: (h.waterNew === null || h.waterNew === "" || isNaN(h.waterNew)) ? 0 : Number(h.waterNew),
+            phiKhac,
+            tongCong: Number(h.total || 0),
+            trangThaiThu: String(trangThaiThu)
+          });
+        });
+      });
+      return rows;
+    }
+
     async function pushToGoogleSheetsNow() {
       if (_gasIsSyncing) {
         _gasNeedsResave = true;
@@ -1763,35 +1834,39 @@
       try {
         const envelope = DataStore.exportEnvelope(state);
         const cleanupStats = { migrated: 0, dropped: 0 };
-        // Tự động chuyển mọi chuỗi ảnh data:image/... cũ thành link Google Drive (hoặc lược bỏ nếu lỗi) để ô A1 luôn < 50.000 ký tự
+        // Tự động chuyển mọi chuỗi ảnh data:image/... cũ thành link Google Drive (hoặc lược bỏ nếu lỗi) để không lưu Base64 vào Sheets
         await scrubBase64ImagesInObject(envelope, "NhaTro", cleanupStats);
         if (cleanupStats.migrated > 0 || cleanupStats.dropped > 0) {
-          // Đồng bộ lại bản sạch vào state hiện tại (không lưu chuỗi base64 dài)
           await scrubBase64ImagesInObject(state, "NhaTro", { migrated: 0, dropped: 0 });
         }
-        let bodyStr = JSON.stringify(envelope);
-        if (bodyStr.length > 48000) {
-          console.warn("[GAS POST] Gói dữ liệu vượt 48.000 ký tự (" + bodyStr.length + "), tiến hành dọn dẹp chuỗi data: dài.");
-          const stripLongData = (o) => {
-            if (!o || typeof o !== "object") return;
-            for (const key of Object.keys(o)) {
-              const val = o[key];
-              if (typeof val === "string" && val.startsWith("data:") && val.length > 200) {
-                o[key] = "";
-              } else if (val && typeof val === "object") {
-                stripLongData(val);
-              }
+
+        const stripAnyDataUrls = (o) => {
+          if (!o || typeof o !== "object") return;
+          for (const key of Object.keys(o)) {
+            const val = o[key];
+            if (typeof val === "string" && val.startsWith("data:") && val.length > 200) {
+              o[key] = "";
+            } else if (val && typeof val === "object") {
+              stripAnyDataUrls(val);
             }
-          };
-          stripLongData(envelope);
-          bodyStr = JSON.stringify(envelope);
-        }
+          }
+        };
+        stripAnyDataUrls(envelope);
+
+        const appStateData = envelope.data || envelope;
+        const payload = {
+          action: "saveAllData",
+          khachHang: extractKhachHangForSheets(appStateData),
+          hoaDon: extractHoaDonForSheets(appStateData),
+          appState: envelope
+        };
+
         // Dùng Content-Type text/plain để tránh lỗi CORS preflight OPTIONS với Google Apps Script
         const res = await fetch(GAS_API_URL, {
           method: "POST",
           redirect: "follow",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: bodyStr
+          body: JSON.stringify(payload)
         });
         if (!res.ok) throw new Error("HTTP " + res.status);
         const hhmm = new Date().toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" });
