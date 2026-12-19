@@ -143,6 +143,8 @@
 <body class="min-h-screen flex flex-col">
 
   <!-- AUTHENTICATION OVERLAY (Google OAuth / Gmail + Email/Password fallback) -->
+  <!-- ADMIN ROLE PREVIEW BAR (Chỉ tạo nội dung DOM khi tài khoản gốc thực sự là ADMIN) -->
+  <div id="adminRolePreviewBar" style="display: none !important;" class="no-print"></div>
   <!-- PUBLIC LANDING PAGE (Trang chủ giới thiệu công khai - Không lộ dữ liệu nội bộ) -->
   <div id="publicLandingPage" class="min-h-screen flex flex-col bg-white text-slate-800 no-print">
     <!-- Sticky Header -->
@@ -403,6 +405,10 @@
     <main id="tenantPortalContent" class="flex-1 max-w-4xl w-full mx-auto px-4 py-5 space-y-5 pb-12"></main>
   </div>
 
+  <!-- DEMO MODE BANNER (Chỉ hiển thị khi vai trò là DEMO) -->
+  <div id="demoModeBanner" style="display: none !important;" class="no-print sticky top-0 z-[80] w-full px-4 py-2 bg-amber-400 text-slate-900 border-b-2 border-orange-500 text-center text-xs sm:text-sm font-extrabold shadow-sm">
+    ⚠️ CHẾ ĐỘ TRẢI NGHIỆM (DEMO) — Dữ liệu hiển thị là dữ liệu mẫu giả lập, mọi thao tác chỉnh sửa chỉ có tác dụng thử nghiệm trên máy của bạn.
+  </div>
   <!-- Top Navbar -->
   <header id="adminTopHeader" style="display: none !important;" class="hidden bg-white border-b border-slate-200 sticky top-0 z-30 no-print">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 min-h-16 py-2 flex flex-wrap items-center justify-between gap-2">
@@ -1608,6 +1614,10 @@
 
     /** Tải dữ liệu từ Google Sheets bằng fetch() method GET */
     async function loadFromGoogleSheets() {
+      if (isDemoSession()) {
+        setCloudSyncStatus("synced", "DEMO (Dữ liệu mẫu)");
+        return;
+      }
       setCloudSyncStatus("saving", "Đang tải dữ liệu...");
       const ctrl = new AbortController();
       const timer = setTimeout(() => ctrl.abort(), 12000);
@@ -1667,6 +1677,9 @@
     }
 
     async function uploadImageToDrive(dataUrlOrBase64, fileName, mimeType) {
+      if (isDemoSession()) {
+        return String(dataUrlOrBase64 || "");
+      }
       const rawStr = String(dataUrlOrBase64 || "");
       let mime = mimeType || "image/jpeg";
       let base64 = rawStr;
@@ -1829,6 +1842,10 @@
     }
 
     async function pushToGoogleSheetsNow() {
+      if (isDemoSession()) {
+        setCloudSyncStatus("synced", "DEMO (Lưu tạm RAM)");
+        return;
+      }
       if (_gasIsSyncing) {
         _gasNeedsResave = true;
         return;
@@ -1888,6 +1905,10 @@
     }
 
     function scheduleSaveToGoogleSheets() {
+      if (isDemoSession()) {
+        setCloudSyncStatus("synced", "DEMO (Lưu tạm RAM)");
+        return;
+      }
       setCloudSyncStatus("saving", "Đang lưu...");
       clearTimeout(_gasSaveTimer);
       _gasSaveTimer = setTimeout(() => {
@@ -1980,6 +2001,7 @@
     }
 
     async function runSmartAutoBackup() {
+      if (isDemoSession()) return;
       if (_autoBackupInFlight) return;
       _autoBackupInFlight = true;
       clearTimeout(_autoBackupTimer);
@@ -2006,6 +2028,7 @@
     }
 
     function registerDataMutationForAutoBackup() {
+      if (isDemoSession()) return;
       _hasSessionEdits = true;
       _sessionSaveCount++;
       clearTimeout(_autoBackupTimer);
@@ -5898,8 +5921,169 @@
       ADMIN:   { label: "Admin (Quản trị hệ thống)", badgeClass: "bg-indigo-100 text-indigo-700" },
       MANAGER: { label: "Quản lý vận hành",          badgeClass: "bg-emerald-100 text-emerald-700" },
       STAFF:   { label: "Nhân viên",                 badgeClass: "bg-amber-100 text-amber-800" },
-      TENANT:  { label: "Khách thuê",                badgeClass: "bg-slate-200 text-slate-700" }
+      TENANT:  { label: "Khách thuê",                badgeClass: "bg-slate-200 text-slate-700" },
+      DEMO:    { label: "Trải nghiệm (DEMO)",        badgeClass: "bg-amber-100 text-amber-800" }
     };
+
+    function isDemoSession() {
+      const ses = (typeof getSessionUser === "function") ? getSessionUser() : null;
+      return !!(ses && String(ses.role || ses.vaiTro || "").toUpperCase() === "DEMO");
+    }
+
+    function applyDemoMockState() {
+      const makeRec = (month, roomFee, elecOld, elecNew, waterOld, waterNew, netFee, ebikeFee, paid, status, closingDay) => {
+        const elecUsed = Math.max(0, elecNew - elecOld);
+        const elecFee = elecUsed * 3500;
+        const waterFee = 100000;
+        const total = roomFee + elecFee + waterFee + netFee + ebikeFee;
+        return {
+          month,
+          closingDay,
+          roomFee,
+          roomFeeSnapshot: roomFee,
+          elecRateSnapshot: 3500,
+          waterRateSnapshot: 100000,
+          elecOld,
+          elecNew,
+          elecUsed,
+          elecCoeff: 1,
+          elecFee,
+          waterMode: "person",
+          waterPeople: 1,
+          waterOld,
+          waterNew,
+          waterRate: 100000,
+          waterFee,
+          netFee,
+          ebikeFee,
+          otherFee: 0,
+          debt: 0,
+          total,
+          paid: !!paid,
+          status: status || (paid ? "Đã thanh toán" : "Chưa thanh toán"),
+          locked: !!paid
+        };
+      };
+
+      const demoProps = [
+        { id: "PROP_DEMO", code: "MAU", name: "Khu Mẫu (DEMO)", address: "Địa chỉ mẫu giả lập", is_commercial: false, default_closing_day: 15 }
+      ];
+
+      const demoRooms = [
+        {
+          id: "Phòng Mẫu 101",
+          zone: "Tầng 1 (Mẫu)",
+          property_id: "PROP_DEMO",
+          status: "occupied",
+          tenant: "Nguyễn Văn An",
+          phone: "0900.111.xxx",
+          closingDay: 15,
+          baseRent: 2800000,
+          deposit: 2800000,
+          elecRate: 3500,
+          waterRate: 100000,
+          waterMode: "person",
+          moveInDate: "01/03/2026",
+          equipment: ["Điều hòa mẫu", "Bình nóng lạnh", "Giường tủ"],
+          customNote: "Dữ liệu giả lập cho chế độ DEMO",
+          tenants: [{ id: "DT_101", name: "Nguyễn Văn An", phone: "0900.111.xxx", cccd: "001099XXXXXX", dob: "01/01/1999", gender: "Nam", hometown: "Hà Nội (Mẫu)", moveInDate: "01/03/2026", tempStatus: "Đã đăng ký", docs: {} }],
+          history: [
+            makeRec("11/2026", 2800000, 1200, 1310, 0, 0, 100000, 0, true, "Đã thanh toán", 15),
+            makeRec("12/2026", 2800000, 1310, 1425, 0, 0, 100000, 0, false, "Chưa thanh toán", 15)
+          ],
+          photos: [],
+          vehicles: [{ type: "Xe máy", plate: "29A1-000.01", owner: "Nguyễn Văn An" }]
+        },
+        {
+          id: "Phòng Mẫu 102",
+          zone: "Tầng 1 (Mẫu)",
+          property_id: "PROP_DEMO",
+          status: "occupied",
+          tenant: "Trần Thị Bình",
+          phone: "0900.222.xxx",
+          closingDay: 15,
+          baseRent: 2600000,
+          deposit: 2600000,
+          elecRate: 3500,
+          waterRate: 100000,
+          waterMode: "person",
+          moveInDate: "15/05/2026",
+          equipment: ["Quạt trần", "Bình nóng lạnh", "Kệ bếp"],
+          customNote: "Dữ liệu giả lập cho chế độ DEMO",
+          tenants: [{ id: "DT_102", name: "Trần Thị Bình", phone: "0900.222.xxx", cccd: "001098XXXXXX", dob: "12/04/1998", gender: "Nữ", hometown: "Bắc Ninh (Mẫu)", moveInDate: "15/05/2026", tempStatus: "Đã đăng ký", docs: {} }],
+          history: [
+            makeRec("11/2026", 2600000, 840, 915, 0, 0, 100000, 50000, true, "Đã thanh toán", 15),
+            makeRec("12/2026", 2600000, 915, 998, 0, 0, 100000, 50000, true, "Đã thanh toán", 15)
+          ],
+          photos: [],
+          vehicles: [{ type: "Xe đạp điện", plate: "Không biển", owner: "Trần Thị Bình" }]
+        },
+        {
+          id: "Phòng Mẫu 201",
+          zone: "Tầng 2 (Mẫu)",
+          property_id: "PROP_DEMO",
+          status: "occupied",
+          tenant: "Lê Minh Châu",
+          phone: "0900.333.xxx",
+          closingDay: 30,
+          baseRent: 3200000,
+          deposit: 3200000,
+          elecRate: 3500,
+          waterRate: 100000,
+          waterMode: "person",
+          moveInDate: "10/08/2026",
+          equipment: ["Điều hòa mẫu", "Máy giặt chung", "Bình nóng lạnh", "Ban công"],
+          customNote: "Dữ liệu giả lập cho chế độ DEMO",
+          tenants: [{ id: "DT_201", name: "Lê Minh Châu", phone: "0900.333.xxx", cccd: "001097XXXXXX", dob: "20/09/1997", gender: "Nam", hometown: "Hải Dương (Mẫu)", moveInDate: "10/08/2026", tempStatus: "Chờ cập nhật", docs: {} }],
+          history: [
+            makeRec("11/2026", 3200000, 500, 620, 0, 0, 100000, 0, true, "Đã thanh toán", 30),
+            makeRec("12/2026", 3200000, 620, 745, 0, 0, 100000, 0, false, "Chưa thanh toán", 30)
+          ],
+          photos: [],
+          vehicles: [{ type: "Xe máy", plate: "29B1-000.02", owner: "Lê Minh Châu" }]
+        },
+        {
+          id: "Phòng Mẫu 202",
+          zone: "Tầng 2 (Mẫu)",
+          property_id: "PROP_DEMO",
+          status: "empty",
+          tenant: "",
+          phone: "",
+          closingDay: 30,
+          baseRent: 2900000,
+          deposit: 2900000,
+          elecRate: 3500,
+          waterRate: 100000,
+          waterMode: "person",
+          moveInDate: "",
+          equipment: ["Điều hòa mẫu", "Bình nóng lạnh"],
+          customNote: "Phòng trống mẫu (có thể thử thêm khách)",
+          tenants: [],
+          history: [
+            makeRec("12/2026", 0, 300, 300, 0, 0, 0, 0, true, "Phòng trống", 30)
+          ],
+          photos: [],
+          vehicles: []
+        }
+      ];
+
+      state.properties = demoProps;
+      state.rooms = demoRooms;
+      state.expenses = [
+        { id: "EXP_DEMO_1", date: "05/12/2026", category: "Điện nước chung", title: "Tiền điện hành lang & bơm nước (Mẫu)", amount: 650000, type: "expense" },
+        { id: "EXP_DEMO_2", date: "10/12/2026", category: "Internet / Rác", title: "Cước Internet chung (Mẫu)", amount: 350000, type: "expense" },
+        { id: "EXP_DEMO_3", date: "12/12/2026", category: "Bảo trì", title: "Thay bóng đèn LED tầng 1 (Mẫu)", amount: 180000, type: "expense" }
+      ];
+      state.pastTenants = [];
+      state.pccc = [
+        { id: "PCCC_DEMO_1", item: "Bình chữa cháy tầng 1 (Mẫu)", status: "Tốt", checkedAt: "01/12/2026" }
+      ];
+      state.bank = { bankName: "DEMO BANK", bankCode: "970422", accountNo: "0000000000", accountName: "TAI KHOAN DEMO" };
+      state.maintenanceRequests = [];
+      state.auditLogs = [];
+      const hrc = document.getElementById("headerRoomCount");
+      if (hrc) hrc.textContent = "4";
+    }
 
     function parseQuyenChiTiet(raw, vaiTro) {
       const role = String(vaiTro || "").trim().toUpperCase();
@@ -5927,6 +6111,7 @@
       const rawQ = String(session.quyenChiTiet || "").trim().toUpperCase();
       // Riêng quyền phan_quyen CHỈ dành cho ADMIN (hoặc tài khoản được cấp rõ ràng mã phan_quyen / ALL)
       if (r === "OWNER" || r === "ADMIN" || rawQ === "ALL") return true;
+      if (r === "DEMO") return ["chot_so", "bao_phi", "khach_thue", "sua_gia", "thu_chi"].includes(code);
       if (r === "TENANT") return false;
       const list = Array.isArray(session.permsList) ? session.permsList : parseQuyenChiTiet(session.quyenChiTiet, r);
       return list.includes(code);
@@ -5943,8 +6128,19 @@
     function applyPermissionsUI() {
       const session = (typeof getSessionUser === "function") ? getSessionUser() : null;
       const role = session ? String(session.role || session.vaiTro || "").toUpperCase() : "";
-      const isAdmin = role === "ADMIN" || (session && String(session.quyenChiTiet || "").trim().toUpperCase() === "ALL");
-      const isOwnerOrAdmin = isAdmin || role === "OWNER";
+      const isDemo = (role === "DEMO");
+      const isAdmin = !isDemo && (role === "ADMIN" || (session && String(session.quyenChiTiet || "").trim().toUpperCase() === "ALL"));
+      const isOwnerOrAdmin = !isDemo && (isAdmin || role === "OWNER");
+      const demoBanner = document.getElementById("demoModeBanner");
+      if (demoBanner) {
+        if (isDemo) {
+          demoBanner.classList.remove("hidden");
+          demoBanner.style.setProperty("display", "block", "important");
+        } else {
+          demoBanner.classList.add("hidden");
+          demoBanner.style.setProperty("display", "none", "important");
+        }
+      }
       const meta = RBAC_ROLE_META[role] || { label: role || "Khách", badgeClass: "bg-slate-100 text-slate-700" };
       const roleTitle = (session && session.chucVu) ? session.chucVu : meta.label;
       const badge = document.getElementById("activeStaffBadge");
@@ -5954,13 +6150,13 @@
       }
 
       const tabPerms = {
-        dashboard: isOwnerOrAdmin || hasPerm("thu_chi") || hasPerm("chot_so") || hasPerm("bao_phi") || hasPerm("khach_thue") || hasPerm("sua_gia"),
-        billing:   isOwnerOrAdmin || hasPerm("chot_so"),
-        invoice:   isOwnerOrAdmin || hasPerm("bao_phi"),
-        tenants:   isOwnerOrAdmin || hasPerm("khach_thue"),
-        contracts: isOwnerOrAdmin || hasPerm("khach_thue") || hasPerm("sua_gia"),
-        finance:   isOwnerOrAdmin || hasPerm("thu_chi"),
-        vehicles:  isOwnerOrAdmin || hasPerm("khach_thue") || hasPerm("chot_so")
+        dashboard: isDemo || isOwnerOrAdmin || hasPerm("thu_chi") || hasPerm("chot_so") || hasPerm("bao_phi") || hasPerm("khach_thue") || hasPerm("sua_gia"),
+        billing:   isDemo || isOwnerOrAdmin || hasPerm("chot_so"),
+        invoice:   isDemo || isOwnerOrAdmin || hasPerm("bao_phi"),
+        tenants:   isDemo || isOwnerOrAdmin || hasPerm("khach_thue"),
+        contracts: isDemo || isOwnerOrAdmin || hasPerm("khach_thue") || hasPerm("sua_gia"),
+        finance:   isDemo || isOwnerOrAdmin || hasPerm("thu_chi"),
+        vehicles:  isDemo || isOwnerOrAdmin || hasPerm("khach_thue") || hasPerm("chot_so")
       };
 
       document.querySelectorAll(".nav-btn").forEach(btn => {
@@ -5974,8 +6170,8 @@
         }
       });
 
-      const canSystem = isOwnerOrAdmin || hasPerm("he_thong");
-      const canStaff  = isOwnerOrAdmin || hasPerm("phan_quyen");
+      const canSystem = !isDemo && (isOwnerOrAdmin || hasPerm("he_thong"));
+      const canStaff  = !isDemo && (isOwnerOrAdmin || hasPerm("phan_quyen"));
 
       const isBackupAllowed = (role === "ADMIN" || role === "OWNER");
       const backupGroup = document.getElementById("adminBackupToolsGroup");
@@ -6942,21 +7138,205 @@
 
     // Phiên đăng nhập chỉ lưu tạm trong RAM (không lưu localStorage/sessionStorage để luôn yêu cầu đăng nhập khi mở link)
     let _activeSession = null;
+    let _previewSession = null;
     try {
       localStorage.removeItem(SESSION_STORAGE_KEY);
       sessionStorage.removeItem(SESSION_STORAGE_KEY);
     } catch (e) {}
 
-    function getSessionUser() {
+    function getRealSessionUser() {
       return _activeSession;
+    }
+
+    function isRealAdminLoggedIn() {
+      return !!(
+        _activeSession &&
+        _activeSession.provider === "apps_script" &&
+        String(_activeSession.role || _activeSession.vaiTro || "").toUpperCase() === "ADMIN"
+      );
+    }
+
+    function getSessionUser() {
+      return _previewSession || _activeSession;
     }
 
     function setSessionUser(u) {
       _activeSession = u || null;
+      _previewSession = null;
       try {
         localStorage.removeItem(SESSION_STORAGE_KEY);
         sessionStorage.removeItem(SESSION_STORAGE_KEY);
       } catch (e) {}
+      if (typeof renderAdminRolePreviewBar === "function") {
+        renderAdminRolePreviewBar();
+      }
+    }
+
+    function renderAdminRolePreviewBar() {
+      const bar = document.getElementById("adminRolePreviewBar");
+      if (!bar) return;
+      // Bảo mật tuyệt đối: không tạo phần tử DOM nếu tài khoản gốc không phải ADMIN
+      if (!isRealAdminLoggedIn()) {
+        bar.innerHTML = "";
+        bar.style.setProperty("display", "none", "important");
+        return;
+      }
+
+      bar.style.setProperty("display", "flex", "important");
+      const isPreviewing = !!_previewSession;
+      const rooms = Array.isArray(state && state.rooms) ? state.rooms : [];
+      const curPreviewRole = isPreviewing ? String(_previewSession.role || "").toUpperCase() : "ADMIN";
+      const curPreviewRoom = isPreviewing ? String(_previewSession.phongDuocXem || (rooms[0] && rooms[0].id) || "A1") : ((rooms[0] && rooms[0].id) || "A1");
+
+      if (isPreviewing) {
+        const label = _previewSession.previewLabel || (
+          curPreviewRole === "TENANT"
+            ? `Khách thuê (Phòng ${curPreviewRoom})`
+            : (_previewSession.chucVu || curPreviewRole)
+        );
+        const roomSelectHtml = curPreviewRole === "TENANT" ? `
+          <select id="rolePreviewRoomSelect" onchange="onRolePreviewRoomChange(this.value)" class="text-xs font-bold bg-white text-slate-900 border border-orange-300 rounded-lg px-2 py-1 focus:outline-none">
+            ${rooms.map(r => `<option value="${escapeHtmlNote(r.id)}" ${r.id === curPreviewRoom ? "selected" : ""}>Phòng ${escapeHtmlNote(r.id)}</option>`).join("")}
+          </select>
+        ` : "";
+        bar.className = "no-print sticky top-0 z-[85] w-full px-3 sm:px-6 py-2 bg-gradient-to-r from-orange-600 to-rose-600 text-white shadow-md flex flex-wrap items-center justify-between gap-2 text-xs";
+        bar.innerHTML = `
+          <div class="flex flex-wrap items-center gap-2 font-bold">
+            <span class="inline-flex items-center gap-1.5">👁 Đang xem thử: <span class="underline">${escapeHtmlNote(label)}</span></span>
+            ${roomSelectHtml}
+          </div>
+          <button type="button" onclick="exitRolePreview()" class="px-3 py-1 rounded-lg bg-white text-rose-700 hover:bg-rose-50 font-extrabold text-xs shadow-sm transition whitespace-nowrap">
+            Thoát về Admin
+          </button>
+        `;
+      } else {
+        bar.className = "no-print sticky top-0 z-[85] w-full px-3 sm:px-6 py-1.5 bg-slate-900 text-slate-100 border-b border-slate-700 flex flex-wrap items-center justify-end gap-2 text-xs";
+        bar.innerHTML = `
+          <label for="rolePreviewSelect" class="font-semibold text-amber-300 whitespace-nowrap">👁 Xem thử vai trò:</label>
+          <select id="rolePreviewSelect" onchange="onRolePreviewSelectChange(this.value)" class="text-xs font-bold bg-slate-800 text-white border border-slate-600 rounded-lg px-2.5 py-1 focus:outline-none focus:ring-2 focus:ring-amber-400">
+            <option value="ADMIN" selected>Admin (Mặc định - Toàn quyền)</option>
+            <option value="OWNER">Chủ trọ (OWNER)</option>
+            <option value="STAFF">Nhân viên (STAFF)</option>
+            <option value="TENANT">Khách thuê (TENANT)</option>
+          </select>
+        `;
+      }
+    }
+
+    function startRolePreview(previewObj) {
+      if (!isRealAdminLoggedIn()) return;
+      _previewSession = previewObj;
+      if (typeof closeModal === "function") closeModal();
+      applyAuthRoute();
+      renderAdminRolePreviewBar();
+      showToast(`Đang xem thử: ${previewObj.previewLabel || previewObj.role}`);
+    }
+
+    function exitRolePreview() {
+      if (!isRealAdminLoggedIn()) return;
+      _previewSession = null;
+      applyAuthRoute();
+      renderAdminRolePreviewBar();
+      showToast("Đã thoát xem thử — quay về quyền Admin gốc!");
+    }
+
+    function onRolePreviewSelectChange(roleVal) {
+      if (!isRealAdminLoggedIn()) return;
+      const r = String(roleVal || "ADMIN").toUpperCase();
+      if (r === "ADMIN") {
+        exitRolePreview();
+        return;
+      }
+      const rooms = Array.isArray(state && state.rooms) ? state.rooms : [];
+      if (r === "OWNER") {
+        startRolePreview({
+          email: _activeSession.email,
+          hoTen: _activeSession.hoTen || "Chủ trọ (Xem thử)",
+          name: _activeSession.hoTen || "Chủ trọ (Xem thử)",
+          role: "OWNER",
+          vaiTro: "OWNER",
+          chucVu: "Chủ trọ",
+          quyenChiTiet: "ALL",
+          permsList: parseQuyenChiTiet("ALL", "OWNER"),
+          phongDuocXem: "",
+          assigned_room_id: null,
+          assigned_property_ids: (state.properties || DEFAULT_PROPERTIES).map(p => p.id),
+          provider: "apps_script",
+          isPreview: true,
+          previewLabel: "Chủ trọ (OWNER)"
+        });
+      } else if (r === "STAFF") {
+        const defaultStaffCodes = ["chot_so", "bao_phi", "khach_thue"];
+        startRolePreview({
+          email: "preview-staff@local",
+          hoTen: "Nhân viên (Xem thử)",
+          name: "Nhân viên (Xem thử)",
+          role: "STAFF",
+          vaiTro: "STAFF",
+          chucVu: "Nhân viên vận hành",
+          quyenChiTiet: defaultStaffCodes.join(","),
+          permsList: defaultStaffCodes,
+          phongDuocXem: "",
+          assigned_room_id: null,
+          assigned_property_ids: (state.properties || DEFAULT_PROPERTIES).map(p => p.id),
+          provider: "apps_script",
+          isPreview: true,
+          previewLabel: "Nhân viên (STAFF)"
+        });
+      } else if (r === "TENANT") {
+        const firstRoom = (rooms[0] && rooms[0].id) || "A1";
+        onRolePreviewRoomChange(firstRoom);
+      }
+    }
+
+    function onRolePreviewRoomChange(roomId) {
+      if (!isRealAdminLoggedIn()) return;
+      const rid = String(roomId || "A1").trim();
+      startRolePreview({
+        email: `preview-${rid.toLowerCase()}@local`,
+        hoTen: `Khách thuê Phòng ${rid} (Xem thử)`,
+        name: `Khách thuê Phòng ${rid} (Xem thử)`,
+        role: "TENANT",
+        vaiTro: "TENANT",
+        chucVu: `Khách thuê Phòng ${rid}`,
+        quyenChiTiet: "",
+        permsList: [],
+        phongDuocXem: rid,
+        assigned_room_id: rid,
+        assigned_property_ids: [],
+        provider: "apps_script",
+        isPreview: true,
+        previewLabel: `Khách thuê (Phòng ${rid})`
+      });
+    }
+
+    function previewSpecificUserCard(idx) {
+      if (!isRealAdminLoggedIn()) return;
+      const u = _rbacSheetUsers[idx];
+      if (!u) return;
+      const n = normalizeSheetUser(u);
+      const role = n.vaiTro;
+      const permsList = parseQuyenChiTiet(n.quyenChiTiet, role);
+      const label = role === "TENANT"
+        ? `Khách thuê (Phòng ${n.phongDuocXem || "—"}) — ${n.hoTen || n.email}`
+        : `${n.chucVu || (RBAC_ROLE_META[role] && RBAC_ROLE_META[role].label) || role} — ${n.hoTen || n.email}`;
+      startRolePreview({
+        email: n.email,
+        hoTen: n.hoTen || n.email.split("@")[0],
+        name: n.hoTen || n.email.split("@")[0],
+        soDienThoai: n.soDienThoai,
+        role,
+        vaiTro: role,
+        chucVu: n.chucVu,
+        quyenChiTiet: n.quyenChiTiet,
+        permsList,
+        phongDuocXem: n.phongDuocXem,
+        assigned_room_id: n.phongDuocXem || null,
+        assigned_property_ids: (state.properties || DEFAULT_PROPERTIES).map(p => p.id),
+        provider: "apps_script",
+        isPreview: true,
+        previewLabel: label
+      });
     }
 
     function canAccessProperty(propId) {
@@ -7124,7 +7504,8 @@
       const aHeader = document.getElementById("adminTopHeader");
       const aMain = document.getElementById("adminMainContent");
       const mNav = document.getElementById("mobileBottomNav");
-      [tpRoot, aHeader, aMain, mNav].forEach(el => {
+      const demoBanner = document.getElementById("demoModeBanner");
+      [tpRoot, aHeader, aMain, mNav, demoBanner].forEach(el => {
         if (!el) return;
         el.classList.add("hidden");
         el.style.setProperty("display", "none", "important");
@@ -7188,6 +7569,7 @@
 
       // Chưa đăng nhập: hiển thị Trang chủ giới thiệu công khai (không lộ dữ liệu nội bộ)
       if (!session || session.provider !== "apps_script") {
+        renderAdminRolePreviewBar();
         showLandingPage();
         return;
       }
@@ -7225,6 +7607,7 @@
         updateMaintBadge();
         renderAll();
       }
+      renderAdminRolePreviewBar();
       if (window.lucide) lucide.createIcons();
     }
 
@@ -7466,6 +7849,7 @@
                 </div>
               </div>
               <div class="flex items-center gap-1.5 shrink-0">
+                ${(isRealAdminLoggedIn() && !isCurrentUser) ? `<button type="button" onclick="previewSpecificUserCard(${idx})" class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-800 border border-amber-300 text-xs font-bold hover:bg-amber-100">Xem thử</button>` : ''}
                 ${canManage ? `<button type="button" onclick="openRbacUserEditorModal(${idx})" class="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 border border-blue-200 text-xs font-semibold hover:bg-blue-100">Sửa quyền</button>` : ''}
                 ${(canManage && !isCurrentUser)
                   ? (_rbacPendingDeleteIdx === idx
@@ -7489,6 +7873,7 @@
     }
 
     async function fetchUsersFromSheet() {
+      if (isDemoSession()) return;
       _rbacSyncState.loading = true;
       updateRbacSyncStatusUI("Đang tải từ sheet PhanQuyen...", false);
       refreshRbacTableDOM();
@@ -7528,6 +7913,7 @@
     }
 
     async function syncUsersToSheet() {
+      if (isDemoSession()) return false;
       _rbacSyncState.saving = true;
       updateRbacSyncStatusUI("Đang đồng bộ lên Google Sheets...", false);
       const payloadUsers = _rbacSheetUsers.map(u => {
@@ -8154,7 +8540,7 @@
         }
         if (data && data.status === "success") {
           const vaiTroRaw = String(data.vaiTro || data.role || "TENANT").toUpperCase();
-          const role = ["OWNER", "ADMIN", "MANAGER", "STAFF", "TENANT"].includes(vaiTroRaw) ? vaiTroRaw : "TENANT";
+          const role = ["OWNER", "ADMIN", "MANAGER", "STAFF", "TENANT", "DEMO"].includes(vaiTroRaw) ? vaiTroRaw : "TENANT";
           const phongDuocXem = data.phongDuocXem || data.roomId || data.assigned_room_id || "";
           const hoTen = data.hoTen || data.name || normEmail.split("@")[0];
           const soDienThoai = data.soDienThoai || data.phone || "";
@@ -8179,6 +8565,13 @@
           };
           setSessionUser(sessionObj);
           document.getElementById("loginPasswordInput").value = "";
+          if (role === "DEMO") {
+            applyDemoMockState();
+            applyAuthRoute();
+            setCloudSyncStatus("synced", "DEMO (Dữ liệu mẫu)");
+            showToast("Đã vào Chế độ Trải nghiệm (DEMO) với 4 phòng mẫu!");
+            return;
+          }
           applyAuthRoute();
           showToast(role === "TENANT" ? `Xin chào khách thuê Phòng ${phongDuocXem || ''}!` : `Đăng nhập thành công (${role})`);
           // Tải ngay toàn bộ dữ liệu phòng trọ mới nhất từ Google Sheets sau khi đăng nhập
