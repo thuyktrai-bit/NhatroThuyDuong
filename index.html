@@ -423,7 +423,7 @@
         </svg>
         <div class="min-w-0">
           <h1 class="text-base sm:text-lg font-bold text-slate-900 truncate">Nhà trọ Thùy Dương - Hộ gd ông Ngô Văn Thanh</h1>
-          <p class="text-xs text-slate-500 truncate">Thôn Gia Thượng, xã Quang Minh, TP. Hà Nội • <span id="headerRoomCount">26</span> Phòng • <button id="cloudSyncStatus" type="button" onclick="forceSyncToSheets()" title="Bấm để đồng bộ ngay với Google Sheets" class="inline-flex items-center gap-1 font-semibold text-emerald-700 hover:underline"><span id="cloudSyncDot" class="inline-block w-2 h-2 rounded-full bg-emerald-500"></span><span id="cloudSyncText">Đang kết nối...</span></button></p>
+          <p class="text-xs text-slate-500 truncate">Thôn Gia Thượng, xã Quang Minh, TP. Hà Nội • <span id="headerRoomCount">26</span> Phòng • <button id="cloudSyncStatus" type="button" onclick="forceSyncToSheets()" title="Bấm để đồng bộ ngay với Google Sheets" class="inline-flex items-center gap-1 font-semibold text-emerald-700 hover:underline"><span id="cloudSyncDot" class="inline-block w-2 h-2 rounded-full bg-emerald-500"></span><span id="cloudSyncText">Đang kết nối...</span></button><span id="autoBackupStatus" class="hidden ml-1.5 text-[11px] font-medium text-emerald-600/90"></span></p>
         </div>
       </div>
 
@@ -479,6 +479,10 @@
           <button id="btnResetData" title="Khôi phục dữ liệu Excel gốc" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold text-rose-600 bg-rose-50 border border-rose-200 rounded-lg hover:bg-rose-100 transition whitespace-nowrap">
             <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
             <span>Khôi phục gốc</span>
+          </button>
+          <button id="btnArchiveOldYear" type="button" onclick="openArchiveOldYearModal()" title="Xuất file lưu trữ & dọn lịch sử năm cũ (Chỉ ADMIN)" class="hidden inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold text-amber-800 bg-amber-50 border border-amber-300 rounded-lg hover:bg-amber-100 transition whitespace-nowrap">
+            <i data-lucide="archive" class="w-3.5 h-3.5"></i>
+            <span>Lưu trữ & Dọn năm cũ</span>
           </button>
         </div>
       </div>
@@ -1889,12 +1893,305 @@
       _gasSaveTimer = setTimeout(() => {
         pushToGoogleSheetsNow();
       }, 700);
+      registerDataMutationForAutoBackup();
     }
 
     function forceSyncToSheets() {
       pushToGoogleSheetsNow();
     }
 
+
+    // ================= SMART AUTO-BACKUP (30s / >= 3 lần lưu, < 50KB) =================
+    let _autoBackupTimer = null;
+    let _sessionSaveCount = 0;
+    let _hasSessionEdits = false;
+    let _autoBackupInFlight = false;
+
+    function isDesktopDevice() {
+      return window.innerWidth >= 1024 && !/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || "");
+    }
+
+    function getTodayIsoDate() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    }
+
+    function buildCleanBackupEnvelope() {
+      const env = DataStore.exportEnvelope(state);
+      const strip = (o) => {
+        if (!o || typeof o !== "object") return;
+        if (Array.isArray(o)) {
+          for (let i = 0; i < o.length; i++) {
+            const v = o[i];
+            if (typeof v === "string" && v.startsWith("data:") && v.length > 180) o[i] = "";
+            else if (v && typeof v === "object") strip(v);
+          }
+          return;
+        }
+        for (const k of Object.keys(o)) {
+          const v = o[k];
+          if (typeof v === "string" && v.startsWith("data:") && v.length > 180) o[k] = "";
+          else if (v && typeof v === "object") strip(v);
+        }
+      };
+      strip(env);
+      return env;
+    }
+
+    function updateAutoBackupStatusUI(text) {
+      const el = document.getElementById("autoBackupStatus");
+      if (!el) return;
+      if (!text) {
+        el.classList.add("hidden");
+        el.textContent = "";
+        return;
+      }
+      el.textContent = "• " + text;
+      el.classList.remove("hidden");
+    }
+
+    function downloadJsonFileLocal(filename, obj) {
+      const blob = new Blob([JSON.stringify(obj, null, 2)], { type: "application/json;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => {
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }, 250);
+    }
+
+    function maybeDownloadDesktopBackupOnExit() {
+      if (!_hasSessionEdits || !isDesktopDevice()) return;
+      const ses = (typeof getSessionUser === "function") ? getSessionUser() : null;
+      const role = ses ? String(ses.role || ses.vaiTro || "").toUpperCase() : "";
+      if (role !== "ADMIN" && role !== "OWNER") return;
+      try {
+        const cleanEnv = buildCleanBackupEnvelope();
+        const fname = `Backup_ThuyDuong_${getTodayIsoDate()}.json`;
+        downloadJsonFileLocal(fname, cleanEnv);
+        _hasSessionEdits = false;
+      } catch (e) {
+        console.warn("[Auto-Backup PC] Lỗi tải file dự phòng:", e);
+      }
+    }
+
+    async function runSmartAutoBackup() {
+      if (_autoBackupInFlight) return;
+      _autoBackupInFlight = true;
+      clearTimeout(_autoBackupTimer);
+      _autoBackupTimer = null;
+      try {
+        const cleanEnv = buildCleanBackupEnvelope();
+        const res = await fetch(GAS_API_URL, {
+          method: "POST",
+          redirect: "follow",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "autoBackup",
+            backupData: cleanEnv
+          })
+        });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const hhmm = new Date().toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" });
+        updateAutoBackupStatusUI(`Sao lưu tự động: ${hhmm} hôm nay`);
+      } catch (err) {
+        console.warn("[autoBackup] Chưa gửi được bản sao lưu ngầm:", err);
+      } finally {
+        _autoBackupInFlight = false;
+      }
+    }
+
+    function registerDataMutationForAutoBackup() {
+      _hasSessionEdits = true;
+      _sessionSaveCount++;
+      clearTimeout(_autoBackupTimer);
+      if (_sessionSaveCount >= 3) {
+        _sessionSaveCount = 0;
+        runSmartAutoBackup();
+        return;
+      }
+      _autoBackupTimer = setTimeout(() => {
+        _sessionSaveCount = 0;
+        runSmartAutoBackup();
+      }, 30000);
+    }
+
+    window.addEventListener("beforeunload", () => {
+      maybeDownloadDesktopBackupOnExit();
+    });
+
+    // ================= LƯU TRỮ & DỌN LỊCH SỬ NĂM CŨ (CHỈ DÀNH CHO ADMIN) =================
+    function isStrictAdminSession() {
+      const ses = (typeof getSessionUser === "function") ? getSessionUser() : null;
+      return !!(ses && String(ses.role || ses.vaiTro || "").toUpperCase() === "ADMIN");
+    }
+
+    function extractYearFromDateString(str) {
+      const s = String(str || "").trim();
+      const m1 = s.match(/(\d{4})$/);
+      if (m1) return Number(m1[1]);
+      const m2 = s.match(/^(\d{4})[-/]/);
+      if (m2) return Number(m2[1]);
+      return null;
+    }
+
+    function getArchiveableOldYears() {
+      const currentYear = new Date().getFullYear();
+      const years = new Set();
+      (state.rooms || []).forEach(r => {
+        (r.history || []).forEach(h => {
+          const y = extractYearFromDateString(h && h.month);
+          if (y && y < currentYear) years.add(y);
+        });
+      });
+      (state.expenses || []).forEach(e => {
+        const y = extractYearFromDateString(e && e.date);
+        if (y && y < currentYear) years.add(y);
+      });
+      return Array.from(years).sort((a, b) => a - b);
+    }
+
+    function countRecordsInYear(year) {
+      let invCount = 0;
+      let expCount = 0;
+      (state.rooms || []).forEach(r => {
+        (r.history || []).forEach(h => {
+          if (extractYearFromDateString(h && h.month) === year) invCount++;
+        });
+      });
+      (state.expenses || []).forEach(e => {
+        if (extractYearFromDateString(e && e.date) === year) expCount++;
+      });
+      return { invCount, expCount };
+    }
+
+    function openArchiveOldYearModal() {
+      if (!isStrictAdminSession()) {
+        showToast("Chỉ Quản trị hệ thống (ADMIN) mới có quyền lưu trữ & dọn lịch sử năm cũ!");
+        return;
+      }
+      const currentYear = new Date().getFullYear();
+      const oldYears = getArchiveableOldYears();
+      if (!oldYears.length) {
+        openModal("Lưu trữ & Dọn lịch sử năm cũ", `
+          <div class="space-y-4 text-sm">
+            <div class="p-4 rounded-xl bg-amber-50 border border-amber-200 text-amber-900">
+              Hiện chưa có dữ liệu lịch sử chốt số, hóa đơn hay thu chi nào của các năm trước <strong>${currentYear}</strong> để lưu trữ và dọn dẹp.
+            </div>
+            <div class="flex justify-end">
+              <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold">Đóng</button>
+            </div>
+          </div>
+        `);
+        return;
+      }
+
+      const optsHtml = oldYears.map(y => {
+        const c = countRecordsInYear(y);
+        return `<option value="${y}">Năm ${y} (${c.invCount} hóa đơn/chốt số • ${c.expCount} khoản thu chi)</option>`;
+      }).join("");
+
+      openModal("Lưu trữ & Dọn lịch sử năm cũ (Chỉ ADMIN)", `
+        <div class="space-y-4 text-sm">
+          <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-950 text-xs leading-relaxed">
+            Công cụ này chỉ dành cho <strong>Quản trị hệ thống (ADMIN)</strong> để giảm tải dữ liệu cũ đã quyết toán. Hệ thống <strong>không cho phép chọn năm hiện tại (${currentYear})</strong> và luôn giữ nguyên 100% cấu hình 26 phòng, bảng giá, thiết bị cùng hồ sơ khách đang thuê.
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1.5">Chọn năm cũ đã quyết toán xong:</label>
+            <select id="archiveYearSelect" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 bg-white font-semibold text-sm">
+              ${optsHtml}
+            </select>
+          </div>
+          <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-200">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold">Hủy</button>
+            <button type="button" onclick="confirmArchiveOldYearStep2()" class="px-4 py-2 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-bold">Xuất file & Dọn dữ liệu năm đã chọn</button>
+          </div>
+        </div>
+      `);
+    }
+
+    function confirmArchiveOldYearStep2() {
+      if (!isStrictAdminSession()) return;
+      const sel = document.getElementById("archiveYearSelect");
+      const year = Number(sel ? sel.value : 0);
+      const currentYear = new Date().getFullYear();
+      if (!year || year >= currentYear) {
+        showToast("Không được phép lưu trữ/xóa dữ liệu năm hiện tại!");
+        return;
+      }
+
+      // Bắt buộc tự động tải về máy tính 1 file lưu trữ riêng của năm [X] trước khi mở bước xác nhận xóa lần 2
+      const archivedInvoices = [];
+      (state.rooms || []).forEach(r => {
+        (r.history || []).forEach(h => {
+          if (extractYearFromDateString(h && h.month) === year) {
+            archivedInvoices.push({ roomId: r.id, zone: r.zone, ...h });
+          }
+        });
+      });
+      const archivedExpenses = (state.expenses || []).filter(e => extractYearFromDateString(e && e.date) === year);
+      const archivePackage = {
+        app: "td-house-green",
+        archiveType: "annual_history",
+        year,
+        exportedAt: new Date().toISOString(),
+        summary: {
+          invoicesCount: archivedInvoices.length,
+          expensesCount: archivedExpenses.length
+        },
+        invoices: archivedInvoices,
+        expenses: archivedExpenses
+      };
+      const fileName = `LuuTru_Nam_${year}_NhatroThuyDuong.json`;
+      downloadJsonFileLocal(fileName, archivePackage);
+
+      openModal(`Xác nhận lần 2: Xóa lịch sử năm ${year}`, `
+        <div class="space-y-4 text-sm">
+          <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs">
+            ✅ Đã tự động tải file lưu trữ <strong>${fileName}</strong> về máy tính của bạn.
+          </div>
+          <div class="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-900 text-xs leading-relaxed space-y-1">
+            <div><strong>Cảnh báo:</strong> Bạn đang chuẩn bị xóa khỏi dữ liệu đang vận hành:</div>
+            <ul class="list-disc pl-5">
+              <li><strong>${archivedInvoices.length}</strong> bản ghi chốt số / hóa đơn năm <strong>${year}</strong></li>
+              <li><strong>${archivedExpenses.length}</strong> khoản thu chi phát sinh năm <strong>${year}</strong></li>
+            </ul>
+            <div class="pt-1 text-emerald-900 font-semibold">Giữ nguyên 100% cấu hình 26 phòng, bảng giá, thiết bị và toàn bộ khách đang thuê hiện tại.</div>
+          </div>
+          <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-200">
+            <button type="button" onclick="openArchiveOldYearModal()" class="px-4 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold">Quay lại</button>
+            <button type="button" onclick="executeArchiveOldYear(${year})" class="px-4 py-2 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-bold">Xác nhận xóa lịch sử năm ${year}</button>
+          </div>
+        </div>
+      `);
+    }
+
+    async function executeArchiveOldYear(year) {
+      if (!isStrictAdminSession()) return;
+      const currentYear = new Date().getFullYear();
+      if (!year || year >= currentYear) {
+        showToast("Không được phép xóa dữ liệu năm hiện tại!");
+        return;
+      }
+      const before = countRecordsInYear(year);
+      (state.rooms || []).forEach(r => {
+        if (Array.isArray(r.history)) {
+          r.history = r.history.filter(h => extractYearFromDateString(h && h.month) !== year);
+        }
+      });
+      if (Array.isArray(state.expenses)) {
+        state.expenses = state.expenses.filter(e => extractYearFromDateString(e && e.date) !== year);
+      }
+      addAuditLog("ARCHIVE_YEAR", "system", String(year), `Lưu trữ & dọn ${before.invCount} hóa đơn + ${before.expCount} thu chi năm ${year}`);
+      closeModal();
+      renderAll();
+      await pushToGoogleSheetsNow();
+      showToast(`Đã lưu trữ & dọn sạch lịch sử năm ${year} (${before.invCount} hóa đơn, ${before.expCount} thu chi)!`);
+    }
 
     function showToast(msg) {
       const t = document.getElementById("toast");
@@ -5691,6 +5988,9 @@
       if (btnBank) btnBank.classList.toggle("hidden", !canSystem);
       const btnReset = document.getElementById("btnResetData");
       if (btnReset) btnReset.classList.toggle("hidden", !isBackupAllowed);
+      const isStrictAdmin = (role === "ADMIN");
+      const btnArchive = document.getElementById("btnArchiveOldYear");
+      if (btnArchive) btnArchive.classList.toggle("hidden", !isStrictAdmin);
       const btnStaff = document.getElementById("btnStaffPermissions");
       if (btnStaff) btnStaff.classList.toggle("hidden", !canStaff);
       const btnAC = document.getElementById("btnOpenAccessControl");
@@ -6866,6 +7166,7 @@
     }
 
     function signOutToLogin() {
+      maybeDownloadDesktopBackupOnExit();
       setSessionUser(null);
       document.getElementById("authLoginBody").classList.remove("hidden");
       document.getElementById("authUnauthorizedBody").classList.add("hidden");
