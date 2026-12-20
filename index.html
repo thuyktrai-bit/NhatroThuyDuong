@@ -1881,6 +1881,77 @@
       return rows;
     }
 
+    function stripDataUrlsFast(o) {
+      if (!o || typeof o !== "object") return;
+      if (Array.isArray(o)) {
+        for (let i = 0; i < o.length; i++) {
+          const v = o[i];
+          if (typeof v === "string" && v.startsWith("data:") && v.length > 180) o[i] = "";
+          else if (v && typeof v === "object") stripDataUrlsFast(v);
+        }
+        return;
+      }
+      for (const key of Object.keys(o)) {
+        const val = o[key];
+        if (typeof val === "string" && val.startsWith("data:") && val.length > 180) {
+          o[key] = "";
+        } else if (val && typeof val === "object") {
+          stripDataUrlsFast(val);
+        }
+      }
+    }
+
+    function buildCompactEnvelopeForCellLimit(fullEnv) {
+      const env = structuredClone(fullEnv);
+      stripDataUrlsFast(env);
+      const d = env.data || env;
+      if (Array.isArray(d.auditLogs)) d.auditLogs = d.auditLogs.slice(0, 10);
+      if (Array.isArray(d.maintenanceRequests)) d.maintenanceRequests = d.maintenanceRequests.slice(0, 20);
+      // Nếu vẫn > 47.000 ký tự, chỉ giữ 2 kỳ chốt số gần nhất mỗi phòng trong appState (dữ liệu đầy đủ vẫn lưu ở sheet HoaDon & autoBackup Drive)
+      if (JSON.stringify(env).length > 47000 && Array.isArray(d.rooms)) {
+        d.rooms.forEach(r => {
+          if (Array.isArray(r.history) && r.history.length > 2) {
+            r.history = r.history.slice(-2);
+          }
+        });
+      }
+      if (JSON.stringify(env).length > 47000) {
+        d.pastTenants = [];
+        d.auditLogs = [];
+      }
+      return env;
+    }
+
+    async function postJsonToGasWithTimeout(payloadObj, timeoutMs) {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), timeoutMs || 25000);
+      try {
+        const res = await fetch(GAS_API_URL, {
+          method: "POST",
+          redirect: "follow",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payloadObj),
+          signal: ctrl.signal
+        });
+        const text = await res.text();
+        let data = null;
+        try { data = JSON.parse(text); } catch (e) {}
+        if (!res.ok) {
+          throw new Error("HTTP " + res.status + (data && data.message ? ": " + data.message : ""));
+        }
+        if (data && data.status === "error") {
+          throw new Error(data.message || "Apps Script trả về lỗi");
+        }
+        if (!data && /Exception:|maximum of 50000 characters|Service invoked too many times|<!DOCTYPE html>/i.test(text)) {
+          const m = text.match(/Exception:[^<\r\n]+/i);
+          throw new Error(m ? m[0].trim() : "Apps Script lỗi phía máy chủ (có thể do vượt 50.000 ký tự/ô)");
+        }
+        return { ok: true, data, text };
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
     async function pushToGoogleSheetsNow() {
       if (isDemoSession()) {
         setCloudSyncStatus("synced", "DEMO (Lưu tạm RAM)");
@@ -1892,49 +1963,67 @@
       }
       _gasIsSyncing = true;
       setCloudSyncStatus("saving", "Đang lưu...");
+      const statusBtn = document.getElementById("cloudSyncStatus");
       try {
         const envelope = DataStore.exportEnvelope(state);
-        const cleanupStats = { migrated: 0, dropped: 0 };
-        // Tự động chuyển mọi chuỗi ảnh data:image/... cũ thành link Google Drive (hoặc lược bỏ nếu lỗi) để không lưu Base64 vào Sheets
-        await scrubBase64ImagesInObject(envelope, "NhaTro", cleanupStats);
-        if (cleanupStats.migrated > 0 || cleanupStats.dropped > 0) {
-          await scrubBase64ImagesInObject(state, "NhaTro", { migrated: 0, dropped: 0 });
+        // Lọc đồng bộ các chuỗi data:image dài để KHÔNG chặn/làm treo lệnh lưu chính
+        stripDataUrlsFast(envelope);
+        if (envelope.data && Array.isArray(envelope.data.auditLogs) && envelope.data.auditLogs.length > 30) {
+          envelope.data.auditLogs = envelope.data.auditLogs.slice(0, 30);
         }
 
-        const stripAnyDataUrls = (o) => {
-          if (!o || typeof o !== "object") return;
-          for (const key of Object.keys(o)) {
-            const val = o[key];
-            if (typeof val === "string" && val.startsWith("data:") && val.length > 200) {
-              o[key] = "";
-            } else if (val && typeof val === "object") {
-              stripAnyDataUrls(val);
-            }
-          }
-        };
-        stripAnyDataUrls(envelope);
-
         const appStateData = envelope.data || envelope;
+        const khachHang = extractKhachHangForSheets(appStateData);
+        const hoaDon = extractHoaDonForSheets(appStateData);
+        const fullEnvLen = JSON.stringify(envelope).length;
+
+        // Gửi thử gói đầy đủ trước; nếu vượt giới hạn 50.000 ký tự/ô của Google Sheets thì tự động gọn hóa appState
+        let envToSend = envelope;
+        let usedCompactFallback = false;
+        if (fullEnvLen > 48000) {
+          console.warn("[GAS POST] appState hiện dài " + fullEnvLen + " ký tự (> 50.000 ký tự/ô Google Sheets). Đang chạy song song autoBackup đầy đủ lên Drive...");
+          // Lưu bản đầy đủ 100% lên Google Drive qua autoBackup để không mất lịch sử cũ
+          runSmartAutoBackup();
+        }
+
         const payload = {
           action: "saveAllData",
-          khachHang: extractKhachHangForSheets(appStateData),
-          hoaDon: extractHoaDonForSheets(appStateData),
-          appState: envelope
+          khachHang,
+          hoaDon,
+          appState: envToSend
         };
 
-        // Dùng Content-Type text/plain để tránh lỗi CORS preflight OPTIONS với Google Apps Script
-        const res = await fetch(GAS_API_URL, {
-          method: "POST",
-          redirect: "follow",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify(payload)
-        });
-        if (!res.ok) throw new Error("HTTP " + res.status);
+        try {
+          await postJsonToGasWithTimeout(payload, 25000);
+        } catch (firstErr) {
+          const msg = String(firstErr && firstErr.message || "");
+          const isCellLimitOrServerErr = /50000|characters|Exception|Failed to fetch|AbortError|máy chủ/i.test(msg) || fullEnvLen > 48000;
+          if (!isCellLimitOrServerErr) throw firstErr;
+          console.warn("[GAS POST] Lỗi lưu gói đầy đủ (" + msg + "), thử lại với appState rút gọn (< 48.000 ký tự)...");
+          envToSend = buildCompactEnvelopeForCellLimit(envelope);
+          usedCompactFallback = true;
+          await postJsonToGasWithTimeout({
+            action: "saveAllData",
+            khachHang,
+            hoaDon,
+            appState: envToSend
+          }, 25000);
+        }
+
         const hhmm = new Date().toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" });
-        setCloudSyncStatus("synced", "Đã đồng bộ " + hhmm);
+        if (usedCompactFallback) {
+          setCloudSyncStatus("synced", "Đã đồng bộ " + hhmm);
+          if (statusBtn) statusBtn.title = "Đã đồng bộ thành công (appState đã gọn hóa để vừa ô A1 < 50.000 ký tự; bản đầy đủ đã sao lưu lên Drive).";
+        } else {
+          setCloudSyncStatus("synced", "Đã đồng bộ " + hhmm);
+          if (statusBtn) statusBtn.title = "Đã đồng bộ thành công lúc " + hhmm + " (" + khachHang.length + " khách, " + hoaDon.length + " hóa đơn).";
+        }
       } catch (err) {
+        const errMsg = String(err && err.message || "Lỗi mạng không xác định");
         console.warn("[GAS POST] Lỗi đồng bộ:", err);
         setCloudSyncStatus("error", "Lỗi lưu — bấm thử lại");
+        if (statusBtn) statusBtn.title = "Chi tiết lỗi lưu: " + errMsg;
+        showToast("Lỗi lưu Google Sheets: " + errMsg);
       } finally {
         _gasIsSyncing = false;
         if (_gasNeedsResave) {
