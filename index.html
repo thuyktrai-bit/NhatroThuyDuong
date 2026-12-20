@@ -740,6 +740,7 @@
               <tr class="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-600 uppercase tracking-wider">
                 <th class="py-3 px-4">Phòng / Khách</th>
                 <th class="py-3 px-3 text-center">Chốt</th>
+                <th class="py-3 px-3 text-center">Kỳ thu / Thời gian</th>
                 <th class="py-3 px-3 text-right">Phòng + Rác</th>
                 <th class="py-3 px-3 text-center">Số điện (Cũ → Mới)</th>
                 <th class="py-3 px-3 text-right">Tiền điện</th>
@@ -1879,6 +1880,46 @@
       return rows;
     }
 
+    function getDaysInMonth(year, month1Based) {
+      return new Date(year, month1Based, 0).getDate();
+    }
+
+    function getBillingPeriodRange(room, recOrMonth, maybeMonth) {
+      let rec = null;
+      let monthStr = "";
+      if (typeof recOrMonth === "object" && recOrMonth !== null) {
+        rec = recOrMonth;
+        monthStr = String(maybeMonth || rec.month || (typeof state !== "undefined" ? state.currentMonth : "") || "");
+      } else {
+        monthStr = String(recOrMonth || (typeof state !== "undefined" ? state.currentMonth : "") || "");
+      }
+
+      // Ưu tiên nếu quản lý đã nhập/sửa thủ công "Từ ngày" và "Đến ngày" trong Phiếu Báo Phí
+      if (rec && rec.startDate && rec.endDate) {
+        const s = (typeof fmtFullDate === "function") ? fmtFullDate(String(rec.startDate)) : String(rec.startDate);
+        const e = (typeof fmtFullDate === "function") ? fmtFullDate(String(rec.endDate)) : String(rec.endDate);
+        if (s && e) return `${s} - ${e}`;
+      }
+
+      const parts = monthStr.split("/");
+      if (parts.length !== 2) return "";
+      const mm = parseInt(parts[0], 10);
+      const yyyy = parseInt(parts[1], 10);
+      if (!mm || !yyyy || mm < 1 || mm > 12) return "";
+
+      const prevMm = mm === 1 ? 12 : mm - 1;
+      const prevYyyy = mm === 1 ? yyyy - 1 : yyyy;
+
+      const rawClosing = Number((rec && rec.closingDay) || (room && room.closingDay) || 15);
+      const targetDay = (rawClosing >= 1 && rawClosing <= 31) ? rawClosing : 15;
+
+      const startDay = Math.min(targetDay, getDaysInMonth(prevYyyy, prevMm));
+      const endDay = Math.min(targetDay, getDaysInMonth(yyyy, mm));
+
+      const pad = n => String(n).padStart(2, "0");
+      return `${pad(startDay)}/${pad(prevMm)}/${prevYyyy} - ${pad(endDay)}/${pad(mm)}/${yyyy}`;
+    }
+
     function extractHoaDonForSheets(srcState) {
       const rows = [];
       const rooms = Array.isArray(srcState && srcState.rooms) ? srcState.rooms : [];
@@ -1890,6 +1931,7 @@
           const trangThaiThu = h.paid ? "Đã thu" : (h.status || "Chưa thu");
           rows.push({
             thangNam: String(h.month || ""),
+            khoangThoiGian: getBillingPeriodRange(r, h, h.month),
             phong: String(r.id || ""),
             khachThue: String(h.tenantName || r.tenant || "").trim(),
             tienPhong: Number(h.roomFee || 0),
@@ -3083,7 +3125,7 @@
       if (billingViewMode === "quick") renderQuickMeterCard(filtered);
       const tbody = document.getElementById("billingTableBody");
       if (filtered.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="10" class="py-8 text-center text-slate-500">Không có phòng nào khớp bộ lọc.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="11" class="py-8 text-center text-slate-500">Không có phòng nào khớp bộ lọc.</td></tr>`;
         return;
       }
 
@@ -3112,6 +3154,10 @@
                   class="w-12 text-xs font-bold text-center border border-slate-200 rounded-lg py-1 ${rec.closingDay === 30 ? 'bg-indigo-50 text-indigo-700' : 'bg-amber-50 text-amber-700'} focus:ring-2 focus:ring-blue-500 focus:outline-none" />
               </div>
               ${(rec.roomCoeff !== 1 || rec.elecCoeff !== 1 || rec.waterCoeff !== 1) ? `<div class="text-[10px] font-semibold text-blue-600 mt-0.5">HS: ${rec.roomCoeffExpr || Number((rec.roomCoeff||1).toFixed(2))} | ${rec.elecCoeffExpr || Number((rec.elecCoeff||1).toFixed(2))} | ${rec.waterCoeffExpr || Number((rec.waterCoeff||1).toFixed(2))}</div>` : ''}
+            </td>
+            <td class="py-3 px-3 text-center whitespace-nowrap">
+              <div class="text-xs font-semibold text-slate-700">${getBillingPeriodRange(r, rec, m)}</div>
+              ${(rec.startDate && rec.endDate) ? `<span class="inline-block mt-0.5 text-[10px] font-semibold px-1.5 py-0.5 rounded bg-amber-100 text-amber-800">Đã chỉnh tay</span>` : `<span class="text-[10px] text-slate-400">Mặc định</span>`}
             </td>
             <td class="py-3 px-3 text-right font-medium text-slate-700">${fmtNum(rec.roomFee)}</td>
             <td class="py-3 px-3">
@@ -5311,7 +5357,7 @@
 
     document.getElementById("btnExportBillingCsv").addEventListener("click", () => {
       const m = state.currentMonth;
-      const headers = ["STT", "Phòng", "Khách thuê", "Ngày chốt", "Tiền phòng + Rác", "Điện cũ", "Điện mới", "Tiêu thụ (kW)", "Tiền điện", "Tiền nước", "Internet", "Xe điện", "Nợ cũ", "Khoản khác", "Tổng cộng (VNĐ)", "Số lần gửi HĐ", "Lần gửi gần nhất", "Trạng thái thanh toán", "Ngày thanh toán"];
+      const headers = ["STT", "Phòng", "Khách thuê", "Ngày chốt", "Khoảng thời gian", "Tiền phòng + Rác", "Điện cũ", "Điện mới", "Tiêu thụ (kW)", "Tiền điện", "Tiền nước", "Internet", "Xe điện", "Nợ cũ", "Khoản khác", "Tổng cộng (VNĐ)", "Số lần gửi HĐ", "Lần gửi gần nhất", "Trạng thái thanh toán", "Ngày thanh toán"];
       let sumRoom = 0, sumElec = 0, sumWat = 0, sumNet = 0, sumEbike = 0, sumDebt = 0, sumOther = 0, sumAll = 0;
       const rows = state.rooms.map((r, idx) => {
         const rec = getRecord(r, m);
@@ -5324,7 +5370,7 @@
         sumOther += Number(rec.otherFee || 0);
         sumAll += Number(rec.total || 0);
         return [
-          idx + 1, r.id, getRoomDisplayLabel(r), getClosingDay(r, m),
+          idx + 1, r.id, getRoomDisplayLabel(r), getClosingDay(r, m), getBillingPeriodRange(r, rec, m),
           rec.roomFee || 0, rec.elecOld || 0, rec.elecNew ?? "", rec.elecUsed || 0,
           rec.elecFee || 0, rec.waterFee || 0, rec.netFee || 0, rec.ebikeFee || 0,
           rec.prevDebt || 0, rec.otherFee || 0, rec.total || 0,
@@ -5334,7 +5380,7 @@
           rec.paidAt || ""
         ];
       });
-      rows.push(["", "TỔNG CỘNG", "", "", sumRoom, "", "", "", sumElec, sumWat, sumNet, sumEbike, sumDebt, sumOther, sumAll, ""]);
+      rows.push(["", "TỔNG CỘNG", "", "", "", sumRoom, "", "", "", sumElec, sumWat, sumNet, sumEbike, sumDebt, sumOther, sumAll, "", "", "", ""]);
       exportFormattedExcel(
         `Bao-phi-thang-${m.replace('/','-')}`,
         `BẢNG TỔNG HỢP TIỀN PHÒNG TRỌ THÁNG ${m}`,
