@@ -1749,14 +1749,19 @@
       return String(url);
     }
 
-    async function scrubBase64ImagesInObject(node, contextLabel, stats) {
+    async function scrubBase64ImagesInObject(node, contextLabel, stats, urlCache) {
       if (!node || typeof node !== "object") return node;
       if (Array.isArray(node)) {
         for (let i = 0; i < node.length; i++) {
           const v = node[i];
           if (typeof v === "string" && /^data:(image|application)\//i.test(v) && v.length > 200) {
             try {
-              const url = await uploadImageToDrive(v, buildDriveImageFileName(contextLabel || "Anh", "Cu_" + i, "jpg"), "image/jpeg");
+              const cacheKey = v.length + ":" + v.slice(-32);
+              let url = urlCache && urlCache.get(cacheKey);
+              if (!url) {
+                url = await uploadImageToDrive(v, buildDriveImageFileName(contextLabel || "Anh", "Cu_" + i, "jpg"), "image/jpeg");
+                if (urlCache) urlCache.set(cacheKey, url);
+              }
               node[i] = url;
               if (stats) stats.migrated++;
             } catch (e) {
@@ -1765,7 +1770,7 @@
               if (stats) stats.dropped++;
             }
           } else if (v && typeof v === "object") {
-            await scrubBase64ImagesInObject(v, contextLabel, stats);
+            await scrubBase64ImagesInObject(v, contextLabel, stats, urlCache);
           }
         }
         return node;
@@ -1779,7 +1784,12 @@
             const mimeMatch = v.match(/^data:([^;]+);base64,/i);
             const detectedMime = mimeMatch ? mimeMatch[1] : "image/jpeg";
             const detectedExt = detectedMime.includes("pdf") ? "pdf" : (detectedMime.includes("png") ? "png" : (detectedMime.includes("word") || detectedMime.includes("document") ? "docx" : "jpg"));
-            const url = await uploadImageToDrive(v, buildDriveImageFileName(nextCtx || "File", nameLabel, detectedExt), detectedMime);
+            const cacheKey = v.length + ":" + v.slice(-32);
+            let url = urlCache && urlCache.get(cacheKey);
+            if (!url) {
+              url = await uploadImageToDrive(v, buildDriveImageFileName(nextCtx || "File", nameLabel, detectedExt), detectedMime);
+              if (urlCache) urlCache.set(cacheKey, url);
+            }
             node[k] = url;
             if (k === "dataUrl" && !node.url) node.url = url;
             if (stats) stats.migrated++;
@@ -1789,7 +1799,7 @@
             if (stats) stats.dropped++;
           }
         } else if (v && typeof v === "object") {
-          await scrubBase64ImagesInObject(v, nextCtx, stats);
+          await scrubBase64ImagesInObject(v, nextCtx, stats, urlCache);
         }
       }
       return node;
@@ -1838,7 +1848,7 @@
               ngayVao: String(t.moveInDate || t.startDate || r.moveInDate || "").trim(),
               tienCoc: deposit,
               trangThai: statusLabel,
-              linkAnh: allLinks
+              linkAnh: String(allLinks || "").slice(0, 45000)
             });
           });
         } else if (r.status === "occupied" || (r.tenant && String(r.tenant).trim())) {
@@ -1950,12 +1960,14 @@
 
     async function postJsonToGasWithTimeout(payloadObj, timeoutMs) {
       const ctrl = new AbortController();
-      const timer = setTimeout(() => ctrl.abort(), timeoutMs || 30000);
+      const ms = timeoutMs || 60000;
+      const timer = setTimeout(() => ctrl.abort(), ms);
       try {
-        // Không gắn custom headers để tránh lỗi CORS preflight OPTIONS trên GitHub Pages
+        // Content-Type text/plain là CORS simple request (không gây preflight OPTIONS trên GitHub Pages)
         const res = await fetch(GAS_API_URL, {
           method: "POST",
           redirect: "follow",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
           body: JSON.stringify(payloadObj),
           signal: ctrl.signal
         });
@@ -2000,12 +2012,12 @@
           envelope.data.auditLogs = envelope.data.auditLogs.slice(0, 30);
         }
 
-        // Quét toàn bộ phòng, khách thuê, lịch sử khách cũ & hợp đồng:
-        // Nếu còn chuỗi Base64 (data:image/... hoặc data:application/...) thì tự động đẩy lên uploadImage để đổi thành link Google Drive gọn nhẹ
+        // Quét toàn bộ phòng, khách thuê, lịch sử khách cũ & hợp đồng (dùng chung urlCache để không upload trùng 2 lần)
         const cleanupStats = { migrated: 0, dropped: 0 };
-        await scrubBase64ImagesInObject(envelope, "NhaTro", cleanupStats);
+        const urlCache = new Map();
+        await scrubBase64ImagesInObject(envelope, "NhaTro", cleanupStats, urlCache);
         if (cleanupStats.migrated > 0 || cleanupStats.dropped > 0) {
-          await scrubBase64ImagesInObject(state, "NhaTro", { migrated: 0, dropped: 0 });
+          await scrubBase64ImagesInObject(state, "NhaTro", { migrated: 0, dropped: 0 }, urlCache);
         }
         // Đảm bảo tuyệt đối không còn chuỗi data: dài nào lọt vào gói saveAllData
         stripDataUrlsFast(envelope);
@@ -2021,7 +2033,25 @@
           appState: envelope
         };
 
-        const result = await postJsonToGasWithTimeout(payload, 30000);
+        let result;
+        try {
+          result = await postJsonToGasWithTimeout(payload, 60000);
+        } catch (firstErr) {
+          const msg = String((firstErr && firstErr.message) || "");
+          // Fallback tự động nếu Code.gs cũ vẫn giới hạn 50.000 ký tự/ô
+          if (/50000|50\.000|maximum|exceed|quá dài/i.test(msg)) {
+            console.warn("[GAS saveAllData] Phát hiện giới hạn 50.000 ký tự/ô — tự động gửi bản nén gọn...");
+            const compactEnv = buildCompactEnvelopeForCellLimit(envelope);
+            result = await postJsonToGasWithTimeout({
+              action: "saveAllData",
+              khachHang,
+              hoaDon,
+              appState: compactEnv
+            }, 60000);
+          } else {
+            throw firstErr;
+          }
+        }
         _gasAutoRetryCount = 0;
         _gasLastSaveError = "";
         const hhmm = new Date().toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" });
@@ -2034,21 +2064,21 @@
         }
         return result;
       } catch (err) {
-        const errMsg = String((err && err.name === "AbortError") ? "Hết thời gian chờ (timeout 30s)" : ((err && err.message) || "Mất kết nối mạng hoặc lỗi CORS"));
+        const errMsg = String((err && err.name === "AbortError") ? "Hết thời gian chờ (timeout 60s)" : ((err && err.message) || "Mất kết nối mạng hoặc lỗi CORS"));
         _gasLastSaveError = errMsg;
         console.error("[GAS saveAllData] Chi tiết lỗi lưu:", err);
         setCloudSyncStatus("error", "Lỗi lưu — bấm thử lại");
         if (statusBtn) {
           statusBtn.title = "Chi tiết lỗi: " + errMsg + " (Bấm để thử lưu lại ngay)";
         }
-        // Tự động thử lưu lại ngầm sau 5 giây nếu gặp lỗi nghẽn mạng tạm thời (tối đa 3 lần liên tiếp)
+        // Tự động thử lưu lại ngầm sau 8 giây nếu gặp lỗi nghẽn mạng tạm thời (tối đa 3 lần liên tiếp)
         if (_gasAutoRetryCount < GAS_MAX_AUTO_RETRIES) {
           _gasAutoRetryCount++;
           _gasRetryTimer = setTimeout(() => {
             if (!isDemoSession() && !_gasIsSyncing) {
               pushToGoogleSheetsNow(true);
             }
-          }, 5000);
+          }, 8000);
         }
       } finally {
         _gasIsSyncing = false;
@@ -2183,7 +2213,11 @@
             backupData: cleanEnv
           })
         });
+        const abText = await res.text();
+        let abData = null;
+        try { abData = JSON.parse(abText); } catch (e) {}
         if (!res.ok) throw new Error("HTTP " + res.status);
+        if (abData && abData.status === "error") throw new Error(abData.message || "autoBackup returned status=error");
         const hhmm = new Date().toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" });
         updateAutoBackupStatusUI(`Sao lưu tự động: ${hhmm} hôm nay`);
       } catch (err) {
