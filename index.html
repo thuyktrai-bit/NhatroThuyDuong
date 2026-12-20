@@ -858,7 +858,7 @@
                     <option value="meter">Theo đồng hồ nước (m³)</option>
                   </select>
                 </div>
-                <div id="invWaterMeterFields" class="hidden grid grid-cols-3 gap-1.5">
+                <div id="invWaterMeterFields" class="hidden grid grid-cols-2 gap-1.5">
                   <div>
                     <label class="block text-[10px] text-slate-600 mb-0.5">Số nước cũ</label>
                     <input id="invWaterOld" type="number" class="w-full text-xs border border-slate-200 rounded-lg px-2 py-1 bg-white" />
@@ -867,17 +867,17 @@
                     <label class="block text-[10px] text-slate-600 mb-0.5">Số nước mới</label>
                     <input id="invWaterNew" type="number" class="w-full text-xs font-semibold border border-cyan-300 rounded-lg px-2 py-1 bg-white" />
                   </div>
-                  <div>
-                    <label class="block text-[10px] text-slate-600 mb-0.5">Đơn giá/m³</label>
-                    <input id="invWaterRate" type="number" step="1000" class="w-full text-xs border border-slate-200 rounded-lg px-2 py-1 bg-white" />
-                  </div>
                 </div>
                 <div class="grid grid-cols-2 gap-2">
                   <div id="invWaterPeopleWrap">
                     <label class="block text-[10px] text-slate-600 mb-0.5">Số người tính nước</label>
                     <input id="invWaterPeople" type="number" min="0" class="w-full text-xs border border-slate-200 rounded-lg px-2 py-1 bg-white" />
                   </div>
-                  <div>
+                  <div id="invWaterRateWrap">
+                    <label id="invWaterRateLabel" class="block text-[10px] text-slate-600 mb-0.5">Đơn giá/người</label>
+                    <input id="invWaterRate" type="number" min="0" step="1000" class="w-full text-xs border border-slate-200 rounded-lg px-2 py-1 bg-white" />
+                  </div>
+                  <div id="invWaterFeeWrap" class="col-span-2">
                     <label class="block text-[10px] text-slate-600 mb-0.5">Thành tiền nước (đ)</label>
                     <input id="invWaterFee" type="number" step="5000" class="w-full text-xs font-bold border border-slate-200 rounded-lg px-2 py-1 bg-white" />
                   </div>
@@ -2554,11 +2554,12 @@
       }
       // Lưu snapshot đơn giá tại thời điểm tính hóa đơn để đối soát về sau
       if (rec.elecRateSnapshot === undefined) rec.elecRateSnapshot = Number(room.elecRate || 3500);
-      if (rec.waterRateSnapshot === undefined) rec.waterRateSnapshot = Number(rec.waterRate || room.waterRate || 20000);
+      const defaultWR = (rec.waterMode === "meter") ? 20000 : 50000;
+      if (rec.waterRateSnapshot === undefined) rec.waterRateSnapshot = Number(rec.waterRate || room.waterRate || defaultWR);
       if (rec.roomFeeSnapshot === undefined) rec.roomFeeSnapshot = Number(rec.roomFee ?? room.baseRent ?? 0);
 
       const activeElecRate = rec.elecRateSnapshot || room.elecRate || 3500;
-      const activeWaterRate = rec.waterRateSnapshot || rec.waterRate || room.waterRate || 20000;
+      const activeWaterRate = Number(rec.waterRateSnapshot || rec.waterRate || room.waterRate || defaultWR);
 
       const eCoeff = Number(rec.elecCoeff ?? 1);
       if (rec.elecNew !== null && rec.elecNew !== "" && !isNaN(rec.elecNew)) {
@@ -3328,12 +3329,20 @@
       document.getElementById("invWaterMode").value = wMode;
       document.getElementById("invWaterMeterFields").classList.toggle("hidden", wMode !== "meter");
       document.getElementById("invWaterPeopleWrap").classList.toggle("hidden", wMode === "meter");
+      const wRateLabelEl = document.getElementById("invWaterRateLabel");
+      if (wRateLabelEl) wRateLabelEl.textContent = (wMode === "meter") ? "Đơn giá/m³" : "Đơn giá/người";
+      const wFeeWrapEl = document.getElementById("invWaterFeeWrap");
+      if (wFeeWrapEl) wFeeWrapEl.classList.toggle("col-span-2", wMode !== "meter");
       document.getElementById("invWaterOld").value = rec.waterOld ?? 0;
       document.getElementById("invWaterNew").value = rec.waterNew ?? "";
-      document.getElementById("invWaterRate").value = rec.waterRate || room.waterRate || (wMode === "meter" ? 20000 : 50000);
+      const activeWR = Number(rec.waterRate || room.waterRate || (wMode === "meter" ? 20000 : 50000));
+      document.getElementById("invWaterRate").value = activeWR;
       document.getElementById("invWaterPeople").value = rec.waterPeople ?? (room.tenants?.length || 1);
-      document.getElementById("invWaterFee").value = rec.waterFee || 0;
-      document.getElementById("invWaterFee").readOnly = (wMode === "meter");
+      const wFeeInputEl = document.getElementById("invWaterFee");
+      wFeeInputEl.value = rec.waterFee || 0;
+      wFeeInputEl.readOnly = (wMode === "meter");
+      wFeeInputEl.classList.toggle("bg-slate-100", wMode === "meter");
+      wFeeInputEl.classList.toggle("bg-white", wMode !== "meter");
       document.getElementById("invNetFee").value = rec.netFee || 0;
       document.getElementById("invEbikeFee").value = rec.ebikeFee || 0;
       document.getElementById("invPrevDebt").value = rec.prevDebt || 0;
@@ -3682,27 +3691,30 @@
         rec.waterOld = Number(document.getElementById("invWaterOld").value || 0);
         const wnVal = document.getElementById("invWaterNew").value;
         rec.waterNew = wnVal === "" ? null : Number(wnVal);
-        rec.waterRate = Number(document.getElementById("invWaterRate").value || (rec.waterMode === "meter" ? 20000 : 50000));
-        room.waterRate = rec.waterRate;
-        rec.waterPeople = Math.max(0, Number(document.getElementById("invWaterPeople").value || 0));
-
+        const rawWR = document.getElementById("invWaterRate").value;
+        let nextWR = rawWR === "" ? 0 : Number(rawWR);
         if (id === "invWaterMode") {
-          if (rec.waterMode === "meter" && rec.waterRate >= 40000) rec.waterRate = 20000;
-          if (rec.waterMode === "person" && rec.waterRate < 40000) rec.waterRate = 50000;
-          room.waterRate = rec.waterRate;
+          if (rec.waterMode === "meter" && (nextWR <= 0 || nextWR >= 40000)) nextWR = 20000;
+          if (rec.waterMode === "person" && (nextWR <= 0 || nextWR < 40000)) nextWR = 50000;
+        } else if (isNaN(nextWR) || nextWR < 0) {
+          nextWR = (rec.waterMode === "meter" ? 20000 : 50000);
         }
+        rec.waterRate = nextWR;
+        room.waterRate = nextWR;
+        if (!rec.locked) {
+          rec.waterRateSnapshot = nextWR;
+        }
+        rec.waterPeople = Math.max(0, Number(document.getElementById("invWaterPeople").value || 0));
 
         if (id === "invWaterCoeff") rec.waterCoeffExpr = parsedWC.expr;
         if (rec.waterMode === "meter") {
           if (parsedWC.valid) rec.waterCoeff = newWC;
-        } else if (id === "invWaterCoeff") {
-          if (parsedWC.valid) {
-            rec.waterCoeff = newWC;
-            rec.waterFee = Math.round(((room.defaultWater || 50000) * newWC) / 1000) * 1000;
-          }
-        } else if (id === "invWaterPeople") {
-          rec.waterCoeff = newWC;
-          rec.waterFee = Math.round((rec.waterPeople * (rec.waterRate || 50000) * newWC) / 1000) * 1000;
+        } else if (id === "invWaterFee") {
+          rec.waterFee = Number(document.getElementById("invWaterFee").value || 0);
+        } else if (id === "invWaterMode" || id === "invWaterPeople" || id === "invWaterRate" || id === "invWaterCoeff") {
+          if (parsedWC.valid) rec.waterCoeff = newWC;
+          const effWC = parsedWC.valid ? newWC : Number(rec.waterCoeff ?? 1);
+          rec.waterFee = Math.round((rec.waterPeople * rec.waterRate * effWC) / 1000) * 1000;
         } else {
           rec.waterFee = Number(document.getElementById("invWaterFee").value || 0);
         }
