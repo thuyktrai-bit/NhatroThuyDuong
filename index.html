@@ -12,7 +12,7 @@
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2064%2064%27%3E%3Crect%20width%3D%2764%27%20height%3D%2764%27%20rx%3D%2714%27%20fill%3D%27%23e01616%27%2F%3E%3Cpath%20d%3D%27M25%2022%20L37%2014%20L41%2024%20Z%27%20fill%3D%27%23e61919%27%20stroke%3D%27%23fff%27%20stroke-width%3D%271.8%27%20stroke-linejoin%3D%27round%27%2F%3E%3Cpath%20d%3D%27M38%2018%20L53%2010%20L60%2026%20Q49%2021%2038%2018%20Z%27%20fill%3D%27%23fde014%27%20stroke%3D%27%23fff%27%20stroke-width%3D%271.8%27%20stroke-linejoin%3D%27round%27%2F%3E%3Cpath%20d%3D%27M32%2025%20Q43%2019%2049%2018%20Q54%2026%2059%2035%20Q45%2026%2032%2025%20Z%27%20fill%3D%27%230b7a3e%27%20stroke%3D%27%23fff%27%20stroke-width%3D%271.8%27%20stroke-linejoin%3D%27round%27%2F%3E%3Ctext%20x%3D%2732%27%20y%3D%2745%27%20text-anchor%3D%27middle%27%20font-family%3D%27Arial%20Black%2Csans-serif%27%20font-weight%3D%27900%27%20font-size%3D%2714%27%20fill%3D%27%23066839%27%20stroke%3D%27%23fff%27%20stroke-width%3D%272.6%27%20stroke-linejoin%3D%27round%27%20paint-order%3D%27stroke%20fill%27%3ETD%3C%2Ftext%3E%3Ctext%20x%3D%2732%27%20y%3D%2757%27%20text-anchor%3D%27middle%27%20font-family%3D%27Arial%2Csans-serif%27%20font-weight%3D%27800%27%20font-size%3D%279.5%27%20fill%3D%27%23066839%27%20stroke%3D%27%23fff%27%20stroke-width%3D%272%27%20stroke-linejoin%3D%27round%27%20paint-order%3D%27stroke%20fill%27%3EHOUSE%3C%2Ftext%3E%3C%2Fsvg%3E" />
   <meta property="og:title" content="Nhà trọ Thùy Dương - Hệ thống Quản lý" />
   <meta property="og:description" content="Cổng thông tin dành cho quản lý và khách thuê phòng. Vui lòng đăng nhập để truy cập." />
-  <title>Quản Lý Nhà trọ Thùy Dương - Hộ gd ông Ngô Văn Thanh — 26 Phòng</title>
+  <title>Quản Lý Nhà trọ Thùy Dương - Hộ gd ông Ngô Văn Thanh</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
@@ -468,8 +468,8 @@
           <text x="112" y="106" text-anchor="middle" font-family="'Segoe UI','Montserrat',Arial,sans-serif" font-weight="800" font-size="28" letter-spacing="0.2" fill="#066839" stroke="#ffffff" stroke-width="4.5" stroke-linejoin="round" paint-order="stroke fill">Green</text>
         </svg>
         <div class="min-w-0">
-          <h1 class="text-base sm:text-lg font-bold text-slate-900 truncate">Nhà trọ Thùy Dương - Hộ gd ông Ngô Văn Thanh</h1>
-          <p class="text-xs text-slate-500 truncate">Thôn Gia Thượng, xã Quang Minh, TP. Hà Nội • <span id="headerRoomCount">26</span> Phòng • <button id="cloudSyncStatus" type="button" onclick="forceSyncToSheets()" title="Bấm để đồng bộ ngay với Google Sheets" class="inline-flex items-center gap-1 font-semibold text-emerald-700 hover:underline"><span id="cloudSyncDot" class="inline-block w-2 h-2 rounded-full bg-emerald-500"></span><span id="cloudSyncText">Đang kết nối...</span></button><span id="autoBackupStatus" class="hidden ml-1.5 text-[11px] font-medium text-emerald-600/90"></span></p>
+          <h1 class="text-base sm:text-lg font-bold text-slate-900 truncate">Quản Lý Nhà trọ Thùy Dương - Hộ gd ông Ngô Văn Thanh</h1>
+          <p class="text-xs text-slate-500 truncate">Thôn Gia Thượng, xã Quang Minh, TP. Hà Nội • <button id="cloudSyncStatus" type="button" onclick="forceSyncToSheets()" title="Bấm để đồng bộ ngay với Google Sheets" class="inline-flex items-center gap-1 font-semibold text-emerald-700 hover:underline"><span id="cloudSyncDot" class="inline-block w-2 h-2 rounded-full bg-emerald-500"></span><span id="cloudSyncText">Đang kết nối...</span></button><span id="autoBackupStatus" class="hidden ml-1.5 text-[11px] font-medium text-emerald-600/90"></span></p>
         </div>
       </div>
 
@@ -1842,7 +1842,7 @@
       const rows = [];
       const rooms = Array.isArray(srcState && srcState.rooms) ? srcState.rooms : [];
       rooms.forEach(r => {
-        const statusLabel = r.status === "occupied" ? "Đang thuê" : (r.status === "empty" ? "Phòng trống" : String(r.status || ""));
+        const statusLabel = r.status === "occupied" ? "Đang thuê" : ((r.status === "empty" || r.status === "vacant") ? "Phòng trống" : String(r.status || ""));
         const deposit = Number(r.deposit || 0);
         const roomPhotoLinks = Array.isArray(r.photos)
           ? r.photos.map(p => (p && (p.url || p.dataUrl))).filter(u => typeof u === "string" && /^https?:\/\//i.test(u))
@@ -1855,7 +1855,7 @@
             const allLinks = [docLinks, roomPhotoLinks.join(", ")].filter(Boolean).join(", ");
             rows.push({
               phong: String(r.id || ""),
-              hoTen: String(t.name || t.hoTen || r.tenant || "").trim(),
+              hoTen: String(t.name || t.hoTen || r.tenant || r.shortLabel || (r.status === "vacant" ? "Phòng trống" : "")).trim(),
               soDienThoai: String(t.phone || t.soDienThoai || r.phone || "").trim(),
               cccd: String(t.cccd || "").trim(),
               ngayVao: String(t.moveInDate || t.startDate || r.moveInDate || "").trim(),
@@ -1867,7 +1867,7 @@
         } else if (r.status === "occupied" || (r.tenant && String(r.tenant).trim())) {
           rows.push({
             phong: String(r.id || ""),
-            hoTen: String(r.tenant || "").trim(),
+            hoTen: String(r.tenant || r.shortLabel || (r.status === "vacant" ? "Phòng trống" : "")).trim(),
             soDienThoai: String(r.phone || "").trim(),
             cccd: String(r.cccd || "").trim(),
             ngayVao: String(r.moveInDate || "").trim(),
@@ -1920,6 +1920,28 @@
       return `${pad(startDay)}/${pad(prevMm)}/${prevYyyy} - ${pad(endDay)}/${pad(mm)}/${yyyy}`;
     }
 
+    function resolveRoomTenantNameForSheet(room, rec) {
+      if (room && Array.isArray(room.tenants) && room.tenants.length > 0) {
+        const names = room.tenants
+          .map(t => String((t && (t.name || t.hoTen)) || "").trim())
+          .filter(Boolean);
+        if (names.length > 0) return names.join(", ");
+      }
+      if (room && room.shortLabel && String(room.shortLabel).trim()) {
+        return String(room.shortLabel).trim();
+      }
+      if (room && (room.status === "vacant" || room.status === "empty")) {
+        return "Phòng trống";
+      }
+      if (rec && rec.tenantName && String(rec.tenantName).trim()) {
+        return String(rec.tenantName).trim();
+      }
+      if (room && room.tenant && String(room.tenant).trim()) {
+        return String(room.tenant).trim();
+      }
+      return "";
+    }
+
     function extractHoaDonForSheets(srcState) {
       const rows = [];
       const rooms = Array.isArray(srcState && srcState.rooms) ? srcState.rooms : [];
@@ -1933,7 +1955,7 @@
             thangNam: String(h.month || ""),
             khoangThoiGian: getBillingPeriodRange(r, h, h.month),
             phong: String(r.id || ""),
-            khachThue: String(h.tenantName || r.tenant || "").trim(),
+            khachThue: resolveRoomTenantNameForSheet(r, h),
             tienPhong: Number(h.roomFee || 0),
             dienCu: Number(h.elecOld || 0),
             dienMoi: (h.elecNew === null || h.elecNew === "" || isNaN(h.elecNew)) ? 0 : Number(h.elecNew),
@@ -2868,8 +2890,6 @@
 
     function renderVisualRoomGrid() {
       const m = state.currentMonth;
-      const hdrCnt = document.getElementById("headerRoomCount");
-      if (hdrCnt) hdrCnt.textContent = state.rooms.length;
 
       const zones = Array.from(new Set(state.rooms.map(r => r.zone).filter(Boolean)));
       const tabsEl = document.getElementById("roomGridZoneTabs");
@@ -6363,8 +6383,6 @@
       state.bank = { bankName: "DEMO BANK", bankCode: "970422", accountNo: "0000000000", accountName: "TAI KHOAN DEMO" };
       state.maintenanceRequests = [];
       state.auditLogs = [];
-      const hrc = document.getElementById("headerRoomCount");
-      if (hrc) hrc.textContent = "4";
     }
 
     function parseQuyenChiTiet(raw, vaiTro) {
