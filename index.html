@@ -20,6 +20,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,500;1,600&display=swap" rel="stylesheet" />
   <style>
     :root { --td-green: #066839; --td-emerald: #059669; --td-bg: #f1f5f3; }
     body { font-family: 'Inter', system-ui, -apple-system, sans-serif; background-color: var(--td-bg); color: #0f172a; transition: background-color 0.2s, color 0.2s; }
@@ -134,191 +137,773 @@
       input, select, textarea { font-size: 16px !important; }
     }
     .safe-pb { padding-bottom: calc(0.5rem + env(safe-area-inset-bottom)); }
+  
+    /* ================= LUXURY LANDING PAGE (DARK GREEN & GOLD) ================= */
+    .font-serif-luxury { font-family: 'Playfair Display', Georgia, 'Times New Roman', serif; }
+    #publicLandingPage {
+      background:
+        radial-gradient(ellipse at 85% 15%, rgba(212, 175, 55, 0.14), transparent 42%),
+        radial-gradient(ellipse at 12% 35%, rgba(22, 48, 35, 0.95), transparent 55%),
+        linear-gradient(180deg, #0b1a12 0%, #0f2419 42%, #132a1e 75%, #0a1811 100%);
+      color: #f8f5ec;
+      min-height: 100vh;
+    }
+    .lux-gold-text {
+      background: linear-gradient(135deg, #f3dc8a 0%, #d4af37 50%, #e5c158 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .lux-gold-btn {
+      background: linear-gradient(135deg, #e5c158 0%, #d4af37 60%, #b89225 100%);
+      color: #0d1f16 !important;
+      box-shadow: 0 8px 24px rgba(212, 175, 55, 0.28);
+      transition: transform 0.2s, box-shadow 0.2s, filter 0.2s;
+    }
+    .lux-gold-btn:hover { transform: translateY(-1px); filter: brightness(1.06); box-shadow: 0 12px 28px rgba(212, 175, 55, 0.38); }
+    .lux-card {
+      background: rgba(22, 48, 35, 0.62);
+      border: 1px solid rgba(212, 175, 55, 0.28);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      transition: transform 0.22s, border-color 0.22s, box-shadow 0.22s;
+    }
+    .lux-card:hover {
+      transform: translateY(-3px);
+      border-color: rgba(229, 193, 88, 0.65);
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.32), 0 0 0 1px rgba(212, 175, 55, 0.16);
+    }
+    .lux-nav {
+      background: rgba(11, 26, 18, 0.78);
+      border-bottom: 1px solid rgba(212, 175, 55, 0.22);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+
+    /* ================= GLASSMORPHISM DARK MODE (MATCHING REFERENCE IMAGE) ================= */
+    body.glass-admin-theme {
+      background-color: #090e1a !important;
+      background-image:
+        radial-gradient(ellipse 65% 45% at 78% 18%, rgba(16, 185, 129, 0.34) 0%, rgba(20, 184, 166, 0.14) 40%, transparent 72%),
+        radial-gradient(ellipse 55% 42% at 15% 62%, rgba(45, 212, 191, 0.22) 0%, transparent 65%),
+        radial-gradient(ellipse 50% 45% at 92% 72%, rgba(124, 58, 237, 0.22) 0%, transparent 68%),
+        radial-gradient(ellipse 60% 35% at 45% 95%, rgba(244, 114, 182, 0.14) 0%, transparent 65%),
+        linear-gradient(160deg, #0b1224 0%, #0d1b24 45%, #11152c 100%);
+      background-attachment: fixed;
+      color: #f8fafc !important;
+    }
+    body.glass-admin-theme #adminTopHeader {
+      background: rgba(13, 21, 38, 0.58) !important;
+      backdrop-filter: blur(22px) saturate(140%) !important;
+      -webkit-backdrop-filter: blur(22px) saturate(140%) !important;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.14) !important;
+      box-shadow: 0 10px 34px rgba(0, 0, 0, 0.34) !important;
+    }
+    body.glass-admin-theme #adminTopHeader h1,
+    body.glass-admin-theme #adminTopHeader .text-slate-900 { color: #f8fafc !important; }
+    body.glass-admin-theme #adminTopHeader .text-slate-500,
+    body.glass-admin-theme #adminTopHeader .text-slate-600 { color: #cbd5e1 !important; }
+    body.glass-admin-theme #adminTopHeader .bg-white,
+    body.glass-admin-theme #adminTopHeader .bg-slate-50\/80 {
+      background: rgba(255, 255, 255, 0.04) !important;
+      border-color: rgba(255, 255, 255, 0.12) !important;
+      color: #e2e8f0 !important;
+    }
+    body.glass-admin-theme #adminTopHeader #btnStaffPermissions,
+    body.glass-admin-theme #adminTopHeader #btnBankSettings,
+    body.glass-admin-theme #adminTopHeader #btnOpenAccessControl,
+    body.glass-admin-theme #adminTopHeader #btnToggleDark,
+    body.glass-admin-theme #adminTopHeader #btnExportBackup,
+    body.glass-admin-theme #adminTopHeader #labelImportBackup,
+    body.glass-admin-theme #adminTopHeader #btnResetData,
+    body.glass-admin-theme #adminTopHeader #btnArchiveOldYear,
+    body.glass-admin-theme #adminTopHeader #btnAdminLogout {
+      background: rgba(255, 255, 255, 0.09) !important;
+      border: 1px solid rgba(255, 255, 255, 0.18) !important;
+      color: #f8fafc !important;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-radius: 12px !important;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.18), 0 4px 12px rgba(0,0,0,0.2) !important;
+    }
+    body.glass-admin-theme #adminTopHeader #btnResetData {
+      background: linear-gradient(135deg, rgba(180, 145, 72, 0.34), rgba(120, 95, 45, 0.28)) !important;
+      border-color: rgba(245, 210, 120, 0.42) !important;
+      color: #fef08a !important;
+    }
+    body.glass-admin-theme #adminTopHeader #btnArchiveOldYear {
+      background: linear-gradient(135deg, rgba(168, 124, 62, 0.32), rgba(92, 68, 38, 0.32)) !important;
+      border-color: rgba(251, 191, 36, 0.42) !important;
+      color: #fde68a !important;
+    }
+    body.glass-admin-theme #adminTopHeader #btnAdminLogout {
+      background: rgba(244, 63, 94, 0.22) !important;
+      border-color: rgba(251, 113, 133, 0.45) !important;
+      color: #fecdd3 !important;
+    }
+    /* Pill tabs bar matching reference image */
+    body.glass-admin-theme #mainNav {
+      background: rgba(255, 255, 255, 0.06) !important;
+      border: 1px solid rgba(255, 255, 255, 0.14) !important;
+      border-radius: 9999px !important;
+      padding: 4px !important;
+      gap: 4px !important;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.14) !important;
+    }
+    body.glass-admin-theme #mainNav .nav-btn {
+      border-radius: 9999px !important;
+      color: #cbd5e1 !important;
+      background: transparent !important;
+      border: 1px solid transparent !important;
+      padding: 0.48rem 1rem !important;
+      font-weight: 600 !important;
+      font-size: 0.82rem !important;
+    }
+    body.glass-admin-theme #mainNav .nav-btn:hover {
+      background: rgba(255, 255, 255, 0.09) !important;
+      color: #ffffff !important;
+    }
+    body.glass-admin-theme #mainNav .nav-btn.tab-active {
+      background: linear-gradient(135deg, rgba(52, 211, 153, 0.85) 0%, rgba(16, 185, 129, 0.72) 100%) !important;
+      color: #ffffff !important;
+      border: 1px solid rgba(167, 243, 208, 0.65) !important;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.45), 0 0 22px rgba(16, 185, 129, 0.5) !important;
+    }
+    /* Iridescent Frosted Glass Panels */
+    body.glass-admin-theme .bg-white.rounded-2xl,
+    body.glass-admin-theme #adminMainContent .bg-white.rounded-2xl.border,
+    body.glass-admin-theme #adminMainContent .bg-white.rounded-xl.border {
+      background: linear-gradient(145deg, rgba(255,255,255,0.09) 0%, rgba(255,255,255,0.045) 100%) !important;
+      backdrop-filter: blur(20px) saturate(140%) !important;
+      -webkit-backdrop-filter: blur(20px) saturate(140%) !important;
+      border: 1px solid rgba(255, 255, 255, 0.17) !important;
+      border-radius: 18px !important;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.22), 0 12px 34px rgba(0, 0, 0, 0.34) !important;
+      color: #f1f5f9 !important;
+    }
+    body.glass-admin-theme #adminMainContent .text-slate-900,
+    body.glass-admin-theme #adminMainContent .text-slate-800 { color: #f8fafc !important; }
+    body.glass-admin-theme #adminMainContent .text-slate-700,
+    body.glass-admin-theme #adminMainContent .text-slate-600 { color: #cbd5e1 !important; }
+    body.glass-admin-theme #adminMainContent .text-slate-500,
+    body.glass-admin-theme #adminMainContent .text-slate-400 { color: #94a3b8 !important; }
+    body.glass-admin-theme #adminMainContent .bg-slate-50,
+    body.glass-admin-theme #adminMainContent .bg-slate-100 {
+      background: rgba(255, 255, 255, 0.07) !important;
+      color: #e2e8f0 !important;
+      border-color: rgba(255, 255, 255, 0.14) !important;
+    }
+    body.glass-admin-theme #adminMainContent input:not([type="checkbox"]):not([type="radio"]),
+    body.glass-admin-theme #adminMainContent select,
+    body.glass-admin-theme #adminMainContent textarea,
+    body.glass-admin-theme #adminTopHeader select {
+      background: rgba(15, 23, 42, 0.65) !important;
+      border: 1px solid rgba(255, 255, 255, 0.18) !important;
+      color: #f8fafc !important;
+      border-radius: 10px !important;
+    }
+    body.glass-admin-theme #adminMainContent input:focus,
+    body.glass-admin-theme #adminMainContent select:focus,
+    body.glass-admin-theme #adminMainContent textarea:focus {
+      border-color: #34d399 !important;
+      box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.3) !important;
+    }
+    body.glass-admin-theme #adminMainContent table thead tr {
+      background: rgba(15, 23, 42, 0.78) !important;
+      border-color: rgba(255, 255, 255, 0.14) !important;
+    }
+    body.glass-admin-theme #adminMainContent table tbody tr {
+      background: rgba(255, 255, 255, 0.025) !important;
+      border-color: rgba(255, 255, 255, 0.08) !important;
+    }
+    body.glass-admin-theme #adminMainContent table tbody tr:nth-child(even) {
+      background: rgba(255, 255, 255, 0.05) !important;
+    }
+    body.glass-admin-theme #adminMainContent table tbody tr:hover {
+      background: rgba(16, 185, 129, 0.12) !important;
+    }
+    body.glass-admin-theme #adminMainContent table tbody td {
+      border-color: rgba(255, 255, 255, 0.08) !important;
+      color: #e2e8f0 !important;
+    }
+    body.glass-admin-theme #printable-invoice,
+    body.glass-admin-theme #printable-invoice * { color: #0f172a; }
+    body.glass-admin-theme #printable-invoice {
+      background: #ffffff !important;
+      border-radius: 16px !important;
+    }
+    /* Zone filter pills inside Room Map card */
+    body.glass-admin-theme #roomGridZoneTabs .rzone-tab {
+      border-radius: 9999px !important;
+      border: 1px solid rgba(255,255,255,0.2) !important;
+      background: rgba(255,255,255,0.08) !important;
+      color: #e2e8f0 !important;
+      padding: 0.35rem 0.85rem !important;
+    }
+    body.glass-admin-theme #roomGridZoneTabs .rzone-tab.bg-blue-600 {
+      background: linear-gradient(135deg, #34d399 0%, #059669 100%) !important;
+      border-color: rgba(167,243,208,0.65) !important;
+      color: #ffffff !important;
+      box-shadow: 0 0 14px rgba(16,185,129,0.42) !important;
+    }
+    /* Iridescent Glass Room Card matching reference image */
+    .glass-room-card {
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.11) 0%, rgba(16, 26, 44, 0.45) 55%, rgba(255, 255, 255, 0.07) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      backdrop-filter: blur(22px) saturate(145%);
+      -webkit-backdrop-filter: blur(22px) saturate(145%);
+      border-radius: 20px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 14px 32px rgba(0, 0, 0, 0.36);
+      transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+    }
+    .glass-room-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(110, 231, 183, 0.55);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.34), 0 16px 36px rgba(0, 0, 0, 0.42), 0 0 22px rgba(16, 185, 129, 0.22);
+    }
+    .glass-room-card.vacant {
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.055) 0%, rgba(15, 23, 42, 0.48) 100%);
+      border-color: rgba(148, 163, 184, 0.24);
+    }
+    .pill-glow-paid {
+      background: rgba(16, 185, 129, 0.26);
+      border: 1px solid rgba(110, 231, 183, 0.55);
+      color: #a7f3d0;
+      box-shadow: 0 0 14px rgba(16, 185, 129, 0.3);
+    }
+    .pill-glow-wait {
+      background: rgba(217, 119, 6, 0.28);
+      border: 1px solid rgba(251, 191, 36, 0.55);
+      color: #fde68a;
+      box-shadow: 0 0 14px rgba(245, 158, 11, 0.25);
+    }
+    .pill-glow-vacant {
+      background: rgba(148, 163, 184, 0.18);
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      color: #e2e8f0;
+    }
+    /* Glossy 3D pill buttons on Room Cards */
+    .btn-gloss-hd {
+      background: linear-gradient(135deg, #6366f1 0%, #4338ca 100%);
+      border: 1px solid rgba(165, 180, 252, 0.45);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.35), 0 6px 14px rgba(67, 56, 202, 0.35);
+    }
+    .btn-gloss-edit {
+      background: linear-gradient(135deg, #34d399 0%, #059669 100%);
+      border: 1px solid rgba(167, 243, 208, 0.5);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.4), 0 6px 14px rgba(5, 150, 105, 0.35);
+    }
+    .btn-gloss-del {
+      background: linear-gradient(135deg, #fb7185 0%, #dc2626 100%);
+      border: 1px solid rgba(254, 202, 202, 0.45);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.35), 0 6px 14px rgba(220, 38, 38, 0.35);
+    }
+    /* Luxury Login Modal (#authOverlay) */
+    #authOverlay .auth-glass-card {
+      background: rgba(15, 36, 25, 0.90) !important;
+      border: 1px solid rgba(212, 175, 55, 0.42) !important;
+      backdrop-filter: blur(22px) !important;
+      -webkit-backdrop-filter: blur(22px) !important;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.58) !important;
+      color: #f8f5ec !important;
+    }
+    #authOverlay .auth-glass-card h2,
+    #authOverlay .auth-glass-card label { color: #f8f5ec !important; }
+    #authOverlay .auth-glass-card p { color: #cbd5e1 !important; }
+    #authOverlay .auth-glass-card input {
+      background: rgba(11, 26, 18, 0.85) !important;
+      border: 1px solid rgba(212, 175, 55, 0.34) !important;
+      color: #f8f5ec !important;
+    }
+    #authOverlay .auth-glass-card input:focus {
+      border-color: #e5c158 !important;
+      box-shadow: 0 0 0 2px rgba(212, 175, 55, 0.28) !important;
+    }
+  
+    #publicLandingPage {
+      background: #ffffff !important;
+      color: #0f172a !important;
+    }
+  
+    /* ================= HIGH-CONTRAST FIXES (LOGIN MODAL, TOOLBARS & PASTEL BOXES) ================= */
+    /* 1. Login Modal: make header dark emerald glass so text is crisp & bright */
+    #authOverlay .auth-glass-card .bg-slate-50,
+    #authOverlay .auth-glass-card .bg-white {
+      background: rgba(10, 24, 17, 0.92) !important;
+      border-color: rgba(212, 175, 55, 0.28) !important;
+      color: #f8f5ec !important;
+    }
+    #authOverlay .auth-glass-card button.bg-slate-100,
+    #authOverlay .auth-glass-card button.bg-white,
+    #authOverlay .auth-glass-card a.bg-white {
+      background: rgba(255, 255, 255, 0.10) !important;
+      border: 1px solid rgba(255, 255, 255, 0.24) !important;
+      color: #f8f5ec !important;
+    }
+    #authOverlay .auth-glass-card button.bg-slate-100:hover,
+    #authOverlay .auth-glass-card button.bg-white:hover {
+      background: rgba(255, 255, 255, 0.18) !important;
+    }
+    #authOverlay .auth-glass-card h2 { color: #fde68a !important; }
+    #authOverlay .auth-glass-card p { color: #e2e8f0 !important; }
+    #authOverlay .auth-glass-card input::placeholder { color: #94a3b8 !important; }
+
+    /* 2. Top Header: Kỳ thu pill & white/light buttons */
+    body.glass-admin-theme #adminTopHeader label.bg-slate-100,
+    body.glass-admin-theme #adminTopHeader .bg-slate-100 {
+      background: rgba(255, 255, 255, 0.10) !important;
+      border: 1px solid rgba(255, 255, 255, 0.20) !important;
+      color: #f1f5f9 !important;
+    }
+
+    /* 3. Main Content: buttons/pills that still had bg-white or bg-slate-100 */
+    body.glass-admin-theme #adminMainContent button.bg-white,
+    body.glass-admin-theme #adminMainContent a.bg-white,
+    body.glass-admin-theme #adminMainContent label.bg-white {
+      background: rgba(255, 255, 255, 0.12) !important;
+      border: 1px solid rgba(255, 255, 255, 0.24) !important;
+      color: #f8fafc !important;
+    }
+    body.glass-admin-theme #adminMainContent button.bg-white:hover,
+    body.glass-admin-theme #adminMainContent a.bg-white:hover {
+      background: rgba(255, 255, 255, 0.20) !important;
+    }
+    body.glass-admin-theme #adminMainContent button.bg-rose-50,
+    body.glass-admin-theme #adminMainContent .bg-rose-50 {
+      background: rgba(244, 63, 94, 0.18) !important;
+      border-color: rgba(251, 113, 133, 0.42) !important;
+      color: #fecdd3 !important;
+    }
+    body.glass-admin-theme #adminMainContent #btnViewTable.bg-white,
+    body.glass-admin-theme #adminMainContent #btnViewQuick.bg-white {
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%) !important;
+      border-color: rgba(110, 231, 183, 0.55) !important;
+      color: #ffffff !important;
+      box-shadow: 0 0 12px rgba(16, 185, 129, 0.35) !important;
+    }
+
+    /* 4. Pastel tinted boxes inside #adminMainContent (e.g., Cách tính nước bg-cyan-50/70) */
+    body.glass-admin-theme #adminMainContent .bg-cyan-50,
+    body.glass-admin-theme #adminMainContent [class*="bg-cyan-50/"],
+    body.glass-admin-theme #adminMainContent [class*="bg-sky-50"],
+    body.glass-admin-theme #adminMainContent [class*="bg-blue-50"] {
+      background: rgba(14, 116, 144, 0.24) !important;
+      border-color: rgba(34, 211, 238, 0.38) !important;
+      color: #f1f5f9 !important;
+    }
+    body.glass-admin-theme #adminMainContent .text-cyan-900,
+    body.glass-admin-theme #adminMainContent .text-cyan-800,
+    body.glass-admin-theme #adminMainContent .text-blue-900,
+    body.glass-admin-theme #adminMainContent .text-blue-800 {
+      color: #a5f3fc !important;
+    }
+    body.glass-admin-theme #adminMainContent [class*="bg-emerald-50"] {
+      background: rgba(16, 185, 129, 0.16) !important;
+      border-color: rgba(52, 211, 153, 0.35) !important;
+      color: #ecfdf5 !important;
+    }
+    body.glass-admin-theme #adminMainContent [class*="bg-amber-50"] {
+      background: rgba(245, 158, 11, 0.16) !important;
+      border-color: rgba(251, 191, 36, 0.38) !important;
+      color: #fef3c7 !important;
+    }
+    body.glass-admin-theme #adminMainContent [class*="bg-indigo-50"] {
+      background: rgba(99, 102, 241, 0.18) !important;
+      border-color: rgba(129, 140, 248, 0.38) !important;
+      color: #e0e7ff !important;
+    }
+    body.glass-admin-theme #adminMainContent [class*="bg-slate-50/"],
+    body.glass-admin-theme #adminMainContent [class*="bg-slate-100/"] {
+      background: rgba(255, 255, 255, 0.06) !important;
+      border-color: rgba(255, 255, 255, 0.14) !important;
+      color: #f1f5f9 !important;
+    }
+    /* Crisp brighter labels inside dark glass forms */
+    body.glass-admin-theme #adminMainContent label {
+      color: #e2e8f0 !important;
+    }
+
+    /* 5. Always keep printable invoice preview crisp white with dark readable text */
+    body.glass-admin-theme #printable-invoice,
+    body.glass-admin-theme #printable-invoice * {
+      color: #0f172a !important;
+    }
+    body.glass-admin-theme #printable-invoice .bg-white,
+    body.glass-admin-theme #printable-invoice [class*="bg-emerald-50"],
+    body.glass-admin-theme #printable-invoice [class*="bg-blue-50"],
+    body.glass-admin-theme #printable-invoice [class*="bg-amber-50"],
+    body.glass-admin-theme #printable-invoice [class*="bg-slate-50"] {
+      background: #ffffff !important;
+    }
+
+  
+    /* ================= CRISP SOLID WHITE INVOICE SHEET (#printable-invoice) ================= */
+    body.glass-admin-theme #adminMainContent #printable-invoice {
+      background: #ffffff !important;
+      background-image: none !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      color: #0f172a !important;
+      border: 1px solid #cbd5e1 !important;
+      border-radius: 16px !important;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.38) !important;
+    }
+    body.glass-admin-theme #adminMainContent #printable-invoice h1,
+    body.glass-admin-theme #adminMainContent #printable-invoice h2,
+    body.glass-admin-theme #adminMainContent #printable-invoice h3,
+    body.glass-admin-theme #adminMainContent #printable-invoice h4,
+    body.glass-admin-theme #adminMainContent #printable-invoice p,
+    body.glass-admin-theme #adminMainContent #printable-invoice span,
+    body.glass-admin-theme #adminMainContent #printable-invoice div,
+    body.glass-admin-theme #adminMainContent #printable-invoice li,
+    body.glass-admin-theme #adminMainContent #printable-invoice strong,
+    body.glass-admin-theme #adminMainContent #printable-invoice td,
+    body.glass-admin-theme #adminMainContent #printable-invoice label {
+      color: #0f172a !important;
+    }
+    body.glass-admin-theme #adminMainContent #printable-invoice .text-slate-500,
+    body.glass-admin-theme #adminMainContent #printable-invoice .text-slate-600 {
+      color: #334155 !important;
+    }
+    body.glass-admin-theme #adminMainContent #printable-invoice .text-rose-600,
+    body.glass-admin-theme #adminMainContent #printable-invoice .text-rose-700 {
+      color: #be123c !important;
+    }
+    body.glass-admin-theme #adminMainContent #printable-invoice .text-emerald-700,
+    body.glass-admin-theme #adminMainContent #printable-invoice .text-emerald-800 {
+      color: #066839 !important;
+    }
+    body.glass-admin-theme #adminMainContent #printable-invoice .text-blue-700,
+    body.glass-admin-theme #adminMainContent #printable-invoice .text-blue-800 {
+      color: #1d4ed8 !important;
+    }
+    body.glass-admin-theme #adminMainContent #printable-invoice table thead tr,
+    body.glass-admin-theme #adminMainContent #printable-invoice table thead tr th {
+      background: #1e293b !important;
+      color: #ffffff !important;
+      border-color: #334155 !important;
+    }
+    body.glass-admin-theme #adminMainContent #printable-invoice table tbody tr {
+      background: #ffffff !important;
+      border-color: #e2e8f0 !important;
+    }
+    body.glass-admin-theme #adminMainContent #printable-invoice table tbody tr:nth-child(even) {
+      background: #f8fafc !important;
+    }
+    body.glass-admin-theme #adminMainContent #printable-invoice table tbody td {
+      background: transparent !important;
+      border-color: #e2e8f0 !important;
+      color: #0f172a !important;
+    }
+    body.glass-admin-theme #adminMainContent #printable-invoice table tfoot tr,
+    body.glass-admin-theme #adminMainContent #printable-invoice table tfoot td {
+      background: #ecfdf5 !important;
+      color: #064e3b !important;
+      border-color: #6ee7b7 !important;
+      font-weight: 800 !important;
+    }
+    body.glass-admin-theme #adminMainContent #printable-invoice .bg-slate-50,
+    body.glass-admin-theme #adminMainContent #printable-invoice [class*="bg-slate-50"],
+    body.glass-admin-theme #adminMainContent #printable-invoice .bg-slate-100 {
+      background: #f8fafc !important;
+      border-color: #cbd5e1 !important;
+      color: #0f172a !important;
+    }
+    body.glass-admin-theme #adminMainContent #printable-invoice [class*="bg-amber-50"] {
+      background: #fffbeb !important;
+      border-color: #fcd34d !important;
+      color: #451a03 !important;
+    }
+    body.glass-admin-theme #adminMainContent #printable-invoice [class*="bg-emerald-50"] {
+      background: #ecfdf5 !important;
+      border-color: #6ee7b7 !important;
+      color: #064e3b !important;
+    }
+    body.glass-admin-theme #adminMainContent #printable-invoice [class*="bg-cyan-50"],
+    body.glass-admin-theme #adminMainContent #printable-invoice [class*="bg-blue-50"],
+    body.glass-admin-theme #adminMainContent #printable-invoice [class*="bg-sky-50"] {
+      background: #eff6ff !important;
+      border-color: #93c5fd !important;
+      color: #1e3a8a !important;
+    }
+    body.glass-admin-theme #adminMainContent #printable-invoice button {
+      background: #ffffff !important;
+      border: 1px solid #0284c7 !important;
+      color: #0369a1 !important;
+    }
+
+  
+    /* ================= GLOBAL WHITE-BACKGROUND CONTRAST AUDIT (ALL MODALS, FORMS & CARDS) ================= */
+    /* A. All modals (direct children of body, e.g. Edit Room, Contract, RBAC, Bank, Photos, Archive)
+          EXCEPT #authOverlay which uses its own dark emerald glass theme */
+    body.glass-admin-theme .fixed:not(#authOverlay) > .bg-white,
+    body.glass-admin-theme .fixed:not(#authOverlay) .bg-white.rounded-2xl,
+    body.glass-admin-theme .fixed:not(#authOverlay) .bg-white.rounded-xl {
+      background: #ffffff !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      color: #0f172a !important;
+      border-color: #cbd5e1 !important;
+    }
+    body.glass-admin-theme .fixed:not(#authOverlay) .bg-white label,
+    body.glass-admin-theme .fixed:not(#authOverlay) .bg-white h2,
+    body.glass-admin-theme .fixed:not(#authOverlay) .bg-white h3,
+    body.glass-admin-theme .fixed:not(#authOverlay) .bg-white h4,
+    body.glass-admin-theme .fixed:not(#authOverlay) .bg-white p,
+    body.glass-admin-theme .fixed:not(#authOverlay) .bg-white td,
+    body.glass-admin-theme .fixed:not(#authOverlay) .bg-white li {
+      color: #0f172a;
+    }
+    body.glass-admin-theme .fixed:not(#authOverlay) .bg-white input:not([type="checkbox"]):not([type="radio"]),
+    body.glass-admin-theme .fixed:not(#authOverlay) .bg-white select,
+    body.glass-admin-theme .fixed:not(#authOverlay) .bg-white textarea {
+      background-color: #ffffff !important;
+      color: #0f172a !important;
+      border: 1.5px solid #94a3b8 !important;
+    }
+    body.glass-admin-theme .fixed:not(#authOverlay) .bg-white input::placeholder,
+    body.glass-admin-theme .fixed:not(#authOverlay) .bg-white textarea::placeholder {
+      color: #64748b !important;
+      opacity: 1 !important;
+    }
+    body.glass-admin-theme .fixed:not(#authOverlay) .bg-white input:focus,
+    body.glass-admin-theme .fixed:not(#authOverlay) .bg-white select:focus,
+    body.glass-admin-theme .fixed:not(#authOverlay) .bg-white textarea:focus {
+      border-color: #059669 !important;
+      box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.18) !important;
+      outline: none !important;
+    }
+    body.glass-admin-theme .fixed:not(#authOverlay) .bg-white .text-slate-400,
+    body.glass-admin-theme .fixed:not(#authOverlay) .bg-white .text-slate-500 {
+      color: #475569 !important;
+    }
+    body.glass-admin-theme .fixed:not(#authOverlay) .bg-white .text-slate-600,
+    body.glass-admin-theme .fixed:not(#authOverlay) .bg-white .text-slate-700 {
+      color: #334155 !important;
+    }
+
+    /* B. Explicit safety net for ANY white-bg input/textarea inside #adminMainContent (not #printable-invoice) */
+    body.glass-admin-theme #adminMainContent input.bg-white:not([type="checkbox"]):not([type="radio"]),
+    body.glass-admin-theme #adminMainContent select.bg-white,
+    body.glass-admin-theme #adminMainContent textarea.bg-white {
+      background-color: rgba(15, 23, 42, 0.76) !important;
+      color: #f8fafc !important;
+      border-color: rgba(255, 255, 255, 0.22) !important;
+    }
+    body.glass-admin-theme #adminMainContent input::placeholder,
+    body.glass-admin-theme #adminMainContent textarea::placeholder {
+      color: #94a3b8 !important;
+      opacity: 1 !important;
+    }
+    /* C. Keep printable invoice inputs/text always dark-on-white */
+    body.glass-admin-theme #adminMainContent #printable-invoice input,
+    body.glass-admin-theme #adminMainContent #printable-invoice textarea {
+      background-color: #ffffff !important;
+      color: #0f172a !important;
+    }
+
   </style>
   <script defer src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
-<body class="min-h-screen flex flex-col">
+<body class="glass-admin-theme min-h-screen flex flex-col">
 
   <!-- AUTHENTICATION OVERLAY (Google OAuth / Gmail + Email/Password fallback) -->
   <!-- ADMIN ROLE PREVIEW BAR (Chỉ tạo nội dung DOM khi tài khoản gốc thực sự là ADMIN) -->
   <div id="adminRolePreviewBar" style="display: none !important;" class="no-print"></div>
   <!-- PUBLIC LANDING PAGE (Trang chủ giới thiệu công khai - Không lộ dữ liệu nội bộ) -->
-  <div id="publicLandingPage" class="min-h-screen flex flex-col bg-white text-slate-800 no-print">
-    <!-- Sticky Header -->
-    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200">
+  <div id="publicLandingPage" class="min-h-screen flex flex-col bg-white text-slate-900">
+    <!-- Crisp White Header with Iconic Red/Green TD HOUSE Green Logo -->
+    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-xs">
       <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
-        <div class="flex items-center gap-2.5 min-w-0">
-          <div class="w-11 h-11 rounded-xl bg-red-600 border-2 border-amber-300 text-white flex flex-col items-center justify-center leading-none shrink-0 shadow-sm">
-            <span class="text-[10px] font-black tracking-tight">TD HOUSE</span>
-            <span class="text-[9px] font-bold text-emerald-200 mt-0.5">Green</span>
+        <a href="#td-trang-chu" class="flex items-center gap-2.5 min-w-0">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 124" class="h-10 w-auto rounded-lg shadow-xs shrink-0 border border-red-700/15" role="img" aria-label="TD HOUSE Green">
+            <rect width="220" height="124" rx="14" fill="#e01616"/>
+            <path d="M124 34 L148 19 L157 38 Z" fill="#e61919" stroke="#ffffff" stroke-width="2.6" stroke-linejoin="round"/>
+            <path d="M150 26 L181 10 L205 42 Q178 31 150 26 Z" fill="#fde014" stroke="#ffffff" stroke-width="2.6" stroke-linejoin="round"/>
+            <path d="M138 40 Q159 29 173 27 Q188 42 204 62 Q171 42 138 40 Z" fill="#0b7a3e" stroke="#ffffff" stroke-width="2.6" stroke-linejoin="round"/>
+            <text x="14" y="75" font-family="'Arial Black','Montserrat','Segoe UI',system-ui,sans-serif" font-weight="900" font-size="33" letter-spacing="-0.5" fill="#066839" stroke="#ffffff" stroke-width="5" stroke-linejoin="round" paint-order="stroke fill">TD HOUSE</text>
+            <text x="112" y="106" text-anchor="middle" font-family="'Segoe UI','Montserrat',Arial,sans-serif" font-weight="800" font-size="28" letter-spacing="0.2" fill="#066839" stroke="#ffffff" stroke-width="4.5" stroke-linejoin="round" paint-order="stroke fill">Green</text>
+          </svg>
+          <div class="min-w-0 leading-tight">
+            <div class="text-sm sm:text-[15px] font-extrabold text-[#066839] truncate">TD HOUSE Green</div>
+            <div class="text-[11px] font-semibold text-[#d91e18] truncate">Nhà trọ Thùy Dương</div>
           </div>
-          <div class="min-w-0">
-            <div class="font-extrabold text-sm sm:text-base text-emerald-800 leading-tight truncate">TD HOUSE Green</div>
-            <div class="text-[11px] sm:text-xs font-semibold text-red-600 leading-tight truncate">Nhà trọ Thùy Dương</div>
-          </div>
-        </div>
-        <div class="flex items-center gap-2 shrink-0">
-          <a href="#td-tien-ich" class="hidden md:inline-flex px-3 py-1.5 text-sm font-medium text-slate-600 hover:text-emerald-800 transition">Tiện ích</a>
-          <a href="#td-hinh-anh" class="hidden md:inline-flex px-3 py-1.5 text-sm font-medium text-slate-600 hover:text-emerald-800 transition">Hình ảnh</a>
-          <a href="#td-lien-he" class="hidden md:inline-flex px-3 py-1.5 text-sm font-medium text-slate-600 hover:text-emerald-800 transition">Liên hệ</a>
-          <button type="button" onclick="showLoginOverlay()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs sm:text-sm shadow-sm transition whitespace-nowrap">
-            <i data-lucide="log-in" class="w-4 h-4"></i>
-            <span>Đăng nhập hệ thống</span>
+        </a>
+        <div class="flex items-center gap-4 sm:gap-6">
+          <nav class="hidden md:flex items-center gap-6 text-sm font-medium text-slate-700">
+            <a href="#td-tien-ich" class="hover:text-[#066839] transition">Tiện ích</a>
+            <a href="#td-hinh-anh" class="hover:text-[#066839] transition">Hình ảnh</a>
+            <a href="#td-lien-he" class="hover:text-[#066839] transition">Liên hệ</a>
+          </nav>
+          <button type="button" onclick="showLoginOverlay()" class="inline-flex items-center gap-1.5 px-4 sm:px-5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-[#066839] hover:bg-[#05522d] text-white shadow-sm transition shrink-0">
+            <span>→] Đăng nhập hệ thống</span>
           </button>
         </div>
       </div>
     </header>
 
-    <!-- Hero Banner -->
-    <section class="relative overflow-hidden bg-gradient-to-br from-emerald-950 via-emerald-800 to-green-700 text-white">
-      <div class="max-w-6xl mx-auto px-4 sm:px-6 py-16 sm:py-24 text-center space-y-5 relative z-10">
-        <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/15 border border-white/20 text-xs sm:text-sm font-semibold text-emerald-100">
-          🌿 Không gian sống xanh • An toàn • Thân thiện
+    <!-- Rich Emerald Gradient Hero (Exact Beloved Colors, Slightly Refined Spacing) -->
+    <section id="td-trang-chu" class="relative overflow-hidden" style="background: radial-gradient(circle at 82% 72%, #15803d 0%, #066839 45%, #042f1c 100%);">
+      <div class="max-w-4xl mx-auto px-4 sm:px-6 py-16 sm:py-20 text-center space-y-5 relative z-10">
+        <div class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-semibold text-emerald-50 bg-white/10 border border-white/20 backdrop-blur-sm">
+          <span>🌿 Không gian sống xanh • An toàn • Thân thiện</span>
         </div>
-        <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight leading-tight">
-          TD HOUSE Green<br />
-          <span class="text-amber-300">Nhà trọ Thùy Dương</span>
+        <h1 class="text-4xl sm:text-5xl lg:text-[54px] font-extrabold tracking-tight leading-[1.12]">
+          <span class="block text-white">TD HOUSE Green</span>
+          <span class="block text-[#facc15] mt-1">Nhà trọ Thùy Dương</span>
         </h1>
-        <p class="max-w-2xl mx-auto text-sm sm:text-lg text-emerald-50/95 leading-relaxed">
+        <p class="text-sm sm:text-base text-emerald-50/90 max-w-2xl mx-auto leading-relaxed">
           Điểm đến an cư lý tưởng tại Thôn Gia Thượng, xã Quang Minh, Thành phố Hà Nội. Môi trường sống sạch đẹp, an ninh đảm bảo cùng cộng đồng cư dân văn minh, gắn kết.
         </p>
         <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
-          <button type="button" onclick="showLoginOverlay()" class="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-900 font-extrabold text-sm sm:text-base shadow-lg transition">
-            <i data-lucide="shield-check" class="w-4 h-4"></i>
-            Đăng nhập hệ thống
+          <button type="button" onclick="showLoginOverlay()" class="inline-flex items-center gap-2 px-6 py-3 rounded-xl text-sm font-extrabold bg-[#facc15] hover:bg-[#eab308] text-slate-900 shadow-lg shadow-black/20 transition">
+            <span>🛡 Đăng nhập hệ thống</span>
           </button>
-          <a href="#td-lien-he" class="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-white/15 hover:bg-white/25 border border-white/40 text-white font-bold text-sm sm:text-base transition">
-            📞 Liên hệ xem phòng
+          <a href="#td-lien-he" class="inline-flex items-center gap-2 px-6 py-3 rounded-xl text-sm font-bold text-white bg-white/10 hover:bg-white/20 border border-white/30 backdrop-blur-sm transition">
+            <span>📞 Liên hệ xem phòng</span>
           </a>
         </div>
       </div>
     </section>
 
-    <!-- Tổng quan & Tiện ích -->
-    <section id="td-tien-ich" class="max-w-6xl mx-auto px-4 sm:px-6 py-14 sm:py-16 w-full">
-      <div class="text-center max-w-2xl mx-auto mb-10 space-y-2">
-        <h2 class="text-2xl sm:text-3xl font-extrabold text-emerald-800">Vì sao nên chọn TD HOUSE Green?</h2>
-        <p class="text-sm sm:text-base text-slate-600">Chúng tôi xây dựng không gian lưu trú thoải mái như ở nhà, đáp ứng trọn vẹn nhu cầu sinh hoạt và nghỉ ngơi của người đi làm và sinh viên.</p>
-      </div>
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-        <div class="rounded-2xl border border-slate-200 bg-slate-50 p-6 space-y-2.5 hover:shadow-md transition">
-          <div class="text-3xl">📍</div>
-          <h3 class="font-bold text-emerald-800 text-base">Vị trí kết nối thuận tiện</h3>
-          <p class="text-sm text-slate-600 leading-relaxed">Tọa lạc tại Thôn Gia Thượng, xã Quang Minh, TP. Hà Nội. Thuận tiện di chuyển tới KCN Quang Minh, sân bay Nội Bài và chợ dân sinh.</p>
-        </div>
-        <div class="rounded-2xl border border-slate-200 bg-slate-50 p-6 space-y-2.5 hover:shadow-md transition">
-          <div class="text-3xl">🛡️</div>
-          <h3 class="font-bold text-emerald-800 text-base">An ninh & Giờ giấc linh hoạt</h3>
-          <p class="text-sm text-slate-600 leading-relaxed">Khu dân cư an toàn, hệ thống camera giám sát 24/7, giờ giấc tự do văn minh, tôn trọng không gian riêng tư của từng phòng.</p>
-        </div>
-        <div class="rounded-2xl border border-slate-200 bg-slate-50 p-6 space-y-2.5 hover:shadow-md transition">
-          <div class="text-3xl">🌱</div>
-          <h3 class="font-bold text-emerald-800 text-base">Không gian xanh thoáng mát</h3>
-          <p class="text-sm text-slate-600 leading-relaxed">Khuôn viên sạch sẽ, nhiều ánh sáng tự nhiên, vệ sinh khu vực chung định kỳ mang lại cảm giác thư thái mỗi ngày.</p>
-        </div>
-        <div class="rounded-2xl border border-slate-200 bg-slate-50 p-6 space-y-2.5 hover:shadow-md transition">
-          <div class="text-3xl">🤝</div>
-          <h3 class="font-bold text-emerald-800 text-base">Cộng đồng văn hóa gắn kết</h3>
-          <p class="text-sm text-slate-600 leading-relaxed">Môi trường sống thân thiện, thường xuyên có các hoạt động giao lưu gắn kết tình cảm giữa chủ trọ và khách thuê.</p>
-        </div>
-      </div>
-    </section>
-
-    <!-- Thư viện hình ảnh -->
-    <section id="td-hinh-anh" class="bg-slate-50 border-y border-slate-200 py-14 sm:py-16">
-      <div class="max-w-6xl mx-auto px-4 sm:px-6">
-        <div class="text-center max-w-2xl mx-auto mb-10 space-y-2">
-          <h2 class="text-2xl sm:text-3xl font-extrabold text-emerald-800">Hình ảnh & Hoạt động thực tế</h2>
-          <p class="text-sm sm:text-base text-slate-600">Không gian sinh hoạt và nét đẹp văn hóa cộng đồng tại Nhà trọ Thùy Dương.</p>
-        </div>
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
-          <div class="rounded-2xl overflow-hidden bg-white border border-slate-200 shadow-sm">
-            <div class="h-52 bg-gradient-to-br from-emerald-100 to-green-200 flex flex-col items-center justify-center p-5 text-center text-emerald-900">
-              <div class="text-4xl mb-2">🏠</div>
-              <div class="font-bold text-sm">Phòng trọ thực tế</div>
-              <div class="text-xs text-emerald-800/80 mt-1">Liên hệ Zalo 0975 408 105 để xem ảnh/video mới nhất</div>
-            </div>
-            <div class="px-4 py-3.5 text-sm font-semibold text-slate-800">Không gian phòng ở sạch sẽ, thoáng mát</div>
-          </div>
-          <div class="rounded-2xl overflow-hidden bg-white border border-slate-200 shadow-sm">
-            <div class="h-52 bg-gradient-to-br from-teal-100 to-emerald-200 flex flex-col items-center justify-center p-5 text-center text-emerald-900">
-              <div class="text-4xl mb-2">🌿</div>
-              <div class="font-bold text-sm">Khuôn viên & Chỗ để xe</div>
-              <div class="text-xs text-emerald-800/80 mt-1">Nhiều ánh sáng tự nhiên, camera an ninh 24/7</div>
-            </div>
-            <div class="px-4 py-3.5 text-sm font-semibold text-slate-800">Khuôn viên TD HOUSE Green yên tĩnh, nhiều ánh sáng</div>
-          </div>
-          <div class="rounded-2xl overflow-hidden bg-white border border-slate-200 shadow-sm">
-            <div class="h-52 bg-gradient-to-br from-amber-100 to-emerald-100 flex flex-col items-center justify-center p-5 text-center text-emerald-900">
-              <div class="text-4xl mb-2">🎉</div>
-              <div class="font-bold text-sm">Cộng đồng văn hóa Trọ Thùy Dương</div>
-              <div class="text-xs text-emerald-800/80 mt-1">Thân thiện, văn minh và gắn kết</div>
-            </div>
-            <div class="px-4 py-3.5 text-sm font-semibold text-slate-800">Hoạt động giao lưu Cộng đồng văn hóa Trọ Thùy Dương</div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Liên hệ & Bản đồ -->
-    <section id="td-lien-he" class="max-w-6xl mx-auto px-4 sm:px-6 py-14 sm:py-16 w-full">
-      <div class="text-center max-w-2xl mx-auto mb-10 space-y-2">
-        <h2 class="text-2xl sm:text-3xl font-extrabold text-emerald-800">Liên hệ xem phòng & Đặt phòng</h2>
-        <p class="text-sm sm:text-base text-slate-600">Quý khách có nhu cầu thuê phòng vui lòng liên hệ trực tiếp để được tư vấn và hẹn lịch xem phòng thực tế.</p>
-      </div>
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch">
-        <div class="rounded-2xl bg-emerald-50 border border-emerald-200 p-6 sm:p-8 flex flex-col justify-between gap-6">
-          <div class="space-y-4">
-            <div>
-              <div class="text-[11px] font-bold uppercase tracking-wide text-slate-500">Cơ sở lưu trú</div>
-              <div class="text-base sm:text-lg font-extrabold text-slate-900 mt-0.5">TD HOUSE Green - Nhà trọ Thùy Dương</div>
-            </div>
-            <div>
-              <div class="text-[11px] font-bold uppercase tracking-wide text-slate-500">Địa chỉ</div>
-              <div class="text-base font-bold text-slate-900 mt-0.5">Thôn Gia Thượng, xã Quang Minh, Thành phố Hà Nội</div>
-            </div>
-            <div>
-              <div class="text-[11px] font-bold uppercase tracking-wide text-slate-500">Hotline / Zalo hỗ trợ</div>
-              <div class="text-base font-bold text-slate-900 mt-0.5">0975 408 105</div>
-            </div>
-            <div>
-              <div class="text-[11px] font-bold uppercase tracking-wide text-slate-500">Thời gian tiếp khách xem phòng</div>
-              <div class="text-base font-bold text-slate-900 mt-0.5">07:30 – 21:00 (Tất cả các ngày trong tuần)</div>
-            </div>
-          </div>
-          <div class="space-y-2.5">
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              <a href="tel:0975408105" class="py-3 px-4 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold text-sm text-center transition">📞 Gọi: 0975 408 105</a>
-              <a href="https://zalo.me/0975408105" target="_blank" rel="noopener noreferrer" class="py-3 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm text-center transition">💬 Nhắn Zalo</a>
-            </div>
-            <a href="https://www.google.com/maps/place/Nh%C3%A0+Tr%E1%BB%8D+Th%C3%B9y+D%C6%B0%C6%A1ng/@21.1994708,105.6186302,12z/data=!4m10!1m2!2m1!1zbmFoZiB0cuG7jSB0aMO5eSBkdW9uZw!3m6!1s0x3134ff5a855b64d5:0x5f8211fd5992931a!8m2!3d21.1994708!4d105.7710655!15sChZuaMOgIHRy4buNIHRow7l5IGR1b25nkgEOYm9hcmRpbmdfaG91c2XgAQA!16s%2Fg%2F11jfd11d_f?authuser=0&entry=ttu&g_ep=EgoyMDI2MTIxNi4wIKXMDSoASAFQAw%3D%3D" target="_blank" rel="noopener noreferrer" class="block w-full py-3 px-4 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm text-center transition">🗺️ Mở vị trí trên Google Maps</a>
-          </div>
-        </div>
-        <div class="rounded-2xl bg-slate-100 border border-slate-200 p-6 sm:p-8 flex flex-col items-center justify-center text-center space-y-3 min-h-[280px]">
-          <div class="text-5xl">📍</div>
-          <h3 class="text-xl font-extrabold text-emerald-800">Bản đồ chỉ đường Google Maps</h3>
+    <!-- White Main Content: Slightly Refined Balanced Layout -->
+    <main class="flex-1 bg-white">
+      <!-- 4 Highlight Cards -->
+      <section id="td-gioi-thieu" class="max-w-6xl mx-auto px-4 sm:px-6 py-12 sm:py-16 space-y-8">
+        <div class="text-center space-y-2 max-w-2xl mx-auto">
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-[#066839]">Vì sao nên chọn TD HOUSE Green?</h2>
           <p class="text-sm text-slate-600 leading-relaxed">
-            <strong>TD HOUSE Green - Nhà trọ Thùy Dương</strong><br />
-            Thôn Gia Thượng, xã Quang Minh, Thành phố Hà Nội<br />
-            Tọa độ: 21.1994708, 105.7710655
+            Chúng tôi xây dựng không gian lưu trú thoải mái như ở nhà, đáp ứng trọn vẹn nhu cầu sinh hoạt và nghỉ ngơi của người đi làm và sinh viên.
           </p>
-          <a href="https://www.google.com/maps/place/Nh%C3%A0+Tr%E1%BB%8D+Th%C3%B9y+D%C6%B0%C6%A1ng/@21.1994708,105.6186302,12z/data=!4m10!1m2!2m1!1zbmFoZiB0cuG7jSB0aMO5eSBkdW9uZw!3m6!1s0x3134ff5a855b64d5:0x5f8211fd5992931a!8m2!3d21.1994708!4d105.7710655!15sChZuaMOgIHRy4buNIHRow7l5IGR1b25nkgEOYm9hcmRpbmdfaG91c2XgAQA!16s%2Fg%2F11jfd11d_f?authuser=0&entry=ttu&g_ep=EgoyMDI2MTIxNi4wIKXMDSoASAFQAw%3D%3D" target="_blank" rel="noopener noreferrer" class="mt-2 inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-900 font-extrabold text-sm transition shadow-sm">
-            Xem bản đồ & Chỉ đường ngay
-          </a>
         </div>
-      </div>
-    </section>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+          <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm hover:shadow-md hover:border-emerald-300 border-t-4 border-t-[#066839] transition space-y-2">
+            <div class="text-2xl">📍</div>
+            <h3 class="text-sm sm:text-base font-extrabold text-[#066839]">Vị trí kết nối thuận tiện</h3>
+            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">Tọa lạc tại Thôn Gia Thượng, xã Quang Minh, thuận tiện di chuyển đi làm và gần sân bay Nội Bài.</p>
+          </div>
+          <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm hover:shadow-md hover:border-emerald-300 border-t-4 border-t-[#066839] transition space-y-2">
+            <div class="text-2xl">🛡️</div>
+            <h3 class="text-sm sm:text-base font-extrabold text-[#066839]">An ninh &amp; Giờ giấc linh hoạt</h3>
+            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">Hệ thống camera giám sát 24/7, khu để xe rộng rãi, đảm bảo an toàn và riêng tư.</p>
+          </div>
+          <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm hover:shadow-md hover:border-emerald-300 border-t-4 border-t-[#066839] transition space-y-2">
+            <div class="text-2xl">🌱</div>
+            <h3 class="text-sm sm:text-base font-extrabold text-[#066839]">Không gian xanh thoáng mát</h3>
+            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">Khuôn viên nhiều cây xanh, đón ánh sáng tự nhiên và không khí trong lành mỗi ngày.</p>
+          </div>
+          <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm hover:shadow-md hover:border-emerald-300 border-t-4 border-t-[#066839] transition space-y-2">
+            <div class="text-2xl">🤝</div>
+            <h3 class="text-sm sm:text-base font-extrabold text-[#066839]">Cộng đồng văn hóa gắn kết</h3>
+            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">Môi trường sống văn minh, thân thiện, tôn trọng không gian chung của mọi cư dân.</p>
+          </div>
+        </div>
+      </section>
 
-    <footer class="mt-auto bg-slate-900 text-slate-400 text-center py-6 px-4 text-xs sm:text-sm">
-      © 2026 TD HOUSE Green - Nhà trọ Thùy Dương • Thôn Gia Thượng, xã Quang Minh, Thành phố Hà Nội.
+      <!-- Amenities & Gallery Compact Band -->
+      <section id="td-tien-ich" class="bg-slate-50 border-y border-slate-200/80 py-12 sm:py-14">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+          <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
+            <h3 class="text-lg sm:text-xl font-extrabold text-[#066839]">Tiện ích sẵn có</h3>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs sm:text-sm font-semibold text-slate-700">
+              <div class="flex items-center gap-2.5 p-3 rounded-xl bg-emerald-50 border border-emerald-100"><span>📶</span><span>Wi-Fi tốc độ cao</span></div>
+              <div class="flex items-center gap-2.5 p-3 rounded-xl bg-emerald-50 border border-emerald-100"><span>🛵</span><span>Chỗ để xe rộng</span></div>
+              <div class="flex items-center gap-2.5 p-3 rounded-xl bg-emerald-50 border border-emerald-100"><span>🍳</span><span>Khu bếp riêng</span></div>
+              <div class="flex items-center gap-2.5 p-3 rounded-xl bg-emerald-50 border border-emerald-100"><span>🧺</span><span>Điểm chờ Máy giặt</span></div>
+              <div class="flex items-center gap-2.5 p-3 rounded-xl bg-emerald-50 border border-emerald-100"><span>❄️</span><span>Điều hòa 24/7</span></div>
+              <div class="flex items-center gap-2.5 p-3 rounded-xl bg-emerald-50 border border-emerald-100"><span>📹</span><span>Camera an ninh</span></div>
+            </div>
+          </div>
+          <div id="td-hinh-anh" class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-6 shadow-sm flex flex-col justify-between gap-4">
+            <div class="space-y-2">
+              <h3 class="text-lg sm:text-xl font-extrabold text-[#066839]">Hình ảnh &amp; Xem phòng thực tế</h3>
+              <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">Liên hệ trực tiếp để nhận hình ảnh phòng trống mới nhất và đặt lịch xem phòng thực tế tại Thôn Gia Thượng, Quang Minh.</p>
+            </div>
+            <div class="grid grid-cols-2 gap-3 text-center">
+              <div class="rounded-xl bg-emerald-50/70 border border-emerald-200 p-3">
+                <div class="text-xs text-slate-500">Giờ mở cửa</div>
+                <div class="text-sm font-extrabold text-[#066839]">07:30 – 21:00</div>
+              </div>
+              <div class="rounded-xl bg-amber-50/70 border border-amber-200 p-3">
+                <div class="text-xs text-slate-500">Hotline / Zalo</div>
+                <div class="text-sm font-extrabold text-amber-800">0975 408 105</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Contact & Google Maps Section -->
+      <section id="td-lien-he" class="max-w-6xl mx-auto px-4 sm:px-6 py-12 sm:py-16 space-y-8">
+        <div class="text-center space-y-2 max-w-2xl mx-auto">
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-[#066839]">Liên hệ xem phòng &amp; Đặt phòng</h2>
+          <p class="text-sm text-slate-600 leading-relaxed">Quý khách có nhu cầu thuê phòng vui lòng liên hệ trực tiếp để được tư vấn và hẹn lịch xem phòng thực tế.</p>
+        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
+          <!-- Left: Info & Action Buttons -->
+          <div class="rounded-2xl border border-emerald-200 bg-emerald-50/70 p-6 sm:p-7 flex flex-col justify-between gap-6">
+            <div class="space-y-4">
+              <div>
+                <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Cơ sở lưu trú</div>
+                <div class="text-base font-extrabold text-slate-900 mt-0.5">TD HOUSE Green - Nhà trọ Thùy Dương</div>
+              </div>
+              <div>
+                <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Địa chỉ</div>
+                <div class="text-sm sm:text-base font-bold text-slate-900 mt-0.5">Thôn Gia Thượng, xã Quang Minh, Thành phố Hà Nội</div>
+              </div>
+              <div>
+                <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Hotline / Zalo hỗ trợ</div>
+                <div class="text-base font-extrabold text-slate-900 mt-0.5">0975 408 105</div>
+              </div>
+              <div>
+                <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Thời gian tiếp khách xem phòng</div>
+                <div class="text-sm sm:text-base font-bold text-slate-900 mt-0.5">07:30 – 21:00 (Tất cả các ngày trong tuần)</div>
+              </div>
+            </div>
+            <div class="space-y-2.5">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <a href="tel:0975408105" class="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-sm font-bold text-white bg-[#dc2626] hover:bg-[#b91c1c] shadow-sm transition">
+                  <span>📞 Gọi: 0975 408 105</span>
+                </a>
+                <a href="https://zalo.me/0975408105" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-sm font-bold text-white bg-[#059669] hover:bg-[#047857] shadow-sm transition">
+                  <span>💬 Nhắn Zalo</span>
+                </a>
+              </div>
+              <a href="https://www.google.com/maps?q=21.1994708,105.7710655" target="_blank" rel="noopener noreferrer" class="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-sm font-bold text-white bg-[#066839] hover:bg-[#05522d] shadow-sm transition">
+                <span>🗺️ Mở vị trí trên Google Maps</span>
+              </a>
+            </div>
+          </div>
+
+          <!-- Right: Google Maps Card -->
+          <div class="rounded-2xl border border-slate-200 bg-slate-100/90 p-6 sm:p-8 flex flex-col items-center justify-center text-center gap-3">
+            <div class="text-4xl leading-none">📍</div>
+            <h3 class="text-lg sm:text-xl font-extrabold text-[#066839] mt-1">Bản đồ chỉ đường Google Maps</h3>
+            <div class="text-sm font-bold text-slate-900">TD HOUSE Green - Nhà trọ Thùy Dương</div>
+            <div class="text-xs sm:text-sm text-slate-600">Thôn Gia Thượng, xã Quang Minh, Thành phố Hà Nội</div>
+            <div class="text-xs text-slate-500">Tọa độ: 21.1994708, 105.7710655</div>
+            <a href="https://www.google.com/maps?q=21.1994708,105.7710655" target="_blank" rel="noopener noreferrer" class="mt-2 inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl text-sm font-extrabold bg-[#facc15] hover:bg-[#eab308] text-slate-900 shadow-sm transition">
+              <span>Xem bản đồ &amp; Chỉ đường ngay</span>
+            </a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Clean Footer -->
+    <footer class="bg-slate-900 text-slate-300 px-4 sm:px-6 py-6 text-xs sm:text-sm">
+      <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-center sm:text-left">
+        <div><strong class="text-white">TD HOUSE Green</strong> — Nhà trọ Thùy Dương (Hộ gd ông Ngô Văn Thanh)</div>
+        <div class="text-slate-400">© 2026 • Thôn Gia Thượng, Quang Minh, TP. Hà Nội</div>
+      </div>
     </footer>
   </div>
 
   <div id="authOverlay" style="display: none !important;" class="hidden fixed inset-0 z-[90] flex items-center justify-center p-4 bg-slate-900/75 backdrop-blur-sm no-print">
-    <div class="w-full max-w-md bg-white rounded-2xl border border-slate-200 shadow-2xl overflow-hidden">
+    <div class="auth-glass-card w-full max-w-md rounded-2xl overflow-hidden">
       <div class="p-6 text-center space-y-2 border-b border-slate-200 bg-slate-50">
         <div class="flex justify-center">
           <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 124" class="h-14 w-auto rounded-xl shadow-sm border border-red-700/20" role="img" aria-label="TD HOUSE Green">
@@ -740,7 +1325,8 @@
               <tr class="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-600 uppercase tracking-wider">
                 <th class="py-3 px-4">Phòng / Khách</th>
                 <th class="py-3 px-3 text-center">Chốt</th>
-                <th class="py-3 px-3 text-center">Kỳ thu / Thời gian</th>
+                <th class="py-3 px-3 text-center whitespace-nowrap">Tháng</th>
+                <th class="py-3 px-3 text-center whitespace-nowrap">Kỳ thu / Thời gian</th>
                 <th class="py-3 px-3 text-right">Phòng + Rác</th>
                 <th class="py-3 px-3 text-center">Số điện (Cũ → Mới)</th>
                 <th class="py-3 px-3 text-right">Tiền điện</th>
@@ -1085,6 +1671,7 @@
               <thead>
                 <tr class="bg-slate-50 border-b border-slate-200 text-slate-600 font-semibold">
                   <th class="py-2.5 px-3">Tháng</th>
+                  <th class="py-2.5 px-2 text-center whitespace-nowrap">Kỳ thu / Thời gian</th>
                   <th class="py-2.5 px-2 text-center">Số điện</th>
                   <th class="py-2.5 px-2 text-right">Tiền điện</th>
                   <th class="py-2.5 px-2 text-right">Nước</th>
@@ -2925,59 +3512,57 @@
         const rec = getRecord(r, m);
         const isVac = r.status === "vacant";
         const cDay = getClosingDay(r, m);
-        const cardBg = isVac
-          ? "bg-white border-slate-200 hover:border-slate-300"
-          : "bg-sky-50 border-sky-200 hover:border-sky-300";
+        const cardBg = isVac ? "vacant" : "";
 
         const topBtns = isVac
-          ? `<button type="button" onclick="openAddTenantModal('${r.id}')" class="px-2.5 py-1 rounded text-[11px] font-semibold bg-cyan-500 text-white hover:bg-cyan-600 transition">Thêm khách</button>`
+          ? `<button type="button" onclick="openAddTenantModal('${r.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-cyan-500/80 text-white hover:bg-cyan-500 border border-cyan-300/30 transition">Thêm khách</button>`
           : `<div class="flex items-center gap-1">
-               <button type="button" onclick="quickCheckoutRoom('${r.id}')" class="px-2 py-1 rounded text-[11px] font-semibold bg-emerald-500 text-white hover:bg-emerald-600 transition">Trả</button>
-               <button type="button" onclick="openRoomInvoice('${r.id}')" class="px-2 py-1 rounded text-[11px] font-semibold bg-slate-700 text-white hover:bg-slate-800 transition">Xem</button>
-               <button type="button" onclick="openEditRoomModal('${r.id}')" class="px-2 py-1 rounded text-[11px] font-semibold bg-sky-500 text-white hover:bg-sky-600 transition">Sửa</button>
+               <button type="button" onclick="quickCheckoutRoom('${r.id}')" class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-400/35 hover:bg-emerald-500/35 transition">Trả</button>
+               <button type="button" onclick="openRoomInvoice('${r.id}')" class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-white/10 text-slate-200 border border-white/20 hover:bg-white/20 transition">Xem</button>
+               <button type="button" onclick="openEditRoomModal('${r.id}')" class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-sky-500/20 text-sky-300 border border-sky-400/35 hover:bg-sky-500/35 transition">Sửa</button>
              </div>`;
 
         const statusBadge = isVac
-          ? `<span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">Trống</span>`
-          : `<span class="text-[10px] font-semibold px-1.5 py-0.5 rounded ${rec.paid ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-800'}">${rec.paid ? 'Đã thu' : 'Chờ thu'}</span>`;
+          ? `<span class="pill-glow-vacant inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full whitespace-nowrap">Phòng trống</span>`
+          : `<span class="${rec.paid ? 'pill-glow-paid' : 'pill-glow-wait'} inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full whitespace-nowrap">${rec.paid ? '✔ Đã thu' : '⌛ Chờ thu'}</span>`;
 
         return `
-          <div class="rounded-xl border p-3.5 shadow-xs flex flex-col justify-between gap-2.5 transition ${cardBg}">
+          <div class="glass-room-card ${cardBg} p-3.5 flex flex-col justify-between gap-2.5">
             <div class="space-y-2">
-              <div class="flex items-center justify-between gap-1">
-                <div class="flex items-center gap-1.5 font-bold text-sm text-slate-900">
-                  <i data-lucide="home" class="w-3.5 h-3.5 text-slate-600"></i>
+              <div class="flex items-center justify-between gap-1.5">
+                <div class="flex items-center gap-1.5 font-extrabold text-sm text-white">
+                  <i data-lucide="home" class="w-3.5 h-3.5 text-emerald-400 shrink-0"></i>
                   <span>Phòng ${r.id}</span>
                 </div>
                 <div class="flex items-center gap-1">
-                  <button type="button" onclick="openRoomPhotosModal('${r.id}')" title="Ảnh chụp phòng ${r.id}" class="px-1.5 py-0.5 rounded text-[10px] font-semibold ${(r.photos && r.photos.length) ? 'bg-indigo-100 text-indigo-800 border border-indigo-200' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">📷 ${(r.photos && r.photos.length) ? r.photos.length : '+'}</button>
+                  <button type="button" onclick="openRoomPhotosModal('${r.id}')" title="Ảnh chụp phòng ${r.id}" class="px-1.5 py-0.5 rounded-full text-[10px] font-semibold ${(r.photos && r.photos.length) ? 'bg-indigo-500/25 text-indigo-200 border border-indigo-400/40' : 'bg-white/10 text-slate-300 hover:bg-white/20 border border-white/15'}">📷 ${(r.photos && r.photos.length) ? r.photos.length : '+'}</button>
                   ${statusBadge}
                 </div>
               </div>
               <div>${topBtns}</div>
-              <div class="space-y-0.5 pt-0.5 text-xs">
-                <div class="flex items-center gap-1 text-slate-800 font-medium truncate" title="${getRoomDisplayLabel(r)}">
-                  <i data-lucide="user" class="w-3 h-3 text-slate-500 shrink-0"></i>
+              <div class="space-y-1 pt-0.5 text-xs">
+                <div class="flex items-center gap-1.5 text-slate-100 font-semibold truncate" title="${getRoomDisplayLabel(r)}">
+                  <i data-lucide="user" class="w-3 h-3 text-emerald-400/80 shrink-0"></i>
                   <span class="truncate">${isVac ? "Chưa có khách" : getRoomDisplayLabel(r)}</span>
                 </div>
-                <div class="flex items-center gap-1 font-bold text-rose-600">
+                <div class="flex items-center gap-1.5 font-bold text-amber-300">
                   <i data-lucide="banknote" class="w-3 h-3 shrink-0"></i>
                   <span>${fmtNum(r.baseRent || rec.roomFee)} VNĐ</span>
                 </div>
-                <div class="text-[11px] text-slate-500 flex items-center justify-between gap-1">
+                <div class="text-[11px] text-slate-400 flex items-center justify-between gap-1">
                   <span>Chốt ngày ${cDay} • ${r.tenants.length} người</span>
-                  ${r.customNote && r.customNote.trim() ? `<button type="button" onclick="openEditRoomNoteModal('${r.id}')" title="${escapeHtmlNote(r.customNote)}" class="text-[10px] px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 font-semibold hover:bg-amber-200">Ghi chú riêng</button>` : ''}
+                  ${r.customNote && r.customNote.trim() ? `<button type="button" onclick="openEditRoomNoteModal('${r.id}')" title="${escapeHtmlNote(r.customNote)}" class="text-[10px] px-1.5 py-0.5 rounded-md bg-amber-500/20 text-amber-300 border border-amber-400/35 font-semibold hover:bg-amber-500/30">Ghi chú</button>` : ''}
                 </div>
               </div>
             </div>
-            <div class="flex items-center gap-1.5 pt-1 border-t border-slate-200/70">
-              <button type="button" onclick="openRoomContractModal('${r.id}')" title="Hợp đồng phòng ${r.id}" class="inline-flex items-center justify-center gap-1 px-2 py-1.5 rounded-lg text-[11px] font-semibold bg-indigo-600 text-white hover:bg-indigo-700 transition">
+            <div class="grid grid-cols-3 gap-1.5 pt-2 border-t border-white/10">
+              <button type="button" onclick="openRoomContractModal('${r.id}')" title="Hợp đồng phòng ${r.id}" class="inline-flex items-center justify-center gap-1 py-1.5 rounded-lg text-[11px] font-bold btn-gloss-hd text-white hover:brightness-110 transition rounded-full">
                 <i data-lucide="file-signature" class="w-3 h-3"></i> HĐ
               </button>
-              <button type="button" onclick="openEditRoomModal('${r.id}')" class="flex-1 inline-flex items-center justify-center gap-1 py-1.5 rounded-lg text-[11px] font-semibold bg-blue-600 text-white hover:bg-blue-700 transition">
+              <button type="button" onclick="openEditRoomModal('${r.id}')" class="inline-flex items-center justify-center gap-1 py-1.5 rounded-lg text-[11px] font-bold btn-gloss-edit text-white hover:brightness-110 transition rounded-full">
                 <i data-lucide="pencil" class="w-3 h-3"></i> Chỉnh sửa
               </button>
-              <button type="button" onclick="confirmDeleteRoom('${r.id}')" class="flex-1 inline-flex items-center justify-center gap-1 py-1.5 rounded-lg text-[11px] font-semibold bg-rose-600 text-white hover:bg-rose-700 transition">
+              <button type="button" onclick="confirmDeleteRoom('${r.id}')" class="inline-flex items-center justify-center gap-1 py-1.5 rounded-lg text-[11px] font-bold btn-gloss-del text-white hover:brightness-110 transition rounded-full">
                 <i data-lucide="trash-2" class="w-3 h-3"></i> Xóa
               </button>
             </div>
@@ -3145,7 +3730,7 @@
       if (billingViewMode === "quick") renderQuickMeterCard(filtered);
       const tbody = document.getElementById("billingTableBody");
       if (filtered.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="11" class="py-8 text-center text-slate-500">Không có phòng nào khớp bộ lọc.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="12" class="py-8 text-center text-slate-500">Không có phòng nào khớp bộ lọc.</td></tr>`;
         return;
       }
 
@@ -3175,9 +3760,10 @@
               </div>
               ${(rec.roomCoeff !== 1 || rec.elecCoeff !== 1 || rec.waterCoeff !== 1) ? `<div class="text-[10px] font-semibold text-blue-600 mt-0.5">HS: ${rec.roomCoeffExpr || Number((rec.roomCoeff||1).toFixed(2))} | ${rec.elecCoeffExpr || Number((rec.elecCoeff||1).toFixed(2))} | ${rec.waterCoeffExpr || Number((rec.waterCoeff||1).toFixed(2))}</div>` : ''}
             </td>
-            <td class="py-3 px-3 text-center whitespace-nowrap">
-              <div class="text-xs font-semibold text-slate-700">${getBillingPeriodRange(r, rec, m)}</div>
-              ${(rec.startDate && rec.endDate) ? `<span class="inline-block mt-0.5 text-[10px] font-semibold px-1.5 py-0.5 rounded bg-amber-100 text-amber-800">Đã chỉnh tay</span>` : `<span class="text-[10px] text-slate-400">Mặc định</span>`}
+            <td class="py-3 px-3 text-center font-semibold text-slate-800 whitespace-nowrap">${m}</td>
+            <td class="py-3 px-3 text-center text-xs whitespace-nowrap" title="${getBillingPeriodRange(r, rec, m)}">
+              <span class="font-medium ${(rec.startDate && rec.endDate) ? 'text-amber-300' : 'text-slate-600'}">${getBillingPeriodRange(r, rec, m).replace(/(\d{2}\/\d{2})\/\d{4}/g, "$1").replace(/\s*-\s*/, "-")}</span>
+              ${(rec.startDate && rec.endDate) ? `<div class="mt-0.5"><span class="inline-block text-[10px] font-semibold px-1.5 py-0.5 rounded bg-amber-100 text-amber-800">Đã chỉnh tay</span></div>` : ''}
             </td>
             <td class="py-3 px-3 text-right font-medium text-slate-700">${fmtNum(rec.roomFee)}</td>
             <td class="py-3 px-3">
@@ -4648,9 +5234,18 @@
       sel.value = cur;
 
       const room = state.rooms.find(r => r.id === sel.value) || state.rooms[0];
-      document.getElementById("financeRoomHistoryBody").innerHTML = room.history.map(h => `
+      document.getElementById("financeRoomHistoryBody").innerHTML = room.history.map(h => {
+        const fullRange = (typeof getBillingPeriodRange === "function") ? getBillingPeriodRange(room, h, h.month) : "";
+        const shortRange = fullRange
+          ? fullRange.replace(/(\d{2}\/\d{2})\/\d{4}/g, "$1").replace(/\s*-\s*/, "-")
+          : "—";
+        const isCustom = !!(h.startDate && h.endDate);
+        return `
         <tr class="hover:bg-slate-50">
-          <td class="py-2.5 px-3 font-semibold text-slate-800">${h.month}</td>
+          <td class="py-2.5 px-3 font-semibold text-slate-800 whitespace-nowrap">${h.month}</td>
+          <td class="py-2.5 px-2 text-center text-xs whitespace-nowrap" title="${fullRange}">
+            <span class="font-medium ${isCustom ? 'text-amber-300' : 'text-slate-600'}">${shortRange}</span>
+          </td>
           <td class="py-2.5 px-2 text-center text-xs text-slate-600">${h.elecOld} → ${h.elecNew ?? "—"} (${h.elecUsed} kW)</td>
           <td class="py-2.5 px-2 text-right">${fmtNum(h.elecFee)}</td>
           <td class="py-2.5 px-2 text-right">${fmtNum(h.waterFee)}</td>
@@ -4661,7 +5256,7 @@
             <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${h.paid ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}">${h.paid ? 'Đã nộp' : 'Chưa thu'}</span>
           </td>
         </tr>
-      `).join("");
+      `; }).join("");
 
       const m = state.currentMonth;
       const totalThu = state.rooms.reduce((s, r) => s + (getRecord(r, m).paid ? getRecord(r, m).total : 0), 0);
