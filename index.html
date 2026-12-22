@@ -1750,19 +1750,19 @@
             <div class="grid grid-cols-2 gap-2">
               <div>
                 <label class="block text-[11px] text-slate-600 mb-0.5">Tiền phòng + Rác (đ)</label>
-                <input id="invRoomFee" type="number" step="10000" class="w-full text-sm border border-slate-200 rounded-lg px-2.5 py-1.5 focus:ring-2 focus:ring-blue-500 focus:outline-none" />
+                <input id="invRoomFee" type="text" inputmode="numeric" data-vn-num="1" class="w-full text-sm border border-slate-200 rounded-lg px-2.5 py-1.5 focus:ring-2 focus:ring-blue-500 focus:outline-none" />
               </div>
               <div>
                 <label class="block text-[11px] text-slate-600 mb-0.5">Đơn giá điện (đ/kW)</label>
-                <input id="invElecRate" type="number" step="100" class="w-full text-sm border border-slate-200 rounded-lg px-2.5 py-1.5 focus:ring-2 focus:ring-blue-500 focus:outline-none" />
+                <input id="invElecRate" type="text" inputmode="numeric" data-vn-num="1" class="w-full text-sm border border-slate-200 rounded-lg px-2.5 py-1.5 focus:ring-2 focus:ring-blue-500 focus:outline-none" />
               </div>
               <div>
                 <label class="block text-[11px] text-slate-600 mb-0.5">Số điện cũ</label>
-                <input id="invElecOld" type="number" class="w-full text-sm border border-slate-200 rounded-lg px-2.5 py-1.5 focus:ring-2 focus:ring-blue-500 focus:outline-none" />
+                <input id="invElecOld" type="text" inputmode="numeric" data-vn-num="1" class="w-full text-sm border border-slate-200 rounded-lg px-2.5 py-1.5 focus:ring-2 focus:ring-blue-500 focus:outline-none" />
               </div>
               <div>
                 <label class="block text-[11px] text-slate-600 mb-0.5">Số điện mới</label>
-                <input id="invElecNew" type="number" class="w-full text-sm border border-slate-200 rounded-lg px-2.5 py-1.5 focus:ring-2 focus:ring-blue-500 focus:outline-none" />
+                <input id="invElecNew" type="text" inputmode="numeric" data-vn-num="1" class="w-full text-sm border border-slate-200 rounded-lg px-2.5 py-1.5 focus:ring-2 focus:ring-blue-500 focus:outline-none" />
               </div>
               <div class="col-span-2 p-2 rounded-xl bg-cyan-50/70 border border-cyan-200 space-y-2">
                 <div class="flex items-center justify-between gap-2">
@@ -1775,11 +1775,11 @@
                 <div id="invWaterMeterFields" class="hidden grid grid-cols-2 gap-1.5">
                   <div>
                     <label class="block text-[10px] text-slate-600 mb-0.5">Số nước cũ</label>
-                    <input id="invWaterOld" type="number" class="w-full text-xs border border-slate-200 rounded-lg px-2 py-1 bg-white" />
+                    <input id="invWaterOld" type="text" inputmode="numeric" data-vn-num="1" class="w-full text-xs border border-slate-200 rounded-lg px-2 py-1 bg-white" />
                   </div>
                   <div>
                     <label class="block text-[10px] text-slate-600 mb-0.5">Số nước mới</label>
-                    <input id="invWaterNew" type="number" class="w-full text-xs font-semibold border border-cyan-300 rounded-lg px-2 py-1 bg-white" />
+                    <input id="invWaterNew" type="text" inputmode="numeric" data-vn-num="1" class="w-full text-xs font-semibold border border-cyan-300 rounded-lg px-2 py-1 bg-white" />
                   </div>
                 </div>
                 <div class="grid grid-cols-2 gap-2">
@@ -1789,25 +1789,25 @@
                   </div>
                   <div id="invWaterRateWrap">
                     <label id="invWaterRateLabel" class="block text-[10px] text-slate-600 mb-0.5">Đơn giá/người</label>
-                    <input id="invWaterRate" type="number" min="0" step="1000" class="w-full text-xs border border-slate-200 rounded-lg px-2 py-1 bg-white" />
+                    <input id="invWaterRate" type="text" inputmode="numeric" data-vn-num="1" class="w-full text-xs border border-slate-200 rounded-lg px-2 py-1 bg-white" />
                   </div>
                   <div id="invWaterFeeWrap" class="col-span-2">
                     <label class="block text-[10px] text-slate-600 mb-0.5">Thành tiền nước (đ)</label>
-                    <input id="invWaterFee" type="number" step="5000" class="w-full text-xs font-bold border border-slate-200 rounded-lg px-2 py-1 bg-white" />
+                    <input id="invWaterFee" type="text" inputmode="numeric" data-vn-num="1" class="w-full text-xs font-bold border border-slate-200 rounded-lg px-2 py-1 bg-white" />
                   </div>
                 </div>
               </div>
               <div>
                 <label class="block text-[11px] text-slate-600 mb-0.5">Internet (đ)</label>
-                <input id="invNetFee" type="number" step="5000" class="w-full text-sm border border-slate-200 rounded-lg px-2.5 py-1.5 focus:ring-2 focus:ring-blue-500 focus:outline-none" />
+                <input id="invNetFee" type="text" inputmode="numeric" data-vn-num="1" class="w-full text-sm border border-slate-200 rounded-lg px-2.5 py-1.5 focus:ring-2 focus:ring-blue-500 focus:outline-none" />
               </div>
               <div>
                 <label class="block text-[11px] text-slate-600 mb-0.5">Xe điện (đ)</label>
-                <input id="invEbikeFee" type="number" step="10000" class="w-full text-sm border border-slate-200 rounded-lg px-2.5 py-1.5 focus:ring-2 focus:ring-blue-500 focus:outline-none" />
+                <input id="invEbikeFee" type="text" inputmode="numeric" data-vn-num="1" class="w-full text-sm border border-slate-200 rounded-lg px-2.5 py-1.5 focus:ring-2 focus:ring-blue-500 focus:outline-none" />
               </div>
               <div>
                 <label class="block text-[11px] text-slate-600 mb-0.5">Nợ tháng trước (đ)</label>
-                <input id="invPrevDebt" type="number" step="1000" class="w-full text-sm border border-slate-200 rounded-lg px-2.5 py-1.5 focus:ring-2 focus:ring-blue-500 focus:outline-none" />
+                <input id="invPrevDebt" type="text" inputmode="numeric" data-vn-num="1" class="w-full text-sm border border-slate-200 rounded-lg px-2.5 py-1.5 focus:ring-2 focus:ring-blue-500 focus:outline-none" />
               </div>
             </div>
             <div class="pt-2 border-t border-slate-200 space-y-2">
@@ -3517,6 +3517,98 @@
       return best;
     }
 
+    // === Định dạng số ngăn cách hàng nghìn bằng dấu chấm "." (chuẩn VN) ===
+    function parseVnNum(val) {
+      if (val === null || val === undefined || val === "") return 0;
+      if (typeof val === "number") return Number.isFinite(val) ? val : 0;
+      const s = String(val).trim();
+      const neg = s.startsWith("-");
+      const digits = s.replace(/[^\d]/g, "");
+      if (!digits) return 0;
+      const n = Number(digits);
+      return Number.isFinite(n) ? (neg ? -n : n) : 0;
+    }
+
+    function parseVnNumOrNull(val) {
+      if (val === null || val === undefined) return null;
+      const s = String(val).trim();
+      if (!s) return null;
+      const digits = s.replace(/[^\d]/g, "");
+      if (!digits) return null;
+      const n = Number(digits);
+      return Number.isFinite(n) ? n : null;
+    }
+
+    function fmtVnInput(val) {
+      if (val === null || val === undefined || val === "") return "";
+      const num = typeof val === "number" ? val : parseVnNum(val);
+      if (!Number.isFinite(num)) return "";
+      const neg = num < 0;
+      const absStr = String(Math.round(Math.abs(num)));
+      return (neg ? "-" : "") + absStr.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+    }
+
+    function formatVnInputLive(el) {
+      if (!el) return;
+      const raw = String(el.value || "");
+      const allowNeg = el.id === "invPrevDebt";
+      const start = el.selectionStart || 0;
+      const digitsBeforeCaret = raw.slice(0, start).replace(/[^\d]/g, "").length;
+      const isNeg = allowNeg && raw.trim().startsWith("-");
+      const digits = raw.replace(/[^\d]/g, "");
+      if (!digits) {
+        el.value = isNeg ? "-" : "";
+        return;
+      }
+      const formatted = (isNeg ? "-" : "") + digits.replace(/^0+(?=\d)/, "").replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+      if (el.value !== formatted) {
+        el.value = formatted;
+        let pos = 0, seen = 0;
+        while (pos < formatted.length && seen < digitsBeforeCaret) {
+          if (/\d/.test(formatted[pos])) seen++;
+          pos++;
+        }
+        try { el.setSelectionRange(pos, pos); } catch (e) {}
+      }
+    }
+
+    // Tự động kế thừa chỉ số điện/nước cũ từ kỳ gần nhất trước đó (nếu chưa chốt/chưa sửa tay)
+    function findLatestPriorMeterRecord(room, month, kind) {
+      const targetIdx = parseMonthIndex(month);
+      if (!room || !Array.isArray(room.history)) return null;
+      const priors = room.history
+        .filter(h => h.month !== month && parseMonthIndex(h.month) < targetIdx)
+        .sort((a, b) => parseMonthIndex(b.month) - parseMonthIndex(a.month));
+      for (const h of priors) {
+        const val = kind === "water" ? h.waterNew : h.elecNew;
+        if (val !== null && val !== undefined && val !== "" && Number.isFinite(parseVnNum(val))) {
+          return { record: h, value: parseVnNum(val) };
+        }
+      }
+      return null;
+    }
+
+    function syncInheritedMeterReadings(room, rec, month) {
+      if (!room || !rec || rec.locked) return;
+      const hasElecNew = rec.elecNew !== null && rec.elecNew !== undefined && rec.elecNew !== "";
+      if (!rec._manualElecOld && !hasElecNew) {
+        const priorElec = findLatestPriorMeterRecord(room, month, "elec");
+        if (priorElec && priorElec.value !== Number(rec.elecOld || 0)) {
+          rec.elecOld = priorElec.value;
+          rec._elecInheritedFrom = priorElec.record.month;
+        }
+      }
+      const wMode = rec.waterMode || room.waterMode || "person";
+      const hasWaterNew = rec.waterNew !== null && rec.waterNew !== undefined && rec.waterNew !== "";
+      if (wMode === "meter" && !rec._manualWaterOld && !hasWaterNew) {
+        const priorWater = findLatestPriorMeterRecord(room, month, "water");
+        if (priorWater && priorWater.value !== Number(rec.waterOld || 0)) {
+          rec.waterOld = priorWater.value;
+          rec._waterInheritedFrom = priorWater.record.month;
+        }
+      }
+    }
+
     function getRecord(room, month) {
       let rec = room.history.find(h => h.month === month);
       if (!rec) {
@@ -3580,6 +3672,7 @@
         }
       }
       if (!Array.isArray(rec.invoiceLogs)) rec.invoiceLogs = [];
+      syncInheritedMeterReadings(room, rec, month);
       return rec;
     }
 
@@ -4561,10 +4654,11 @@
       if (activeId !== "invRoomCoeff") document.getElementById("invRoomCoeff").value = rec.roomCoeffExpr || rec.roomCoeff || 1;
       if (activeId !== "invElecCoeff") document.getElementById("invElecCoeff").value = rec.elecCoeffExpr || rec.elecCoeff || 1;
       if (activeId !== "invWaterCoeff") document.getElementById("invWaterCoeff").value = rec.waterCoeffExpr || rec.waterCoeff || 1;
-      document.getElementById("invRoomFee").value = rec.roomFee || 0;
-      document.getElementById("invElecRate").value = room.elecRate || 3500;
-      document.getElementById("invElecOld").value = rec.elecOld || 0;
-      document.getElementById("invElecNew").value = rec.elecNew ?? "";
+      syncInheritedMeterReadings(room, rec, m);
+      if (activeId !== "invRoomFee") document.getElementById("invRoomFee").value = fmtVnInput(rec.roomFee || 0);
+      if (activeId !== "invElecRate") document.getElementById("invElecRate").value = fmtVnInput(room.elecRate || 3500);
+      if (activeId !== "invElecOld") document.getElementById("invElecOld").value = fmtVnInput(rec.elecOld || 0);
+      if (activeId !== "invElecNew") document.getElementById("invElecNew").value = rec.elecNew === null || rec.elecNew === "" || rec.elecNew === undefined ? "" : fmtVnInput(rec.elecNew);
       const wMode = rec.waterMode || room.waterMode || "person";
       document.getElementById("invWaterMode").value = wMode;
       document.getElementById("invWaterMeterFields").classList.toggle("hidden", wMode !== "meter");
@@ -4573,24 +4667,24 @@
       if (wRateLabelEl) wRateLabelEl.textContent = (wMode === "meter") ? "Đơn giá/m³" : "Đơn giá/người";
       const wFeeWrapEl = document.getElementById("invWaterFeeWrap");
       if (wFeeWrapEl) wFeeWrapEl.classList.toggle("col-span-2", wMode !== "meter");
-      document.getElementById("invWaterOld").value = rec.waterOld ?? 0;
-      document.getElementById("invWaterNew").value = rec.waterNew ?? "";
+      if (activeId !== "invWaterOld") document.getElementById("invWaterOld").value = fmtVnInput(rec.waterOld ?? 0);
+      if (activeId !== "invWaterNew") document.getElementById("invWaterNew").value = rec.waterNew === null || rec.waterNew === "" || rec.waterNew === undefined ? "" : fmtVnInput(rec.waterNew);
       const activeWR = Number(rec.waterRate || room.waterRate || (wMode === "meter" ? 20000 : 50000));
-      document.getElementById("invWaterRate").value = activeWR;
-      document.getElementById("invWaterPeople").value = rec.waterPeople ?? (room.tenants?.length || 1);
+      if (activeId !== "invWaterRate") document.getElementById("invWaterRate").value = fmtVnInput(activeWR);
+      if (activeId !== "invWaterPeople") document.getElementById("invWaterPeople").value = rec.waterPeople ?? (room.tenants?.length || 1);
       const wFeeInputEl = document.getElementById("invWaterFee");
-      wFeeInputEl.value = rec.waterFee || 0;
+      if (activeId !== "invWaterFee") wFeeInputEl.value = fmtVnInput(rec.waterFee || 0);
       wFeeInputEl.readOnly = (wMode === "meter");
       wFeeInputEl.classList.toggle("bg-slate-100", wMode === "meter");
       wFeeInputEl.classList.toggle("bg-white", wMode !== "meter");
-      document.getElementById("invNetFee").value = rec.netFee || 0;
-      document.getElementById("invEbikeFee").value = rec.ebikeFee || 0;
-      document.getElementById("invPrevDebt").value = rec.prevDebt || 0;
+      if (activeId !== "invNetFee") document.getElementById("invNetFee").value = fmtVnInput(rec.netFee || 0);
+      if (activeId !== "invEbikeFee") document.getElementById("invEbikeFee").value = fmtVnInput(rec.ebikeFee || 0);
+      if (activeId !== "invPrevDebt") document.getElementById("invPrevDebt").value = fmtVnInput(rec.prevDebt || 0);
       renderOtherItemsEditor(rec);
 
       const eCoeffNote = (rec.elecCoeff && rec.elecCoeff !== 1) ? ` x HS ${rec.elecCoeffExpr || Number(rec.elecCoeff.toFixed(2))}` : "";
       const elecDetail = rec.elecNew !== null && rec.elecNew !== ""
-        ? `( ${rec.elecNew} - ${rec.elecOld} ) = ${rec.elecUsed} Kw x ${fmtNum(room.elecRate)}đ/Kw${eCoeffNote}`
+        ? `( ${fmtNum(rec.elecNew)} - ${fmtNum(rec.elecOld)} ) = ${fmtNum(rec.elecUsed)} Kw x ${fmtNum(room.elecRate)}đ/Kw${eCoeffNote}`
         : "Chưa chốt số mới";
 
       renderInvoicePreviewOnly(room, rec, m);
@@ -4599,7 +4693,7 @@
     function renderInvoicePreviewOnly(room, rec, m) {
       const eCoeffNote = (rec.elecCoeff && rec.elecCoeff !== 1) ? ` x HS ${rec.elecCoeffExpr || Number(rec.elecCoeff.toFixed(2))}` : "";
       const elecDetail = rec.elecNew !== null && rec.elecNew !== ""
-        ? `( ${rec.elecNew} - ${rec.elecOld} ) = ${rec.elecUsed} Kw x ${fmtNum(room.elecRate)}đ/Kw${eCoeffNote}`
+        ? `( ${fmtNum(rec.elecNew)} - ${fmtNum(rec.elecOld)} ) = ${fmtNum(rec.elecUsed)} Kw x ${fmtNum(room.elecRate)}đ/Kw${eCoeffNote}`
         : "Chưa chốt số mới";
       const equipHtml = (room.equipment && room.equipment.length > 0)
         ? room.equipment.map((eq, idx) => `<li class="text-xs text-slate-600">${eq.match(/^\d/) ? eq : (idx+1) + ". " + eq}</li>`).join("")
@@ -4902,7 +4996,9 @@
     });
 
     ["invClosingDay", "invStartDate", "invEndDate", "invEndText", "invIssueDate", "invOddDays", "invRoomCoeff", "invElecCoeff", "invWaterCoeff", "invRoomFee", "invElecRate", "invElecOld", "invElecNew", "invWaterMode", "invWaterOld", "invWaterNew", "invWaterRate", "invWaterPeople", "invWaterFee", "invNetFee", "invEbikeFee", "invPrevDebt"].forEach(id => {
-      document.getElementById(id).addEventListener("input", () => {
+      document.getElementById(id)?.addEventListener("input", (ev) => {
+        const _el = ev.target;
+        if (_el && _el.dataset && _el.dataset.vnNum === "1") formatVnInputLive(_el);
         const room = state.rooms.find(r => r.id === state.selectedInvoiceRoom);
         const rec = getRecord(room, state.currentMonth);
         rec.closingDay = Math.min(31, Math.max(1, Number(document.getElementById("invClosingDay").value || room.closingDay || 15)));
@@ -4941,16 +5037,16 @@
             rec.roomFee = Math.round(((room.baseRent || 1220000) * newRC) / 1000) * 1000;
           }
         } else {
-          rec.roomFee = Number(document.getElementById("invRoomFee").value || 0);
+          rec.roomFee = parseVnNum(document.getElementById("invRoomFee").value);
         }
 
         rec.waterMode = document.getElementById("invWaterMode").value || "person";
         room.waterMode = rec.waterMode;
-        rec.waterOld = Number(document.getElementById("invWaterOld").value || 0);
-        const wnVal = document.getElementById("invWaterNew").value;
-        rec.waterNew = wnVal === "" ? null : Number(wnVal);
+        if (id === "invWaterOld") rec._manualWaterOld = true;
+        rec.waterOld = parseVnNum(document.getElementById("invWaterOld").value);
+        rec.waterNew = parseVnNumOrNull(document.getElementById("invWaterNew").value);
         const rawWR = document.getElementById("invWaterRate").value;
-        let nextWR = rawWR === "" ? 0 : Number(rawWR);
+        let nextWR = rawWR === "" ? 0 : parseVnNum(rawWR);
         if (id === "invWaterMode") {
           if (rec.waterMode === "meter" && (nextWR <= 0 || nextWR >= 40000)) nextWR = 20000;
           if (rec.waterMode === "person" && (nextWR <= 0 || nextWR < 40000)) nextWR = 50000;
@@ -4968,24 +5064,24 @@
         if (rec.waterMode === "meter") {
           if (parsedWC.valid) rec.waterCoeff = newWC;
         } else if (id === "invWaterFee") {
-          rec.waterFee = Number(document.getElementById("invWaterFee").value || 0);
+          rec.waterFee = parseVnNum(document.getElementById("invWaterFee").value);
         } else if (id === "invWaterMode" || id === "invWaterPeople" || id === "invWaterRate" || id === "invWaterCoeff") {
           if (parsedWC.valid) rec.waterCoeff = newWC;
           const effWC = parsedWC.valid ? newWC : Number(rec.waterCoeff ?? 1);
           rec.waterFee = Math.round((rec.waterPeople * rec.waterRate * effWC) / 1000) * 1000;
         } else {
-          rec.waterFee = Number(document.getElementById("invWaterFee").value || 0);
+          rec.waterFee = parseVnNum(document.getElementById("invWaterFee").value);
         }
 
         if (id === "invElecCoeff") rec.elecCoeffExpr = parsedEC.expr;
         if (parsedEC.valid) rec.elecCoeff = newEC;
-        room.elecRate = Number(document.getElementById("invElecRate").value || 3500);
-        rec.elecOld = Number(document.getElementById("invElecOld").value || 0);
-        const en = document.getElementById("invElecNew").value;
-        rec.elecNew = en === "" ? null : Number(en);
-        rec.netFee = Number(document.getElementById("invNetFee").value || 0);
-        rec.ebikeFee = Number(document.getElementById("invEbikeFee").value || 0);
-        rec.prevDebt = Number(document.getElementById("invPrevDebt").value || 0);
+        room.elecRate = parseVnNum(document.getElementById("invElecRate").value) || 3500;
+        if (id === "invElecOld") rec._manualElecOld = true;
+        rec.elecOld = parseVnNum(document.getElementById("invElecOld").value);
+        rec.elecNew = parseVnNumOrNull(document.getElementById("invElecNew").value);
+        rec.netFee = parseVnNum(document.getElementById("invNetFee").value);
+        rec.ebikeFee = parseVnNum(document.getElementById("invEbikeFee").value);
+        rec.prevDebt = parseVnNum(document.getElementById("invPrevDebt").value);
         recalcRecord(room, rec);
         saveState();
         renderInvoiceTab();
