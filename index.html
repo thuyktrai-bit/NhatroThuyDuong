@@ -3589,7 +3589,7 @@
     }
 
     function syncInheritedMeterReadings(room, rec, month) {
-      if (!room || !rec || rec.locked) return;
+      if (!room || !rec || rec.locked || rec.paid) return;
       const hasElecNew = rec.elecNew !== null && rec.elecNew !== undefined && rec.elecNew !== "";
       if (!rec._manualElecOld && !hasElecNew) {
         const priorElec = findLatestPriorMeterRecord(room, month, "elec");
@@ -3673,7 +3673,55 @@
       }
       if (!Array.isArray(rec.invoiceLogs)) rec.invoiceLogs = [];
       syncInheritedMeterReadings(room, rec, month);
+      if (!rec.locked && !rec.paid) recalcRecord(room, rec);
       return rec;
+    }
+
+    // === Nguồn tính toán duy nhất (Single Source of Truth) cho Điện, Nước & Tổng cộng ===
+    function computeInvoiceMath(room, rec) {
+      const safeRoom = room || {};
+      const safeRec = rec || {};
+      const defaultElecRate = parseVnNum(safeRec.elecRateSnapshot || safeRoom.elecRate) || 3500;
+      const wMode = safeRec.waterMode || safeRoom.waterMode || "person";
+      const defaultWR = (wMode === "meter") ? 20000 : 50000;
+      const activeWaterRate = parseVnNum(safeRec.waterRate || safeRec.waterRateSnapshot || safeRoom.waterRate) || defaultWR;
+
+      const elecOld = parseVnNum(safeRec.elecOld);
+      const elecNew = parseVnNumOrNull(safeRec.elecNew);
+      const eCoeff = Number(safeRec.elecCoeff ?? 1) || 1;
+      const elecNegative = (elecNew !== null && elecNew < elecOld);
+      const elecUsed = (elecNew !== null && elecNew >= elecOld) ? (elecNew - elecOld) : 0;
+      const elecFee = (elecNew !== null && elecNew >= elecOld) ? Math.round(elecUsed * defaultElecRate * eCoeff) : 0;
+
+      const waterOld = parseVnNum(safeRec.waterOld);
+      const waterNew = parseVnNumOrNull(safeRec.waterNew);
+      const wCoeff = Number(safeRec.waterCoeff ?? 1) || 1;
+      let waterUsed = 0;
+      let waterFee = 0;
+      let waterNegative = false;
+      if (wMode === "meter") {
+        waterNegative = (waterNew !== null && waterNew < waterOld);
+        waterUsed = (waterNew !== null && waterNew >= waterOld) ? (waterNew - waterOld) : 0;
+        waterFee = (waterNew !== null && waterNew >= waterOld) ? Math.round(waterUsed * activeWaterRate * wCoeff) : 0;
+      } else {
+        waterFee = parseVnNum(safeRec.waterFee);
+      }
+
+      const roomFee = parseVnNum(safeRec.roomFee);
+      const netFee = parseVnNum(safeRec.netFee);
+      const ebikeFee = parseVnNum(safeRec.ebikeFee);
+      const prevDebt = parseVnNum(safeRec.prevDebt);
+      const otherFee = Array.isArray(safeRec.otherItems)
+        ? safeRec.otherItems.reduce((sum, it) => sum + parseVnNum(it.amount), 0)
+        : parseVnNum(safeRec.otherFee);
+      const total = Math.round(roomFee + elecFee + waterFee + netFee + ebikeFee + prevDebt + otherFee);
+
+      return {
+        wMode,
+        elecOld, elecNew, elecUsed, elecRate: defaultElecRate, eCoeff, elecFee, elecNegative,
+        waterOld, waterNew, waterUsed, waterRate: activeWaterRate, wCoeff, waterFee, waterNegative,
+        roomFee, netFee, ebikeFee, prevDebt, otherFee, total
+      };
     }
 
     function recalcRecord(room, rec, forceRecalcLocked) {
@@ -3681,39 +3729,26 @@
       if (rec.locked && !forceRecalcLocked) {
         return;
       }
-      // Lưu snapshot đơn giá tại thời điểm tính hóa đơn để đối soát về sau
-      if (rec.elecRateSnapshot === undefined) rec.elecRateSnapshot = Number(room.elecRate || 3500);
-      const defaultWR = (rec.waterMode === "meter") ? 20000 : 50000;
-      if (rec.waterRateSnapshot === undefined) rec.waterRateSnapshot = Number(rec.waterRate || room.waterRate || defaultWR);
-      if (rec.roomFeeSnapshot === undefined) rec.roomFeeSnapshot = Number(rec.roomFee ?? room.baseRent ?? 0);
+      const c = computeInvoiceMath(room, rec);
+      // Lưu snapshot đơn giá chuẩn xác tại thời điểm tính hóa đơn để đối soát về sau
+      rec.elecRateSnapshot = c.elecRate;
+      rec.waterRateSnapshot = c.waterRate;
+      rec.roomFeeSnapshot = c.roomFee;
 
-      const activeElecRate = rec.elecRateSnapshot || room.elecRate || 3500;
-      const activeWaterRate = Number(rec.waterRateSnapshot || rec.waterRate || room.waterRate || defaultWR);
+      rec.elecOld = c.elecOld;
+      rec.elecNew = c.elecNew;
+      rec.elecUsed = c.elecUsed;
+      rec.elecFee = c.elecFee;
 
-      const eCoeff = Number(rec.elecCoeff ?? 1);
-      if (rec.elecNew !== null && rec.elecNew !== "" && !isNaN(rec.elecNew)) {
-        const used = Math.max(0, Number(rec.elecNew) - Number(rec.elecOld || 0));
-        rec.elecUsed = used;
-        rec.elecFee = Math.round(used * activeElecRate * eCoeff);
-      } else {
-        rec.elecUsed = 0;
-        rec.elecFee = 0;
-      }
-      const wCoeff = Number(rec.waterCoeff ?? 1);
-      if (rec.waterMode === "meter") {
-        if (rec.waterNew !== null && rec.waterNew !== "" && !isNaN(rec.waterNew)) {
-          const wUsed = Math.max(0, Number(rec.waterNew) - Number(rec.waterOld || 0));
-          rec.waterUsed = wUsed;
-          rec.waterFee = Math.round(wUsed * activeWaterRate * wCoeff);
-        } else {
-          rec.waterUsed = 0;
-          rec.waterFee = 0;
-        }
-      }
-      if (Array.isArray(rec.otherItems)) {
-        rec.otherFee = rec.otherItems.reduce((sum, it) => sum + Number(it.amount || 0), 0);
-      }
-      rec.total = Number(rec.roomFee || 0) + Number(rec.elecFee || 0) + Number(rec.waterFee || 0) + Number(rec.netFee || 0) + Number(rec.ebikeFee || 0) + Number(rec.prevDebt || 0) + Number(rec.otherFee || 0);
+      rec.waterMode = c.wMode;
+      rec.waterOld = c.waterOld;
+      rec.waterNew = c.waterNew;
+      rec.waterRate = c.waterRate;
+      rec.waterUsed = c.waterUsed;
+      rec.waterFee = c.waterFee;
+
+      rec.otherFee = c.otherFee;
+      rec.total = c.total;
     }
 
     function getRoomDisplayLabel(room) {
@@ -4691,10 +4726,21 @@
     }
 
     function renderInvoicePreviewOnly(room, rec, m) {
-      const eCoeffNote = (rec.elecCoeff && rec.elecCoeff !== 1) ? ` x HS ${rec.elecCoeffExpr || Number(rec.elecCoeff.toFixed(2))}` : "";
-      const elecDetail = rec.elecNew !== null && rec.elecNew !== ""
-        ? `( ${fmtNum(rec.elecNew)} - ${fmtNum(rec.elecOld)} ) = ${fmtNum(rec.elecUsed)} Kw x ${fmtNum(room.elecRate)}đ/Kw${eCoeffNote}`
+      const c = computeInvoiceMath(room, rec);
+      const eCoeffNote = (c.eCoeff && c.eCoeff !== 1) ? ` x HS ${rec.elecCoeffExpr || Number(c.eCoeff.toFixed(2))}` : "";
+      const elecDetail = c.elecNew !== null
+        ? (c.elecNegative
+            ? `<span class="text-rose-600 font-bold">⚠️ Số mới (${fmtNum(c.elecNew)}) &lt; Số cũ (${fmtNum(c.elecOld)}) — vui lòng kiểm tra lại!</span>`
+            : `( ${fmtNum(c.elecNew)} - ${fmtNum(c.elecOld)} ) = ${fmtNum(c.elecUsed)} Kw x ${fmtNum(c.elecRate)}đ/Kw${eCoeffNote}`)
         : "Chưa chốt số mới";
+      const wCoeffNote = (c.wCoeff && c.wCoeff !== 1) ? ` x HS ${rec.waterCoeffExpr || Number(c.wCoeff.toFixed(2))}` : "";
+      const waterDetailHtml = c.wMode === "meter"
+        ? (c.waterNew !== null
+            ? (c.waterNegative
+                ? `<span class="text-rose-600 font-bold">⚠️ Số nước mới (${fmtNum(c.waterNew)}) &lt; Số cũ (${fmtNum(c.waterOld)}) — vui lòng kiểm tra lại!</span>`
+                : `( ${fmtNum(c.waterNew)} - ${fmtNum(c.waterOld)} ) = ${fmtNum(c.waterUsed)} m³ x ${fmtNum(c.waterRate)}đ/m³${wCoeffNote}`)
+            : `Đồng hồ nước (chưa chốt số mới — Số cũ: ${fmtNum(c.waterOld)})`)
+        : `Theo đầu người (${rec.waterPeople || room.tenants?.length || 1} người)${wCoeffNote}`;
       const equipHtml = (room.equipment && room.equipment.length > 0)
         ? room.equipment.map((eq, idx) => `<li class="text-xs text-slate-600">${eq.match(/^\d/) ? eq : (idx+1) + ". " + eq}</li>`).join("")
         : `<li class="text-xs text-slate-400">Chưa ghi nhận thiết bị</li>`;
@@ -4751,56 +4797,51 @@
                 <tr>
                   <td class="py-2.5 px-3 font-medium">Tiền Phòng + Rác</td>
                   <td class="py-2.5 px-3 text-xs text-slate-500">${rec.period || ""}${(rec.roomCoeff && rec.roomCoeff !== 1) ? ` (HS ${rec.roomCoeffExpr || Number(rec.roomCoeff.toFixed(2))})` : ""}</td>
-                  <td class="py-2.5 px-3 text-right font-semibold">${fmtVND(rec.roomFee)}</td>
+                  <td class="py-2.5 px-3 text-right font-semibold whitespace-nowrap">${fmtVND(c.roomFee)}</td>
                 </tr>
                 <tr>
                   <td class="py-2.5 px-3 font-medium">Tiền Điện</td>
                   <td class="py-2.5 px-3 text-xs text-slate-600">${elecDetail}</td>
-                  <td class="py-2.5 px-3 text-right font-semibold">${fmtVND(rec.elecFee)}</td>
+                  <td class="py-2.5 px-3 text-right font-semibold whitespace-nowrap">${fmtVND(c.elecFee)}</td>
                 </tr>
                 <tr>
                   <td class="py-2.5 px-3 font-medium">Tiền Nước</td>
-                  <td class="py-2.5 px-3 text-xs text-slate-500">${rec.waterMode === "meter"
-                    ? (rec.waterNew !== null && rec.waterNew !== ""
-                        ? `( ${rec.waterNew} - ${rec.waterOld ?? 0} ) = ${rec.waterUsed} m³ x ${fmtNum(rec.waterRate || 20000)}đ/m³${(rec.waterCoeff && rec.waterCoeff !== 1) ? ` x HS ${rec.waterCoeffExpr || Number(rec.waterCoeff.toFixed(2))}` : ""}`
-                        : `Đồng hồ nước (chưa chốt số mới — Số cũ: ${rec.waterOld ?? 0})`)
-                    : `Theo đầu người (${rec.waterPeople || room.tenants?.length || 1} người)${(rec.waterCoeff && rec.waterCoeff !== 1) ? ` (HS ${rec.waterCoeffExpr || Number(rec.waterCoeff.toFixed(2))})` : ""}`
-                  }</td>
-                  <td class="py-2.5 px-3 text-right font-semibold">${fmtVND(rec.waterFee)}</td>
+                  <td class="py-2.5 px-3 text-xs text-slate-500">${waterDetailHtml}</td>
+                  <td class="py-2.5 px-3 text-right font-semibold whitespace-nowrap">${fmtVND(c.waterFee)}</td>
                 </tr>
                 <tr>
                   <td class="py-2.5 px-3 font-medium">Tiền Internet</td>
                   <td class="py-2.5 px-3 text-xs text-slate-500">Wifi</td>
-                  <td class="py-2.5 px-3 text-right font-semibold">${fmtVND(rec.netFee)}</td>
+                  <td class="py-2.5 px-3 text-right font-semibold whitespace-nowrap">${fmtVND(c.netFee)}</td>
                 </tr>
                 <tr>
                   <td class="py-2.5 px-3 font-medium">Tiền Xe điện</td>
                   <td class="py-2.5 px-3 text-xs text-slate-500">${room.ebikeCount ? room.ebikeCount + " xe" : "Không"}</td>
-                  <td class="py-2.5 px-3 text-right font-semibold">${fmtVND(rec.ebikeFee)}</td>
+                  <td class="py-2.5 px-3 text-right font-semibold whitespace-nowrap">${fmtVND(c.ebikeFee)}</td>
                 </tr>
                 <tr>
                   <td class="py-2.5 px-3 font-medium">Nợ Tháng Trước</td>
                   <td class="py-2.5 px-3 text-xs text-slate-500">—</td>
-                  <td class="py-2.5 px-3 text-right font-semibold text-rose-600">${fmtVND(rec.prevDebt)}</td>
+                  <td class="py-2.5 px-3 text-right font-semibold text-rose-600 whitespace-nowrap">${fmtVND(c.prevDebt)}</td>
                 </tr>
                 ${(rec.otherItems || []).filter(it => it.label || it.amount).map(it => `
                 <tr>
                   <td class="py-2.5 px-3 font-medium">${it.label || "Khoản khác"}</td>
                   <td class="py-2.5 px-3 text-xs text-slate-500">Phát sinh</td>
-                  <td class="py-2.5 px-3 text-right font-semibold text-blue-700">${fmtVND(it.amount)}</td>
+                  <td class="py-2.5 px-3 text-right font-semibold text-blue-700 whitespace-nowrap">${fmtVND(parseVnNum(it.amount))}</td>
                 </tr>`).join("")}
               </tbody>
               <tfoot class="bg-blue-50 border-t-2 border-blue-200">
                 <tr>
                   <td colspan="2" class="py-3 px-3 font-bold text-slate-900">TỔNG CỘNG THANH TOÁN</td>
-                  <td class="py-3 px-3 text-right text-lg font-extrabold text-blue-700">${fmtVND(rec.total)}</td>
+                  <td class="py-3 px-3 text-right text-lg font-extrabold text-blue-700 whitespace-nowrap">${fmtVND(c.total)}</td>
                 </tr>
               </tfoot>
             </table>
 
             <div class="bg-slate-50 rounded-xl p-3 border border-slate-200 text-xs sm:text-sm">
               <span class="text-slate-500">Viết bằng chữ:</span>
-              <strong class="text-slate-900 italic ml-1">${numberToVietnameseWords(rec.total)}</strong>
+              <strong class="text-slate-900 italic ml-1">${numberToVietnameseWords(computeInvoiceMath(room, rec).total)}</strong>
             </div>
           </div>
 
@@ -5263,24 +5304,25 @@
     document.getElementById("btnCopyZalo")?.addEventListener("click", () => {
       const room = state.rooms.find(r => r.id === state.selectedInvoiceRoom);
       const rec = getRecord(room, state.currentMonth);
-      const elecLine = rec.elecNew !== null && rec.elecNew !== ""
-        ? `⚡ Tiền điện: (${rec.elecNew} - ${rec.elecOld}) = ${rec.elecUsed} kW x ${fmtNum(room.elecRate)}đ = ${fmtVND(rec.elecFee)}`
-        : `⚡ Tiền điện: ${fmtVND(rec.elecFee)}`;
+      const c = computeInvoiceMath(room, rec);
+      const elecLine = c.elecNew !== null
+        ? `⚡ Tiền điện: (${fmtNum(c.elecNew)} - ${fmtNum(c.elecOld)}) = ${fmtNum(c.elecUsed)} kW x ${fmtNum(c.elecRate)}đ = ${fmtVND(c.elecFee)}`
+        : `⚡ Tiền điện: ${fmtVND(c.elecFee)}`;
       const msg = [
         `🏠 THÔNG BÁO TIỀN PHÒNG ${room.id} - THÁNG ${state.currentMonth}`,
         `📅 Kỳ: ${rec.period || state.currentMonth}`,
-        `1️⃣ Tiền phòng + Rác: ${fmtVND(rec.roomFee)}`,
+        `1️⃣ Tiền phòng + Rác: ${fmtVND(c.roomFee)}`,
         `2️⃣ ${elecLine}`,
-        rec.waterMode === "meter" && rec.waterNew !== null && rec.waterNew !== ""
-          ? `3️⃣ Tiền nước: (${rec.waterNew} - ${rec.waterOld ?? 0}) = ${rec.waterUsed} m³ x ${fmtNum(rec.waterRate || 20000)}đ = ${fmtVND(rec.waterFee)}`
-          : `3️⃣ Tiền nước (${rec.waterMode === "meter" ? "ĐH nước" : (rec.waterPeople || room.tenants?.length || 1) + " người"}): ${fmtVND(rec.waterFee)}`,
-        rec.netFee ? `4️⃣ Internet: ${fmtVND(rec.netFee)}` : null,
-        rec.ebikeFee ? `5️⃣ Xe điện: ${fmtVND(rec.ebikeFee)}` : null,
-        rec.prevDebt ? `⚠️ Nợ tháng trước: ${fmtVND(rec.prevDebt)}` : null,
-        ...(rec.otherItems || []).filter(it => it.label || it.amount).map(it => `➕ ${it.label || "Khoản khác"}: ${fmtVND(it.amount)}`),
+        c.wMode === "meter" && c.waterNew !== null
+          ? `3️⃣ Tiền nước: (${fmtNum(c.waterNew)} - ${fmtNum(c.waterOld)}) = ${fmtNum(c.waterUsed)} m³ x ${fmtNum(c.waterRate)}đ = ${fmtVND(c.waterFee)}`
+          : `3️⃣ Tiền nước (${c.wMode === "meter" ? "ĐH nước" : (rec.waterPeople || room.tenants?.length || 1) + " người"}): ${fmtVND(c.waterFee)}`,
+        c.netFee ? `4️⃣ Internet: ${fmtVND(c.netFee)}` : null,
+        c.ebikeFee ? `5️⃣ Xe điện: ${fmtVND(c.ebikeFee)}` : null,
+        c.prevDebt ? `⚠️ Nợ tháng trước: ${fmtVND(c.prevDebt)}` : null,
+        ...(rec.otherItems || []).filter(it => it.label || it.amount).map(it => `➕ ${it.label || "Khoản khác"}: ${fmtVND(parseVnNum(it.amount))}`),
         `-------------------`,
-        `💰 TỔNG CỘNG: ${fmtVND(rec.total)}`,
-        `(${numberToVietnameseWords(rec.total)})`,
+        `💰 TỔNG CỘNG: ${fmtVND(c.total)}`,
+        `(${numberToVietnameseWords(c.total)})`,
         (state.bank && state.bank.accountNo) ? `🏦 CK: ${state.bank.bankName} - STK: ${state.bank.accountNo} (${state.bank.accountName}) | ND: Tien phong ${room.id} T${state.currentMonth}` : null,
         ...(room.customNote && room.customNote.trim()
           ? room.customNote.trim().split("\n").map(l => l.trim()).filter(Boolean).map(l => `📌 ${l}`)
