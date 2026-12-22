@@ -702,6 +702,240 @@
       color: #0f172a !important;
     }
 
+  
+    /* ================= DROPDOWN (<select> / <option>) DARK & LIGHT MODE CONTRAST ================= */
+    body.glass-admin-theme { color-scheme: dark; }
+    body:not(.glass-admin-theme) { color-scheme: light; }
+    body.glass-admin-theme select,
+    body.glass-admin-theme #adminMainContent select,
+    body.glass-admin-theme #adminTopHeader select {
+      color-scheme: dark !important;
+      background-color: #0f2922 !important;
+      color: #f1f5f9 !important;
+      border-color: rgba(110, 231, 183, 0.35) !important;
+    }
+    body.glass-admin-theme select option,
+    body.glass-admin-theme select optgroup,
+    body.glass-admin-theme #adminMainContent select option,
+    body.glass-admin-theme #adminTopHeader select option {
+      background-color: #111827 !important;
+      color: #ffffff !important;
+    }
+    body.glass-admin-theme select option:checked,
+    body.glass-admin-theme select option:hover,
+    body.glass-admin-theme select option:focus {
+      background-color: #059669 !important;
+      color: #ffffff !important;
+    }
+    /* Light modals & landing page keep light native dropdown */
+    body.glass-admin-theme .fixed:not(#authOverlay) .bg-white select,
+    body.glass-admin-theme #publicLandingPage select,
+    body:not(.glass-admin-theme) select {
+      color-scheme: light !important;
+      background-color: #ffffff !important;
+      color: #0f172a !important;
+    }
+    body.glass-admin-theme .fixed:not(#authOverlay) .bg-white select option,
+    body.glass-admin-theme #publicLandingPage select option,
+    body:not(.glass-admin-theme) select option {
+      background-color: #ffffff !important;
+      color: #0f172a !important;
+    }
+    /* Invoice Room Grid high-contrast states */
+    body.glass-admin-theme #invoiceRoomGrid .inv-room-btn-paid {
+      background: rgba(16, 185, 129, 0.22) !important;
+      border-color: rgba(52, 211, 153, 0.65) !important;
+      color: #a7f3d0 !important;
+    }
+    body.glass-admin-theme #invoiceRoomGrid .inv-room-btn-sent {
+      background: rgba(56, 189, 248, 0.20) !important;
+      border-color: rgba(56, 189, 248, 0.62) !important;
+      color: #bae6fd !important;
+    }
+    body.glass-admin-theme #invoiceRoomGrid .inv-room-btn-unsent {
+      background: rgba(255, 255, 255, 0.06) !important;
+      border-color: rgba(255, 255, 255, 0.16) !important;
+      color: #e2e8f0 !important;
+    }
+        /* System Tools Dropdown & 5-Group Subnav */
+    /* === High-contrast System Tools Dropdown (Dark & Light safe) === */
+    #systemToolsDropdown,
+    .system-dropdown-panel {
+      background-color: #0b1f1a !important;
+      background-image: linear-gradient(160deg, rgba(15, 41, 34, 0.98), rgba(11, 18, 36, 0.99)) !important;
+      border: 1px solid rgba(255, 255, 255, 0.15) !important;
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      box-shadow: 0 24px 52px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(16, 185, 129, 0.18) !important;
+      color: #f8fafc !important;
+      color-scheme: dark !important;
+    }
+    #systemToolsDropdown .sys-group-title {
+      color: #fbbf24 !important;
+      font-weight: 800 !important;
+    }
+    #systemToolsDropdown .sys-group-subtitle {
+      color: #94a3b8 !important;
+      font-weight: 800 !important;
+    }
+    #systemToolsDropdown button,
+    #systemToolsDropdown label {
+      background-color: rgba(255, 255, 255, 0.08) !important;
+      border: 1px solid rgba(255, 255, 255, 0.14) !important;
+      color: #ffffff !important;
+    }
+    #systemToolsDropdown button:hover,
+    #systemToolsDropdown label:hover {
+      background-color: rgba(255, 255, 255, 0.16) !important;
+      border-color: rgba(110, 231, 183, 0.45) !important;
+      color: #ffffff !important;
+    }
+    #systemToolsDropdown button span,
+    #systemToolsDropdown label span,
+    #systemToolsDropdown button i,
+    #systemToolsDropdown label i {
+      color: #ffffff !important;
+    }
+    #systemToolsDropdown #btnResetData {
+      background-color: rgba(127, 29, 29, 0.48) !important;
+      border: 1px solid rgba(248, 113, 113, 0.58) !important;
+      color: #fecaca !important;
+    }
+    #systemToolsDropdown #btnResetData span,
+    #systemToolsDropdown #btnResetData i {
+      color: #fecaca !important;
+    }
+    #systemToolsDropdown #btnResetData:hover {
+      background-color: rgba(153, 27, 27, 0.72) !important;
+      color: #ffffff !important;
+    }
+    #systemToolsDropdown #btnArchiveOldYear {
+      background-color: rgba(120, 53, 15, 0.48) !important;
+      border: 1px solid rgba(251, 191, 36, 0.58) !important;
+      color: #fde68a !important;
+    }
+    #systemToolsDropdown #btnArchiveOldYear span,
+    #systemToolsDropdown #btnArchiveOldYear i {
+      color: #fde68a !important;
+    }
+    #systemToolsDropdown #btnArchiveOldYear:hover {
+      background-color: rgba(146, 64, 14, 0.72) !important;
+      color: #ffffff !important;
+    }
+    #systemToolsDropdown .sys-close-btn {
+      background-color: rgba(255, 255, 255, 0.08) !important;
+      border: 1px solid rgba(255, 255, 255, 0.16) !important;
+      color: #e2e8f0 !important;
+    }
+    #systemToolsDropdown .sys-close-btn:hover {
+      background-color: rgba(255, 255, 255, 0.2) !important;
+      color: #ffffff !important;
+    }
+    body.glass-admin-theme #btnSystemMenuToggle,
+    body.dark-mode #btnSystemMenuToggle {
+      background-color: rgba(255, 255, 255, 0.1) !important;
+      border: 1px solid rgba(255, 255, 255, 0.22) !important;
+      color: #ffffff !important;
+    }
+    body.glass-admin-theme #btnSystemMenuToggle:hover,
+    body.dark-mode #btnSystemMenuToggle:hover {
+      background-color: rgba(255, 255, 255, 0.18) !important;
+    }
+
+    /* Subnav bar: fixed to respect glass-admin-theme (not just .dark-mode) */
+    .subnav-bar {
+      background: rgba(11, 25, 22, 0.88) !important;
+      border-top: 1px solid rgba(255, 255, 255, 0.12) !important;
+    }
+    body:not(.glass-admin-theme):not(.dark-mode) .subnav-bar {
+      background: #f8fafc !important;
+      border-top: 1px solid #e2e8f0 !important;
+    }
+    body.glass-admin-theme .subnav-pill:not(.sub-active),
+    body.dark-mode .subnav-pill:not(.sub-active) {
+      background: rgba(255, 255, 255, 0.08) !important;
+      border-color: rgba(255, 255, 255, 0.18) !important;
+      color: #f1f5f9 !important;
+    }
+    body.glass-admin-theme .subnav-pill:not(.sub-active):hover,
+    body.dark-mode .subnav-pill:not(.sub-active):hover {
+      background: rgba(255, 255, 255, 0.16) !important;
+      color: #ffffff !important;
+    }
+    body:not(.glass-admin-theme):not(.dark-mode) .subnav-pill:not(.sub-active) {
+      background: #ffffff !important;
+      border-color: #cbd5e1 !important;
+      color: #334155 !important;
+    }
+
+    /* Ensure ALL dropdowns (<select>/<option>) incl. Kỳ thu, Xem thử vai trò, Mọi trạng thái are razor-sharp in Dark Mode */
+    body.glass-admin-theme select,
+    body.dark-mode select,
+    #adminRolePreviewBar select {
+      color-scheme: dark !important;
+      background-color: #0f2922 !important;
+      color: #ffffff !important;
+      border-color: rgba(148, 163, 184, 0.35) !important;
+    }
+    body.glass-admin-theme select option,
+    body.dark-mode select option,
+    #adminRolePreviewBar select option {
+      background-color: #0f172a !important;
+      color: #ffffff !important;
+    }
+    body.glass-admin-theme select option:checked,
+    body.glass-admin-theme select option:hover,
+    body.dark-mode select option:checked,
+    body.dark-mode select option:hover {
+      background-color: #059669 !important;
+      color: #ffffff !important;
+    }
+    /* Keep globalMonthSelect label text bright in dark mode */
+    body.glass-admin-theme #adminTopHeader label:has(#globalMonthSelect) {
+      background-color: rgba(15, 41, 34, 0.85) !important;
+      border: 1px solid rgba(52, 211, 153, 0.35) !important;
+      color: #e2e8f0 !important;
+    }
+    body.glass-admin-theme #adminTopHeader label:has(#globalMonthSelect) select {
+      background-color: transparent !important;
+      border: none !important;
+      color: #ffffff !important;
+    }
+    .subnav-pill {
+      transition: all 0.18s ease;
+    }
+    .subnav-pill.sub-active {
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #ffffff !important;
+      border-color: rgba(110, 231, 183, 0.5);
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.35);
+    }
+    body.glass-admin-theme .rstatus-tab {
+      background: rgba(255, 255, 255, 0.08);
+      color: #e2e8f0;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+    body.glass-admin-theme .rstatus-tab:hover {
+      background: rgba(255, 255, 255, 0.15);
+    }
+    body.glass-admin-theme .rstatus-tab.rstatus-active {
+      background: linear-gradient(135deg, #059669, #10b981);
+      color: #ffffff;
+      border-color: rgba(110, 231, 183, 0.55);
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.35);
+    }
+    body.glass-admin-theme .staff-task-card {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.14), rgba(15, 23, 42, 0.72));
+      border: 1px solid rgba(52, 211, 153, 0.32);
+    }
+    
+    body.glass-admin-theme #invoiceRoomGrid .inv-room-btn-active {
+      background: linear-gradient(135deg, #10b981 0%, #0284c7 100%) !important;
+      border-color: #a7f3d0 !important;
+      color: #ffffff !important;
+      box-shadow: 0 0 16px rgba(16, 185, 129, 0.48) !important;
+    }
+
   </style>
   <script defer src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
@@ -714,7 +948,7 @@
   <!-- ADMIN ROLE PREVIEW BAR (Chỉ tạo nội dung DOM khi tài khoản gốc thực sự là ADMIN) -->
   <div id="adminRolePreviewBar" style="display: none !important;" class="no-print"></div>
   <!-- PUBLIC LANDING PAGE (Trang chủ giới thiệu công khai - Không lộ dữ liệu nội bộ) -->
-  <div id="publicLandingPage" class="min-h-screen flex flex-col bg-white text-slate-900">
+  <div id="publicLandingPage" class="min-h-screen flex flex-col bg-white text-slate-900 pb-16 md:pb-0">
     <!-- Crisp White Header with Iconic Red/Green TD HOUSE Green Logo -->
     <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-xs">
       <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
@@ -732,22 +966,23 @@
             <div class="text-[11px] font-semibold text-[#d91e18] truncate">Nhà trọ Thùy Dương</div>
           </div>
         </a>
-        <div class="flex items-center gap-4 sm:gap-6">
-          <nav class="hidden md:flex items-center gap-6 text-sm font-medium text-slate-700">
+        <div class="flex items-center gap-3 sm:gap-5">
+          <nav class="hidden md:flex items-center gap-5 text-sm font-medium text-slate-700">
+            <a href="#td-loai-phong" class="hover:text-[#066839] transition">Loại phòng</a>
             <a href="#td-tien-ich" class="hover:text-[#066839] transition">Tiện ích</a>
             <a href="#td-hinh-anh" class="hover:text-[#066839] transition">Hình ảnh</a>
             <a href="#td-lien-he" class="hover:text-[#066839] transition">Liên hệ</a>
           </nav>
-          <button type="button" onclick="showLoginOverlay()" class="inline-flex items-center gap-1.5 px-4 sm:px-5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-[#066839] hover:bg-[#05522d] text-white shadow-sm transition shrink-0">
-            <span>→] Đăng nhập hệ thống</span>
+          <button type="button" onclick="showLoginOverlay()" class="inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-1.5 rounded-xl text-xs sm:text-sm font-bold text-[#066839] bg-white hover:bg-emerald-50 border border-[#066839]/40 transition shrink-0">
+            <span>→ Đăng nhập</span>
           </button>
         </div>
       </div>
     </header>
 
-    <!-- Rich Emerald Gradient Hero (Exact Beloved Colors, Slightly Refined Spacing) -->
+    <!-- Rich Emerald Gradient Hero (Tenant-focused CTAs) -->
     <section id="td-trang-chu" class="relative overflow-hidden" style="background: radial-gradient(circle at 82% 72%, #15803d 0%, #066839 45%, #042f1c 100%);">
-      <div class="max-w-4xl mx-auto px-4 sm:px-6 py-16 sm:py-20 text-center space-y-5 relative z-10">
+      <div class="max-w-4xl mx-auto px-4 sm:px-6 py-14 sm:py-20 text-center space-y-5 relative z-10">
         <div class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-semibold text-emerald-50 bg-white/10 border border-white/20 backdrop-blur-sm">
           <span>🌿 Không gian sống xanh • An toàn • Thân thiện</span>
         </div>
@@ -758,32 +993,37 @@
         <p class="text-sm sm:text-base text-emerald-50/90 max-w-2xl mx-auto leading-relaxed">
           Điểm đến an cư lý tưởng tại Thôn Gia Thượng, xã Quang Minh, Thành phố Hà Nội. Môi trường sống sạch đẹp, an ninh đảm bảo cùng cộng đồng cư dân văn minh, gắn kết.
         </p>
+        <div class="flex flex-wrap items-center justify-center gap-2 text-[11px] sm:text-xs font-semibold text-emerald-50/95">
+          <span class="px-3 py-1 rounded-full bg-white/10 border border-white/20">📍 Gần KCN Quang Minh &amp; Nội Bài</span>
+          <span class="px-3 py-1 rounded-full bg-white/10 border border-white/20">🕒 Giờ tự do</span>
+          <span class="px-3 py-1 rounded-full bg-white/10 border border-white/20">📹 An ninh 24/7</span>
+        </div>
         <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
-          <button type="button" onclick="showLoginOverlay()" class="inline-flex items-center gap-2 px-6 py-3 rounded-xl text-sm font-extrabold bg-[#facc15] hover:bg-[#eab308] text-slate-900 shadow-lg shadow-black/20 transition">
-            <span>🛡 Đăng nhập hệ thống</span>
-          </button>
-          <a href="#td-lien-he" class="inline-flex items-center gap-2 px-6 py-3 rounded-xl text-sm font-bold text-white bg-white/10 hover:bg-white/20 border border-white/30 backdrop-blur-sm transition">
-            <span>📞 Liên hệ xem phòng</span>
+          <a href="https://zalo.me/0975408105" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-6 py-3 rounded-xl text-sm font-extrabold bg-[#facc15] hover:bg-[#eab308] text-slate-900 shadow-lg shadow-black/20 transition">
+            <span>💬 Nhắn Zalo xem phòng</span>
+          </a>
+          <a href="https://www.google.com/maps?q=21.1994708,105.7710655" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-6 py-3 rounded-xl text-sm font-bold text-white bg-white/10 hover:bg-white/20 border border-white/30 backdrop-blur-sm transition">
+            <span>📍 Chỉ đường Google Maps</span>
           </a>
         </div>
       </div>
     </section>
 
-    <!-- White Main Content: Slightly Refined Balanced Layout -->
+    <!-- White Main Content -->
     <main class="flex-1 bg-white">
       <!-- 4 Highlight Cards -->
-      <section id="td-gioi-thieu" class="max-w-6xl mx-auto px-4 sm:px-6 py-12 sm:py-16 space-y-8">
+      <section id="td-gioi-thieu" class="max-w-6xl mx-auto px-4 sm:px-6 py-12 sm:py-14 space-y-8">
         <div class="text-center space-y-2 max-w-2xl mx-auto">
           <h2 class="text-2xl sm:text-3xl font-extrabold text-[#066839]">Vì sao nên chọn TD HOUSE Green?</h2>
           <p class="text-sm text-slate-600 leading-relaxed">
-            Chúng tôi xây dựng không gian lưu trú thoải mái như ở nhà, đáp ứng trọn vẹn nhu cầu sinh hoạt và nghỉ ngơi của người đi làm và sinh viên.
+            Không gian lưu trú thoải mái như ở nhà, đáp ứng trọn vẹn nhu cầu sinh hoạt và nghỉ ngơi của người đi làm và hộ gia đình nhỏ.
           </p>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
           <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm hover:shadow-md hover:border-emerald-300 border-t-4 border-t-[#066839] transition space-y-2">
             <div class="text-2xl">📍</div>
             <h3 class="text-sm sm:text-base font-extrabold text-[#066839]">Vị trí kết nối thuận tiện</h3>
-            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">Tọa lạc tại Thôn Gia Thượng, xã Quang Minh, thuận tiện di chuyển đi làm và gần sân bay Nội Bài.</p>
+            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">Tọa lạc tại Thôn Gia Thượng, xã Quang Minh, thuận tiện đi làm KCN Quang Minh và sân bay Nội Bài.</p>
           </div>
           <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm hover:shadow-md hover:border-emerald-300 border-t-4 border-t-[#066839] transition space-y-2">
             <div class="text-2xl">🛡️</div>
@@ -803,47 +1043,87 @@
         </div>
       </section>
 
-      <!-- Amenities & Gallery Compact Band -->
-      <section id="td-tien-ich" class="bg-slate-50 border-y border-slate-200/80 py-12 sm:py-14">
-        <div class="max-w-6xl mx-auto px-4 sm:px-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-          <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
-            <h3 class="text-lg sm:text-xl font-extrabold text-[#066839]">Tiện ích sẵn có</h3>
-            <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs sm:text-sm font-semibold text-slate-700">
-              <div class="flex items-center gap-2.5 p-3 rounded-xl bg-emerald-50 border border-emerald-100"><span>📶</span><span>Wi-Fi tốc độ cao</span></div>
-              <div class="flex items-center gap-2.5 p-3 rounded-xl bg-emerald-50 border border-emerald-100"><span>🛵</span><span>Chỗ để xe rộng</span></div>
-              <div class="flex items-center gap-2.5 p-3 rounded-xl bg-emerald-50 border border-emerald-100"><span>🍳</span><span>Khu bếp riêng</span></div>
-              <div class="flex items-center gap-2.5 p-3 rounded-xl bg-emerald-50 border border-emerald-100"><span>🧺</span><span>Điểm chờ Máy giặt</span></div>
-              <div class="flex items-center gap-2.5 p-3 rounded-xl bg-emerald-50 border border-emerald-100"><span>❄️</span><span>Điều hòa 24/7</span></div>
-              <div class="flex items-center gap-2.5 p-3 rounded-xl bg-emerald-50 border border-emerald-100"><span>📹</span><span>Camera an ninh</span></div>
+      <!-- Room Types & Amenities Band -->
+      <section id="td-loai-phong" class="bg-slate-50 border-y border-slate-200/80 py-12 sm:py-14">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 space-y-8">
+          <div class="text-center space-y-2 max-w-2xl mx-auto">
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-[#066839]">Các khu phòng &amp; Tiện ích</h2>
+            <p class="text-sm text-slate-600 leading-relaxed">Đa dạng lựa chọn phòng ở yên tĩnh và ki-ốt kinh doanh mặt đường, phù hợp cho cả người đi làm lẫn hộ gia đình.</p>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <div class="rounded-2xl bg-white border border-slate-200 p-6 shadow-sm flex flex-col justify-between gap-4 border-l-4 border-l-[#066839]">
+              <div class="space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  <h3 class="text-lg font-extrabold text-[#066839]">Dãy A &amp; Dãy B — Phòng trọ khép kín</h3>
+                  <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-50 text-[#066839] border border-emerald-200">Phòng ở</span>
+                </div>
+                <p class="text-sm text-slate-600 leading-relaxed">Không gian thoáng mát, sạch sẽ, đầy đủ khu bếp riêng, vệ sinh khép kín, điểm chờ máy giặt và chỗ để xe an toàn.</p>
+                <ul class="text-xs sm:text-sm text-slate-700 space-y-1 pt-1">
+                  <li>• Phù hợp người đi làm, sinh viên &amp; gia đình nhỏ</li>
+                  <li>• Chốt điện nước minh bạch theo tháng (ngày 15 / 30)</li>
+                </ul>
+              </div>
+              <a href="https://zalo.me/0975408105" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold text-[#066839] bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 transition">
+                💬 Hỏi giá &amp; phòng trống Dãy A/B
+              </a>
+            </div>
+            <div class="rounded-2xl bg-white border border-slate-200 p-6 shadow-sm flex flex-col justify-between gap-4 border-l-4 border-l-[#facc15]">
+              <div class="space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  <h3 class="text-lg font-extrabold text-[#066839]">Khu K — Không gian kinh doanh</h3>
+                  <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-200">Ki-ốt / Mặt bằng</span>
+                </div>
+                <p class="text-sm text-slate-600 leading-relaxed">Vị trí thuận tiện đi lại, phù hợp vừa ở vừa kinh doanh buôn bán nhỏ, kho hàng hoặc văn phòng giao dịch gọn gàng.</p>
+                <ul class="text-xs sm:text-sm text-slate-700 space-y-1 pt-1">
+                  <li>• Có thể thiết kế gác lửng / khu sinh hoạt riêng</li>
+                  <li>• Điện nước tính riêng rõ ràng, hóa đơn Zalo hàng tháng</li>
+                </ul>
+              </div>
+              <a href="https://zalo.me/0975408105" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold text-slate-900 bg-[#facc15] hover:bg-[#eab308] transition">
+                💬 Hỏi giá &amp; mặt bằng Khu K
+              </a>
             </div>
           </div>
-          <div id="td-hinh-anh" class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-6 shadow-sm flex flex-col justify-between gap-4">
-            <div class="space-y-2">
-              <h3 class="text-lg sm:text-xl font-extrabold text-[#066839]">Hình ảnh &amp; Xem phòng thực tế</h3>
-              <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">Liên hệ trực tiếp để nhận hình ảnh phòng trống mới nhất và đặt lịch xem phòng thực tế tại Thôn Gia Thượng, Quang Minh.</p>
-            </div>
-            <div class="grid grid-cols-2 gap-3 text-center">
-              <div class="rounded-xl bg-emerald-50/70 border border-emerald-200 p-3">
-                <div class="text-xs text-slate-500">Giờ mở cửa</div>
-                <div class="text-sm font-extrabold text-[#066839]">07:30 – 21:00</div>
+
+          <div id="td-tien-ich" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch pt-2">
+            <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
+              <h3 class="text-lg sm:text-xl font-extrabold text-[#066839]">Tiện ích sẵn có</h3>
+              <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs sm:text-sm font-semibold text-slate-700">
+                <div class="flex items-center gap-2.5 p-3 rounded-xl bg-emerald-50 border border-emerald-100"><span>📶</span><span>Wi-Fi tốc độ cao</span></div>
+                <div class="flex items-center gap-2.5 p-3 rounded-xl bg-emerald-50 border border-emerald-100"><span>🛵</span><span>Chỗ để xe rộng</span></div>
+                <div class="flex items-center gap-2.5 p-3 rounded-xl bg-emerald-50 border border-emerald-100"><span>🍳</span><span>Khu bếp riêng</span></div>
+                <div class="flex items-center gap-2.5 p-3 rounded-xl bg-emerald-50 border border-emerald-100"><span>🧺</span><span>Điểm chờ Máy giặt</span></div>
+                <div class="flex items-center gap-2.5 p-3 rounded-xl bg-emerald-50 border border-emerald-100"><span>❄️</span><span>Điều hòa 24/7</span></div>
+                <div class="flex items-center gap-2.5 p-3 rounded-xl bg-emerald-50 border border-emerald-100"><span>📹</span><span>Camera an ninh</span></div>
               </div>
-              <div class="rounded-xl bg-amber-50/70 border border-amber-200 p-3">
-                <div class="text-xs text-slate-500">Hotline / Zalo</div>
-                <div class="text-sm font-extrabold text-amber-800">0975 408 105</div>
+            </div>
+            <div id="td-hinh-anh" class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-6 shadow-sm flex flex-col justify-between gap-4">
+              <div class="space-y-2">
+                <h3 class="text-lg sm:text-xl font-extrabold text-[#066839]">Hình ảnh thực tế</h3>
+                <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">Nhắn Zalo để nhận ảnh &amp; video thực tế các phòng trống mới nhất và đặt lịch xem phòng trực tiếp tại Thôn Gia Thượng, Quang Minh.</p>
+              </div>
+              <div class="grid grid-cols-2 gap-3 text-center">
+                <div class="rounded-xl bg-emerald-50/70 border border-emerald-200 p-3">
+                  <div class="text-xs text-slate-500">Giờ mở cửa</div>
+                  <div class="text-sm font-extrabold text-[#066839]">07:30 – 21:00</div>
+                </div>
+                <div class="rounded-xl bg-amber-50/70 border border-amber-200 p-3">
+                  <div class="text-xs text-slate-500">Hotline / Zalo</div>
+                  <div class="text-sm font-extrabold text-amber-800">0975 408 105</div>
+                </div>
               </div>
             </div>
           </div>
         </div>
       </section>
 
-      <!-- Contact & Google Maps Section -->
+      <!-- Contact & Google Maps Section (Preserved Exact 2-Column Design) -->
       <section id="td-lien-he" class="max-w-6xl mx-auto px-4 sm:px-6 py-12 sm:py-16 space-y-8">
         <div class="text-center space-y-2 max-w-2xl mx-auto">
           <h2 class="text-2xl sm:text-3xl font-extrabold text-[#066839]">Liên hệ xem phòng &amp; Đặt phòng</h2>
           <p class="text-sm text-slate-600 leading-relaxed">Quý khách có nhu cầu thuê phòng vui lòng liên hệ trực tiếp để được tư vấn và hẹn lịch xem phòng thực tế.</p>
         </div>
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
-          <!-- Left: Info & Action Buttons -->
           <div class="rounded-2xl border border-emerald-200 bg-emerald-50/70 p-6 sm:p-7 flex flex-col justify-between gap-6">
             <div class="space-y-4">
               <div>
@@ -878,7 +1158,6 @@
             </div>
           </div>
 
-          <!-- Right: Google Maps Card -->
           <div class="rounded-2xl border border-slate-200 bg-slate-100/90 p-6 sm:p-8 flex flex-col items-center justify-center text-center gap-3">
             <div class="text-4xl leading-none">📍</div>
             <h3 class="text-lg sm:text-xl font-extrabold text-[#066839] mt-1">Bản đồ chỉ đường Google Maps</h3>
@@ -900,6 +1179,13 @@
         <div class="text-slate-400">© 2026 • Thôn Gia Thượng, Quang Minh, TP. Hà Nội</div>
       </div>
     </footer>
+
+    <!-- Fixed Mobile Quick Action Bar (Landing Page only) -->
+    <div class="md:hidden fixed bottom-0 left-0 right-0 z-50 bg-white/95 backdrop-blur-md border-t border-slate-200 shadow-lg px-3 py-2 grid grid-cols-3 gap-2">
+      <a href="tel:0975408105" class="flex items-center justify-center gap-1 py-2 rounded-xl text-xs font-extrabold text-white bg-[#dc2626] active:scale-95 transition">📞 Gọi</a>
+      <a href="https://zalo.me/0975408105" target="_blank" rel="noopener noreferrer" class="flex items-center justify-center gap-1 py-2 rounded-xl text-xs font-extrabold text-white bg-[#059669] active:scale-95 transition">💬 Zalo</a>
+      <a href="https://www.google.com/maps?q=21.1994708,105.7710655" target="_blank" rel="noopener noreferrer" class="flex items-center justify-center gap-1 py-2 rounded-xl text-xs font-extrabold text-slate-900 bg-[#facc15] active:scale-95 transition">📍 Chỉ đường</a>
+    </div>
   </div>
 
   <div id="authOverlay" style="display: none !important;" class="hidden fixed inset-0 z-[90] flex items-center justify-center p-4 bg-slate-900/75 backdrop-blur-sm no-print">
@@ -1058,7 +1344,7 @@
         </div>
       </div>
 
-      <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+      <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 relative">
         <label class="hidden sm:inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 bg-slate-100 px-2.5 py-1.5 rounded-lg">
           <i data-lucide="calendar" class="w-3.5 h-3.5 text-blue-600"></i>
           Kỳ thu:
@@ -1077,73 +1363,109 @@
             <option value="1/2026">01/2026</option>
           </select>
         </label>
-        <button id="btnStaffPermissions" title="Quản lý nhân viên & Phân quyền" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-indigo-700 bg-indigo-50 border border-indigo-200 rounded-lg hover:bg-indigo-100 transition">
-          <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
-          <span id="activeStaffBadge">Chủ trọ (Toàn quyền)</span>
-        </button>
-        <button id="btnBankSettings" title="Cài đặt Ngân hàng & Mã QR" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-blue-700 bg-blue-50 border border-blue-200 rounded-lg hover:bg-blue-100 transition">
-          <i data-lucide="qr-code" class="w-3.5 h-3.5"></i>
-          <span class="hidden sm:inline">Ngân hàng / QR</span>
-        </button>
-        <button id="btnOpenAccessControl" type="button" onclick="openAccessControlModal()" title="Quản lý Tài khoản, Cấp quyền Gmail & Báo hỏng" class="relative inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-bold bg-indigo-50 border border-indigo-200 text-indigo-800 hover:bg-indigo-100 transition">
-          <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
-          <span class="hidden lg:inline">Tài khoản & Sự cố</span>
-          <span id="maintBadgeCount" class="hidden px-1.5 py-0.2 rounded-full bg-rose-600 text-white text-[10px] font-extrabold">0</span>
-        </button>
-        <button id="btnAdminLogout" type="button" onclick="signOutToLogin()" title="Đăng xuất / Đổi tài khoản" class="inline-flex items-center gap-1 px-2 py-1.5 rounded-lg text-xs font-semibold bg-rose-50 border border-rose-200 text-rose-700 hover:bg-rose-100 transition">
-          <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
-        </button>
-        <button id="btnToggleDark" type="button" onclick="toggleDarkMode()" title="Chế độ Sáng / Tối" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
-          <i id="darkModeIcon" data-lucide="moon" class="w-3.5 h-3.5"></i>
-          <span class="hidden lg:inline" id="darkModeLabel">Tối</span>
-        </button>
-        <div id="adminBackupToolsGroup" class="hidden inline-flex items-center gap-1.5 flex-wrap">
-          <button id="btnExportBackup" title="Sao lưu toàn bộ dữ liệu hiện tại (.json)" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold text-slate-700 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 transition whitespace-nowrap">
-            <i data-lucide="download" class="w-3.5 h-3.5"></i>
-            <span>Sao lưu</span>
+
+        <!-- Compact System Menu Dropdown Toggle -->
+        <div class="relative" id="systemMenuWrapper">
+          <button id="btnSystemMenuToggle" type="button" onclick="toggleSystemToolsMenu(event)" title="Công cụ hệ thống, Ngân hàng, Phân quyền & Sao lưu" class="relative inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-800 border border-slate-200 hover:bg-slate-200 transition">
+            <span>⚙ Hệ thống</span>
+            <span id="maintBadgeCount" class="hidden px-1.5 py-0.2 rounded-full bg-rose-600 text-white text-[10px] font-extrabold">0</span>
+            <i data-lucide="chevron-down" class="w-3.5 h-3.5 opacity-75"></i>
           </button>
-          <label id="labelImportBackup" title="Chọn file .json từ máy tính để nạp lại dữ liệu" class="cursor-pointer inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold text-slate-700 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 transition whitespace-nowrap">
-            <i data-lucide="upload" class="w-3.5 h-3.5 text-blue-600"></i>
-            <span>Khôi phục file</span>
-            <input id="inputImportBackup" type="file" accept=".json,application/json" class="hidden" />
-          </label>
-          <button id="btnResetData" title="Khôi phục dữ liệu Excel gốc" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold text-rose-600 bg-rose-50 border border-rose-200 rounded-lg hover:bg-rose-100 transition whitespace-nowrap">
-            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
-            <span>Khôi phục gốc</span>
-          </button>
-          <button id="btnArchiveOldYear" type="button" onclick="openArchiveOldYearModal()" title="Xuất file lưu trữ & dọn lịch sử năm cũ (Chỉ ADMIN)" class="hidden inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold text-amber-800 bg-amber-50 border border-amber-300 rounded-lg hover:bg-amber-100 transition whitespace-nowrap">
-            <i data-lucide="archive" class="w-3.5 h-3.5"></i>
-            <span>Lưu trữ & Dọn năm cũ</span>
-          </button>
+          <div id="systemToolsDropdown" class="hidden system-dropdown-panel fixed sm:absolute right-3 sm:right-0 top-[4.25rem] sm:top-full sm:mt-2 w-[calc(100vw-1.5rem)] sm:w-80 rounded-2xl p-3 z-50 space-y-2.5">
+            <div class="flex items-center justify-between px-1 pb-2 border-b border-slate-500/25">
+              <span class="sys-group-title text-[11px] font-extrabold uppercase tracking-wider">Tiện ích &amp; Quản trị hệ thống</span>
+              <button type="button" onclick="closeSystemToolsMenu()" class="sys-close-btn text-xs px-2 py-0.5 rounded-lg">✕</button>
+            </div>
+            <div class="grid grid-cols-1 gap-1.5">
+              <button id="btnStaffPermissions" title="Quản lý nhân viên & Phân quyền" onclick="closeSystemToolsMenu()" class="w-full inline-flex items-center gap-2 px-3 py-2 text-xs font-semibold text-indigo-700 bg-indigo-50 border border-indigo-200 rounded-xl hover:bg-indigo-100 transition text-left">
+                <i data-lucide="shield-check" class="w-4 h-4 shrink-0"></i>
+                <span id="activeStaffBadge" class="truncate">Chủ trọ (Toàn quyền)</span>
+              </button>
+              <button id="btnBankSettings" title="Cài đặt Ngân hàng & Mã QR" onclick="closeSystemToolsMenu()" class="w-full inline-flex items-center gap-2 px-3 py-2 text-xs font-semibold text-blue-700 bg-blue-50 border border-blue-200 rounded-xl hover:bg-blue-100 transition text-left">
+                <i data-lucide="qr-code" class="w-4 h-4 shrink-0"></i>
+                <span>Cài đặt Ngân hàng / Mã QR</span>
+              </button>
+              <button id="btnOpenAccessControl" type="button" onclick="closeSystemToolsMenu(); openAccessControlModal();" title="Quản lý Tài khoản, Cấp quyền Gmail & Báo hỏng" class="w-full inline-flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-xs font-bold bg-indigo-50 border border-indigo-200 text-indigo-800 hover:bg-indigo-100 transition text-left">
+                <span class="inline-flex items-center gap-2"><i data-lucide="users" class="w-4 h-4 shrink-0"></i> Tài khoản &amp; Báo hỏng / Sự cố</span>
+              </button>
+              <button id="btnToggleDark" type="button" onclick="toggleDarkMode()" title="Chế độ Sáng / Tối" class="w-full inline-flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition text-left">
+                <span class="inline-flex items-center gap-2"><i id="darkModeIcon" data-lucide="moon" class="w-4 h-4 shrink-0"></i> Giao diện</span>
+                <span id="darkModeLabel" class="font-bold">Tối</span>
+              </button>
+            </div>
+            <div id="adminBackupToolsGroup" class="hidden pt-2 border-t border-slate-500/25 grid grid-cols-1 gap-1.5">
+              <div class="sys-group-subtitle text-[10px] font-bold uppercase tracking-wider px-1">Sao lưu &amp; Bảo trì dữ liệu</div>
+              <button id="btnExportBackup" title="Sao lưu toàn bộ dữ liệu hiện tại (.json)" onclick="closeSystemToolsMenu()" class="w-full inline-flex items-center gap-2 px-3 py-2 text-xs font-semibold text-slate-700 bg-white border border-slate-200 rounded-xl hover:bg-slate-50 transition whitespace-nowrap text-left">
+                <i data-lucide="download" class="w-4 h-4 shrink-0"></i>
+                <span>Sao lưu dữ liệu (.json)</span>
+              </button>
+              <label id="labelImportBackup" title="Chọn file .json từ máy tính để nạp lại dữ liệu" class="cursor-pointer w-full inline-flex items-center gap-2 px-3 py-2 text-xs font-semibold text-slate-700 bg-white border border-slate-200 rounded-xl hover:bg-slate-50 transition whitespace-nowrap">
+                <i data-lucide="upload" class="w-4 h-4 text-blue-600 shrink-0"></i>
+                <span>Khôi phục từ file (.json)</span>
+                <input id="inputImportBackup" type="file" accept=".json,application/json" class="hidden" />
+              </label>
+              <button id="btnResetData" title="Khôi phục dữ liệu Excel gốc" onclick="closeSystemToolsMenu()" class="w-full inline-flex items-center gap-2 px-3 py-2 text-xs font-semibold text-rose-600 bg-rose-50 border border-rose-200 rounded-xl hover:bg-rose-100 transition whitespace-nowrap text-left">
+                <i data-lucide="rotate-ccw" class="w-4 h-4 shrink-0"></i>
+                <span>Khôi phục dữ liệu gốc</span>
+              </button>
+              <button id="btnArchiveOldYear" type="button" onclick="closeSystemToolsMenu(); openArchiveOldYearModal();" title="Xuất file lưu trữ & dọn lịch sử năm cũ (Chỉ ADMIN)" class="hidden w-full inline-flex items-center gap-2 px-3 py-2 text-xs font-semibold text-amber-800 bg-amber-50 border border-amber-300 rounded-xl hover:bg-amber-100 transition whitespace-nowrap text-left">
+                <i data-lucide="archive" class="w-4 h-4 shrink-0"></i>
+                <span>Lưu trữ &amp; Dọn năm cũ</span>
+              </button>
+            </div>
+          </div>
         </div>
+
+        <button id="btnAdminLogout" type="button" onclick="signOutToLogin()" title="Đăng xuất / Đổi tài khoản" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-rose-50 border border-rose-200 text-rose-700 hover:bg-rose-100 transition">
+          <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">Đăng xuất</span>
+        </button>
       </div>
     </div>
 
-    <!-- Navigation Tabs -->
+    <!-- 5 Workflow Navigation Pill Groups -->
     <div class="max-w-7xl mx-auto px-4 sm:px-6 border-t border-slate-100 bg-white">
       <nav class="flex items-center gap-1.5 py-2 overflow-x-auto no-scrollbar" id="mainNav">
-        <button data-tab="dashboard" class="nav-btn tab-active inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-sm border border-transparent whitespace-nowrap transition">
+        <button data-tab="dashboard" data-group="dashboard" class="nav-btn tab-active inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-sm border border-transparent whitespace-nowrap transition">
           <i data-lucide="layout-dashboard" class="w-4 h-4"></i> Tổng quan
         </button>
-        <button data-tab="billing" class="nav-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-sm text-slate-600 hover:bg-slate-100 border border-transparent whitespace-nowrap transition">
-          <i data-lucide="zap" class="w-4 h-4"></i> Chốt số & Thu tiền
+        <button data-tab="tenants" data-group="people" class="nav-btn nav-group-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-sm text-slate-600 hover:bg-slate-100 border border-transparent whitespace-nowrap transition">
+          <i data-lucide="users" class="w-4 h-4"></i> Khách &amp; Hợp đồng
         </button>
-        <button data-tab="invoice" class="nav-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-sm text-slate-600 hover:bg-slate-100 border border-transparent whitespace-nowrap transition">
-          <i data-lucide="receipt" class="w-4 h-4"></i> Phiếu Báo Phí & Zalo
+        <button data-tab="billing" data-group="billing_group" class="nav-btn nav-group-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-sm text-slate-600 hover:bg-slate-100 border border-transparent whitespace-nowrap transition">
+          <i data-lucide="zap" class="w-4 h-4"></i> Chốt số &amp; Báo phí
         </button>
-        <button data-tab="tenants" class="nav-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-sm text-slate-600 hover:bg-slate-100 border border-transparent whitespace-nowrap transition">
-          <i data-lucide="users" class="w-4 h-4"></i> Người thuê & Tạm trú
+        <button data-tab="finance" data-group="finance" class="nav-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-sm text-slate-600 hover:bg-slate-100 border border-transparent whitespace-nowrap transition">
+          <i data-lucide="wallet" class="w-4 h-4"></i> Sổ Thu - Chi
         </button>
-        <button data-tab="contracts" class="nav-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-sm text-slate-600 hover:bg-slate-100 border border-transparent whitespace-nowrap transition">
-          <i data-lucide="file-signature" class="w-4 h-4"></i> Hợp đồng
-        </button>
-        <button data-tab="finance" class="nav-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-sm text-slate-600 hover:bg-slate-100 border border-transparent whitespace-nowrap transition">
-          <i data-lucide="wallet" class="w-4 h-4"></i> Sổ Thu - Chi 2026
-        </button>
-        <button data-tab="vehicles" class="nav-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-sm text-slate-600 hover:bg-slate-100 border border-transparent whitespace-nowrap transition">
-          <i data-lucide="bike" class="w-4 h-4"></i> Phương tiện & PCCC
+        <button data-tab="vehicles" data-group="vehicles" class="nav-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-sm text-slate-600 hover:bg-slate-100 border border-transparent whitespace-nowrap transition">
+          <i data-lucide="bike" class="w-4 h-4"></i> Vận hành &amp; PCCC
         </button>
       </nav>
+    </div>
+    <!-- Sub-toggle bar: Khách & Hợp đồng -->
+    <div id="subNavPeople" class="hidden subnav-bar">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-1.5 flex items-center gap-2 overflow-x-auto no-scrollbar">
+        <span class="text-[11px] font-semibold text-slate-400 mr-1 hidden sm:inline">Nhóm:</span>
+        <button type="button" data-subtab="tenants" onclick="switchTab('tenants')" class="subnav-pill px-3 py-1 rounded-full text-xs font-semibold border border-slate-500/30 text-slate-300 hover:bg-white/10 whitespace-nowrap inline-flex items-center gap-1.5">
+          <i data-lucide="users" class="w-3.5 h-3.5"></i> Người thuê &amp; Tạm trú
+        </button>
+        <button type="button" data-subtab="contracts" onclick="switchTab('contracts')" class="subnav-pill px-3 py-1 rounded-full text-xs font-semibold border border-slate-500/30 text-slate-300 hover:bg-white/10 whitespace-nowrap inline-flex items-center gap-1.5">
+          <i data-lucide="file-signature" class="w-3.5 h-3.5"></i> Hợp đồng
+        </button>
+      </div>
+    </div>
+    <!-- Sub-toggle bar: Chốt số & Báo phí -->
+    <div id="subNavBilling" class="hidden subnav-bar">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-1.5 flex items-center gap-2 overflow-x-auto no-scrollbar">
+        <span class="text-[11px] font-semibold text-slate-400 mr-1 hidden sm:inline">Nhóm:</span>
+        <button type="button" data-subtab="billing" onclick="switchTab('billing')" class="subnav-pill px-3 py-1 rounded-full text-xs font-semibold border border-slate-500/30 text-slate-300 hover:bg-white/10 whitespace-nowrap inline-flex items-center gap-1.5">
+          <i data-lucide="zap" class="w-3.5 h-3.5"></i> Chốt số &amp; Thu tiền
+        </button>
+        <button type="button" data-subtab="invoice" onclick="switchTab('invoice')" class="subnav-pill px-3 py-1 rounded-full text-xs font-semibold border border-slate-500/30 text-slate-300 hover:bg-white/10 whitespace-nowrap inline-flex items-center gap-1.5">
+          <i data-lucide="receipt" class="w-3.5 h-3.5"></i> Phiếu Báo Phí &amp; Zalo
+        </button>
+      </div>
     </div>
     <div class="sm:hidden border-t border-slate-100 bg-slate-50/80 px-4 py-1.5 flex items-center justify-between gap-2 text-xs">
       <label class="inline-flex items-center gap-1.5 font-medium text-slate-700">
@@ -1161,6 +1483,8 @@
     <section id="tab-dashboard" class="tab-panel space-y-6">
       <!-- KPI Row -->
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-4" id="dashboardKpis"></div>
+      <!-- Role-specific Task Checklist Card (prominent for STAFF) -->
+      <div id="staffTaskChecklistCard" class="staff-task-card rounded-2xl p-4 shadow-sm hidden"></div>
       <div id="smartAlertsContainer" class="grid grid-cols-1 lg:grid-cols-2 gap-3 hidden"></div>
 
       <!-- Closing Cycle Alert Banner -->
@@ -1230,6 +1554,8 @@
             </button>
           </div>
         </div>
+        <!-- 1-tap Quick Status Filters -->
+        <div class="flex flex-wrap items-center gap-1.5" id="roomGridQuickFilters"></div>
         <div id="visualRoomCardsGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3"></div>
       </div>
 
@@ -1375,6 +1701,7 @@
                   <input id="invEndDate" type="date" class="w-full text-xs border border-slate-200 rounded-lg px-1.5 py-1.5 bg-white focus:ring-2 focus:ring-blue-500 focus:outline-none" />
                 </div>
               </div>
+              <div id="invPeriodFullBanner" class="text-[11px] font-semibold px-2.5 py-1.5 rounded-lg bg-emerald-500/15 border border-emerald-400/35 text-emerald-200"></div>
               <div>
                 <div class="flex items-center justify-between mb-0.5">
                   <label class="block text-[11px] text-slate-600">Hoặc nhập "Đến ngày" bằng chữ (ghi đè kỳ hiển thị)</label>
@@ -3306,8 +3633,11 @@
     // Navigation
     document.querySelectorAll(".nav-btn").forEach(btn => {
       btn.addEventListener("click", () => {
-        const tab = btn.dataset.tab;
-        switchTab(tab);
+        if (btn.classList.contains("nav-group-btn") && btn.dataset.group) {
+          switchNavGroup(btn.dataset.group);
+        } else {
+          switchTab(btn.dataset.tab);
+        }
       });
     });
 
@@ -3342,20 +3672,80 @@
       `);
     }
 
-    function switchTab(tab) {
-      state.activeTab = tab;
-      document.querySelectorAll(".nav-btn").forEach(b => {
-        b.classList.toggle("tab-active", b.dataset.tab === tab);
-        if (b.dataset.tab !== tab) b.classList.add("text-slate-600");
-        else b.classList.remove("text-slate-600");
-      });
-      document.querySelectorAll(".tab-panel").forEach(p => {
-        p.classList.toggle("hidden", p.id !== `tab-${tab}`);
-      });
-      renderAll();
+    const NAV_GROUP_MAP = {
+      dashboard: "dashboard",
+      tenants: "people",
+      contracts: "people",
+      billing: "billing_group",
+      invoice: "billing_group",
+      finance: "finance",
+      vehicles: "vehicles"
+    };
+    const _lastGroupTab = { people: "tenants", billing_group: "billing" };
+
+    function toggleSystemToolsMenu(ev) {
+      if (ev) ev.stopPropagation();
+      const dd = document.getElementById("systemToolsDropdown");
+      if (!dd) return;
+      dd.classList.toggle("hidden");
+    }
+    function closeSystemToolsMenu() {
+      const dd = document.getElementById("systemToolsDropdown");
+      if (dd) dd.classList.add("hidden");
+    }
+    document.addEventListener("click", (e) => {
+      const wrap = document.getElementById("systemMenuWrapper");
+      const dd = document.getElementById("systemToolsDropdown");
+      if (dd && !dd.classList.contains("hidden") && wrap && !wrap.contains(e.target)) {
+        dd.classList.add("hidden");
+      }
+    });
+
+    function switchNavGroup(group) {
+      const preferred = _lastGroupTab[group] || (group === "people" ? "tenants" : "billing");
+      const btn = document.querySelector(`.subnav-pill[data-subtab="${preferred}"]`);
+      if (btn && !btn.classList.contains("hidden")) {
+        switchTab(preferred);
+        return;
+      }
+      const fallback = group === "people" ? (preferred === "tenants" ? "contracts" : "tenants") : (preferred === "billing" ? "invoice" : "billing");
+      switchTab(fallback);
     }
 
-    document.getElementById("globalMonthSelect").addEventListener("change", (e) => {
+    function syncNavGroupsUI(tab) {
+      const group = NAV_GROUP_MAP[tab] || tab;
+      if (group === "people" || group === "billing_group") {
+        _lastGroupTab[group] = tab;
+      }
+      document.querySelectorAll("#mainNav .nav-btn").forEach(b => {
+        const isActive = (b.dataset.group === group) || (b.dataset.tab === tab);
+        b.classList.toggle("tab-active", isActive);
+        if (!isActive) b.classList.add("text-slate-600");
+        else b.classList.remove("text-slate-600");
+      });
+      const subPeople = document.getElementById("subNavPeople");
+      const subBilling = document.getElementById("subNavBilling");
+      if (subPeople) subPeople.classList.toggle("hidden", group !== "people");
+      if (subBilling) subBilling.classList.toggle("hidden", group !== "billing_group");
+      document.querySelectorAll(".subnav-pill").forEach(p => {
+        p.classList.toggle("sub-active", p.dataset.subtab === tab);
+      });
+    }
+
+    function switchTab(tab) {
+      try {
+        state.activeTab = tab;
+        if (typeof syncNavGroupsUI === "function") syncNavGroupsUI(tab);
+        document.querySelectorAll(".tab-panel").forEach(p => {
+          p.classList.toggle("hidden", p.id !== `tab-${tab}`);
+        });
+        renderAll();
+      } catch (err) {
+        console.error("[switchTab]", tab, err);
+      }
+    }
+
+    document.getElementById("globalMonthSelect")?.addEventListener("change", (e) => {
       state.currentMonth = e.target.value;
       renderAll();
     });
@@ -3395,6 +3785,7 @@
         { label: "Chờ thanh toán", val: `${unpaidCount} phòng`, sub: `Còn lại: ${fmtVND(totalRev - paidRev)}`, icon: "clock", color: "rose" }
       ];
 
+      renderStaffTaskChecklistCard();
       renderSmartAlerts();
       document.getElementById("dashboardKpis").innerHTML = kpis.map(k => `
         <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm">
@@ -3472,7 +3863,69 @@
         if (!mSel.options.length) mSel.innerHTML = gSel.innerHTML;
         mSel.value = state.currentMonth;
       }
-      lucide.createIcons();
+      if (window.lucide && typeof window.lucide.createIcons === "function") window.lucide.createIcons();
+    }
+
+    function setRoomGridStatusFilter(status) {
+      state.roomGridStatus = status;
+      renderVisualRoomGrid();
+    }
+
+    function renderStaffTaskChecklistCard() {
+      const card = document.getElementById("staffTaskChecklistCard");
+      if (!card) return;
+      const m = state.currentMonth;
+      const session = (typeof getSessionUser === "function") ? getSessionUser() : null;
+      const role = session ? String(session.role || session.vaiTro || "").toUpperCase() : "";
+      if (!session || role === "TENANT") {
+        card.classList.add("hidden");
+        return;
+      }
+      let unmeasured15 = 0, unmeasured30 = 0, unsentCnt = 0, unpaidCnt = 0;
+      state.rooms.forEach(r => {
+        if (r.status === "vacant") return;
+        const rec = getRecord(r, m);
+        const measured = rec.elecNew !== null && rec.elecNew !== "";
+        const cDay = getClosingDay(r, m);
+        if (!measured) {
+          if (cDay === 30) unmeasured30++; else unmeasured15++;
+        }
+        const sentCnt = Array.isArray(rec.invoiceLogs) ? rec.invoiceLogs.length : 0;
+        if (!rec.paid) {
+          unpaidCnt++;
+          if (sentCnt === 0) unsentCnt++;
+        }
+      });
+      const openMaint = (state.maintenanceRequests || []).filter(x => x.status !== "Đã sửa xong").length;
+      const isStaff = (role === "STAFF");
+      card.classList.remove("hidden");
+      card.innerHTML = `
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div class="flex items-start sm:items-center gap-3 min-w-0">
+            <div class="w-9 h-9 rounded-xl bg-emerald-500/25 border border-emerald-400/40 text-emerald-300 flex items-center justify-center shrink-0">
+              <i data-lucide="clipboard-check" class="w-5 h-5"></i>
+            </div>
+            <div class="min-w-0">
+              <h3 class="text-sm font-extrabold text-white">${isStaff ? 'Việc cần làm kỳ ' + m + ' (Quản lý)' : 'Tóm tắt công việc kỳ ' + m}</h3>
+              <div class="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1 text-xs">
+                <button type="button" onclick="quickFilterClosing(15)" class="text-amber-300 hover:underline font-semibold">Đợt 15 chờ số: <strong>${unmeasured15}</strong></button>
+                <button type="button" onclick="quickFilterClosing(30)" class="text-sky-300 hover:underline font-semibold">Đợt 30 chờ số: <strong>${unmeasured30}</strong></button>
+                <button type="button" onclick="switchTab('invoice')" class="text-indigo-300 hover:underline font-semibold">Chưa gửi phiếu: <strong>${unsentCnt}</strong></button>
+                <button type="button" onclick="setRoomGridStatusFilter('unpaid');document.getElementById('roomGridQuickFilters')?.scrollIntoView({behavior:'smooth',block:'center'})" class="text-rose-300 hover:underline font-semibold">Chưa thu: <strong>${unpaidCnt}</strong></button>
+                ${openMaint > 0 ? `<button type="button" onclick="openAccessControlModal()" class="text-rose-200 bg-rose-500/25 border border-rose-400/40 px-2 py-0.5 rounded-full font-bold">Sự cố mới: ${openMaint}</button>` : ''}
+              </div>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <button type="button" onclick="switchTab('billing'); if(typeof setBillingViewMode==='function') setBillingViewMode('quick');" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-extrabold bg-emerald-500 hover:bg-emerald-600 text-white shadow-sm transition whitespace-nowrap">
+              <i data-lucide="zap" class="w-3.5 h-3.5"></i> Chốt nhanh (Thẻ)
+            </button>
+            <button type="button" onclick="switchTab('invoice')" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-white/10 hover:bg-white/20 border border-white/20 text-white transition whitespace-nowrap">
+              <i data-lucide="receipt" class="w-3.5 h-3.5"></i> Gửi phiếu
+            </button>
+          </div>
+        </div>
+      `;
     }
 
     function renderVisualRoomGrid() {
@@ -3496,7 +3949,41 @@
         fz.innerHTML = `<option value="ALL">Tất cả khu vực</option>` + zones.map(z => `<option value="${z}">${z}</option>`).join("");
         fz.value = (curFz === "ALL" || zones.includes(curFz)) ? curFz : "ALL";
       }
-      const list = state.roomGridZone === "ALL" ? state.rooms : state.rooms.filter(r => r.zone === state.roomGridZone);
+      const zoneList = state.roomGridZone === "ALL" ? state.rooms : state.rooms.filter(r => r.zone === state.roomGridZone);
+      const curStatusFilter = state.roomGridStatus || "ALL";
+      let qUnmeasured = 0, qUnsent = 0, qUnpaid = 0;
+      zoneList.forEach(r => {
+        if (r.status === "vacant") return;
+        const rc = getRecord(r, m);
+        const meas = rc.elecNew !== null && rc.elecNew !== "";
+        const sCnt = Array.isArray(rc.invoiceLogs) ? rc.invoiceLogs.length : 0;
+        if (!meas) qUnmeasured++;
+        if (!rc.paid) {
+          qUnpaid++;
+          if (sCnt === 0) qUnsent++;
+        }
+      });
+      const qfEl = document.getElementById("roomGridQuickFilters");
+      if (qfEl) {
+        const qItems = [
+          { k: "ALL", label: `Tất cả (${zoneList.length})` },
+          { k: "unmeasured", label: `Chưa chốt số (${qUnmeasured})` },
+          { k: "unsent", label: `Chưa gửi phiếu (${qUnsent})` },
+          { k: "unpaid", label: `Chưa thanh toán (${qUnpaid})` }
+        ];
+        qfEl.innerHTML = `<span class="text-[11px] font-semibold text-slate-400 mr-1">Lọc nhanh:</span>` + qItems.map(it =>
+          `<button type="button" onclick="setRoomGridStatusFilter('${it.k}')" class="rstatus-tab px-2.5 py-1 rounded-full text-[11px] font-semibold border transition ${curStatusFilter === it.k ? 'rstatus-active bg-emerald-600 text-white border-emerald-500' : 'bg-slate-100 text-slate-700 border-slate-200 hover:bg-slate-200'}">${it.label}</button>`
+        ).join("");
+      }
+      const list = zoneList.filter(r => {
+        if (curStatusFilter === "ALL") return true;
+        if (r.status === "vacant") return false;
+        const rc = getRecord(r, m);
+        if (curStatusFilter === "unmeasured") return rc.elecNew === null || rc.elecNew === "";
+        if (curStatusFilter === "unsent") return !rc.paid && !(Array.isArray(rc.invoiceLogs) && rc.invoiceLogs.length > 0);
+        if (curStatusFilter === "unpaid") return !rc.paid;
+        return true;
+      });
       let vacCnt = 0, occCnt = 0, unpaidCnt = 0;
       list.forEach(r => {
         const rec = getRecord(r, m);
@@ -3999,7 +4486,7 @@
     ["filterZone", "filterClosing", "filterStatus"].forEach(id => {
       document.getElementById(id).addEventListener("change", renderBilling);
     });
-    document.getElementById("searchRoom").addEventListener("input", renderBilling);
+    document.getElementById("searchRoom")?.addEventListener("input", renderBilling);
 
     // Render Invoice Tab
     function renderInvoiceTab() {
@@ -4008,9 +4495,25 @@
       document.getElementById("invoiceRoomGrid").innerHTML = state.rooms.map(r => {
         const active = r.id === state.selectedInvoiceRoom;
         const rec = getRecord(r, m);
+        const sentCnt = Array.isArray(rec.invoiceLogs) ? rec.invoiceLogs.length : 0;
+        const isPaid = !!rec.paid;
+        const isSent = sentCnt > 0;
+        const cls = active
+          ? "inv-room-btn-active bg-blue-600 text-white border-blue-400 shadow-md ring-2 ring-emerald-300/60"
+          : (isPaid
+              ? "inv-room-btn-paid bg-emerald-50 text-emerald-800 border-emerald-300"
+              : (isSent
+                  ? "inv-room-btn-sent bg-sky-50 text-sky-800 border-sky-300"
+                  : "inv-room-btn-unsent bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100"));
+        const badge = isPaid
+          ? `<span class="block text-[9px] font-bold leading-none mt-0.5 ${active ? 'text-emerald-100' : 'text-emerald-400'}">✓ Đã thu</span>`
+          : (isSent
+              ? `<span class="block text-[9px] font-bold leading-none mt-0.5 ${active ? 'text-sky-100' : 'text-sky-300'}">✓ Đã gửi</span>`
+              : `<span class="block text-[9px] font-medium leading-none mt-0.5 opacity-60">Chưa gửi</span>`);
         return `
-          <button onclick="selectInvoiceRoom('${r.id}')" class="py-2 px-1 rounded-xl text-xs font-bold border transition ${active ? 'bg-blue-600 text-white border-blue-600 shadow-sm' : (rec.paid ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100')}">
-            ${r.id}
+          <button onclick="selectInvoiceRoom('${r.id}')" title="Phòng ${r.id} (${isPaid ? 'Đã thanh toán' : (isSent ? 'Đã gửi ' + sentCnt + ' lần' : 'Chưa gửi phiếu')})" class="py-1.5 px-1 rounded-xl text-xs font-bold border transition flex flex-col items-center justify-center ${cls}">
+            <span>${r.id}</span>
+            ${badge}
           </button>
         `;
       }).join("");
@@ -4018,10 +4521,37 @@
       const room = state.rooms.find(r => r.id === state.selectedInvoiceRoom) || state.rooms[0];
       const rec = getRecord(room, m);
 
-      if (!rec.issueDate) rec.issueDate = "2026-12-14";
+      const defIso = (function(rm, rc, mo) {
+        const parts = String(mo || "").split("/");
+        if (parts.length !== 2) return { startIso: "", endIso: "", startFmt: "", endFmt: "" };
+        const mm = parseInt(parts[0], 10), yyyy = parseInt(parts[1], 10);
+        if (!mm || !yyyy) return { startIso: "", endIso: "", startFmt: "", endFmt: "" };
+        const prevMm = mm === 1 ? 12 : mm - 1;
+        const prevYyyy = mm === 1 ? yyyy - 1 : yyyy;
+        const cDay = Math.min(31, Math.max(1, Number((rc && rc.closingDay) || (rm && rm.closingDay) || 15)));
+        const sDay = Math.min(cDay, new Date(prevYyyy, prevMm, 0).getDate());
+        const eDay = Math.min(cDay, new Date(yyyy, mm, 0).getDate());
+        const p2 = n => String(n).padStart(2, "0");
+        return {
+          startIso: `${prevYyyy}-${p2(prevMm)}-${p2(sDay)}`,
+          endIso: `${yyyy}-${p2(mm)}-${p2(eDay)}`,
+          startFmt: `${p2(sDay)}/${p2(prevMm)}/${prevYyyy}`,
+          endFmt: `${p2(eDay)}/${p2(mm)}/${yyyy}`
+        };
+      })(room, rec, m);
+
+      if (!rec.issueDate) rec.issueDate = defIso.endIso || "2026-12-14";
       document.getElementById("invClosingDay").value = rec.closingDay || room.closingDay || 15;
-      document.getElementById("invStartDate").value = rec.startDate || "";
-      document.getElementById("invEndDate").value = rec.endDate || "";
+      const effStartIso = rec.startDate || defIso.startIso;
+      const effEndIso = rec.endDate || defIso.endIso;
+      document.getElementById("invStartDate").value = effStartIso;
+      document.getElementById("invEndDate").value = effEndIso;
+      const bannerEl = document.getElementById("invPeriodFullBanner");
+      if (bannerEl) {
+        const sShow = effStartIso ? fmtFullDate(effStartIso) : defIso.startFmt;
+        const eShow = effEndIso ? fmtFullDate(effEndIso) : defIso.endFmt;
+        bannerEl.textContent = `Kỳ tính phí (${m}): Từ ngày ${sShow} đến ngày ${eShow}`;
+      }
       if (document.activeElement?.id !== "invEndText") {
         document.getElementById("invEndText").value = rec.endText || "";
       }
@@ -4091,13 +4621,24 @@
                 <div class="text-xs font-semibold text-blue-700 uppercase tracking-wider">Nhà trọ Thùy Dương - Hộ gd ông Ngô Văn Thanh • Thôn Gia Thượng, xã Quang Minh, TP. Hà Nội</div>
                 <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-0.5">THÔNG BÁO TIỀN PHÒNG TRỌ</h2>
                 <p class="text-sm text-slate-600">Phiếu tính tiền thuê phòng trọ và các chi phí dịch vụ tháng <strong>${m}</strong></p>
+                <p class="text-xs font-semibold text-emerald-700 mt-0.5">Kỳ tính phí: ${(() => {
+                  const full = (typeof getBillingPeriodRange === "function") ? getBillingPeriodRange(room, rec, m) : "";
+                  if (full && full.includes(" - ")) { const [a, b] = full.split(" - "); return `Từ ngày ${a} đến ngày ${b}`; }
+                  return rec.period || ("Tháng " + m);
+                })()}</p>
               </div>
             </div>
           </div>
-          <div class="sm:text-right bg-slate-100 px-4 py-2 rounded-xl border border-slate-200">
+          <div class="sm:text-right bg-slate-100 px-4 py-2 rounded-xl border border-slate-200 space-y-1">
             <div class="text-xs text-slate-500">PHÒNG SỐ</div>
             <div class="text-2xl font-extrabold text-blue-700">${room.id}</div>
-            <div class="text-xs text-slate-600">Kỳ: ${rec.period || ("Tháng " + m)}</div>
+            <div class="text-xs text-slate-600">Kỳ: ${rec.period || ((typeof getBillingPeriodRange === "function") ? getBillingPeriodRange(room, rec, m) : ("Tháng " + m))}</div>
+            <div>${(() => {
+              const cnt = Array.isArray(rec.invoiceLogs) ? rec.invoiceLogs.length : 0;
+              if (rec.paid) return `<span class="inline-block text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300">✓ ĐÃ THANH TOÁN</span>`;
+              if (cnt > 0) return `<span class="inline-block text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-sky-100 text-sky-800 border border-sky-300">✓ ĐÃ GỬI PHIẾU (${cnt} lần)</span>`;
+              return `<span class="inline-block text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300">⏳ CHƯA GỬI</span>`;
+            })()}</div>
           </div>
         </div>
 
@@ -4209,7 +4750,14 @@
         histPanel.innerHTML = `
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h4 class="text-sm font-bold text-slate-900">Lịch sử các lần gửi hóa đơn & Trạng thái thanh toán — Phòng ${room.id} (${m})</h4>
+              <h4 class="text-sm font-bold text-slate-900 flex flex-wrap items-center gap-2">
+                <span>Lịch sử các lần gửi hóa đơn & Trạng thái thanh toán — Phòng ${room.id} (${m})</span>
+                ${rec.paid
+                  ? `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/45">✓ ĐÃ THANH TOÁN</span>`
+                  : (logs.length > 0
+                      ? `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-300 border border-sky-400/45">✓ ĐÃ GỬI PHIẾU (${logs.length} lần)</span>`
+                      : `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/45">⏳ CHƯA GỬI</span>`)}
+              </h4>
               <p class="text-xs text-slate-500">Tự động ghi nhận khi Copy gửi Zalo, In/PDF hoặc Nhắc nợ; bấm trạng thái để cập nhật Đã thanh toán / Chưa thanh toán</p>
             </div>
             <button type="button" onclick="manualLogInvoiceSent('${room.id}')" class="px-3 py-1.5 rounded-lg bg-blue-50 text-blue-700 border border-blue-200 text-xs font-semibold hover:bg-blue-100">+ Ghi nhận lần gửi</button>
@@ -4320,7 +4868,7 @@
           </button>
         </div>
       `).join("");
-      lucide.createIcons();
+      if (window.lucide && typeof window.lucide.createIcons === "function") window.lucide.createIcons();
     }
 
     function updateOtherItem(idx, field, val) {
@@ -4345,7 +4893,7 @@
       renderBilling();
     }
 
-    document.getElementById("btnAddOtherItem").addEventListener("click", () => {
+    document.getElementById("btnAddOtherItem")?.addEventListener("click", () => {
       const room = state.rooms.find(r => r.id === state.selectedInvoiceRoom);
       const rec = getRecord(room, state.currentMonth);
       rec.otherItems.push({ id: "OTH_" + Date.now(), label: "", amount: 0 });
@@ -4444,7 +4992,7 @@
       });
     });
 
-    document.getElementById("btnProrateRent").addEventListener("click", () => {
+    document.getElementById("btnProrateRent")?.addEventListener("click", () => {
       const sVal = document.getElementById("invStartDate").value;
       const eVal = document.getElementById("invEndDate").value;
       let days = Number(document.getElementById("invOddDays").value || 0);
@@ -4585,7 +5133,7 @@
         });
       }
 
-      document.getElementById("bankForm").addEventListener("submit", (e) => {
+      document.getElementById("bankForm")?.addEventListener("submit", (e) => {
         e.preventDefault();
         const fd = new FormData(e.target);
         const sel = e.target.querySelector('select[name="bankCode"]');
@@ -4614,9 +5162,9 @@
       });
     }
 
-    document.getElementById("btnBankSettings").addEventListener("click", openBankModal);
+    document.getElementById("btnBankSettings")?.addEventListener("click", openBankModal);
 
-    document.getElementById("btnCopyZalo").addEventListener("click", () => {
+    document.getElementById("btnCopyZalo")?.addEventListener("click", () => {
       const room = state.rooms.find(r => r.id === state.selectedInvoiceRoom);
       const rec = getRecord(room, state.currentMonth);
       const elecLine = rec.elecNew !== null && rec.elecNew !== ""
@@ -4759,7 +5307,7 @@
             </tr>
           `;
         }).join("");
-        if (window.lucide) lucide.createIcons();
+        if (window.lucide && typeof window.lucide.createIcons === "function") window.lucide.createIcons();
         updateStayRangeCount();
         return;
       }
@@ -4816,7 +5364,7 @@
           </td>
         </tr>
       `).join("");
-      if (window.lucide) lucide.createIcons();
+      if (window.lucide && typeof window.lucide.createIcons === "function") window.lucide.createIcons();
       updateStayRangeCount();
     }
 
@@ -5013,7 +5561,7 @@
       document.getElementById(id).addEventListener("change", updateStayRangeCount);
     });
 
-    document.getElementById("btnPreviewStayRange").addEventListener("click", () => {
+    document.getElementById("btnPreviewStayRange")?.addEventListener("click", () => {
       const list = getStayRangeTenants();
       const fromVal = document.getElementById("stayFromDate").value || "...";
       const toVal = document.getElementById("stayToDate").value || "...";
@@ -5032,7 +5580,7 @@
       );
     });
 
-    document.getElementById("btnExportStayRangeCsv").addEventListener("click", () => {
+    document.getElementById("btnExportStayRangeCsv")?.addEventListener("click", () => {
       const list = getStayRangeTenants();
       const fromVal = document.getElementById("stayFromDate").value || "tu-dau";
       const toVal = document.getElementById("stayToDate").value || "hien-tai";
@@ -5058,8 +5606,8 @@
       showToast(`Đã xuất file Excel ${list.length} người lưu trú!`);
     });
 
-    document.getElementById("searchTenant").addEventListener("input", renderTenants);
-    document.getElementById("filterTenantRoom").addEventListener("change", renderTenants);
+    document.getElementById("searchTenant")?.addEventListener("input", renderTenants);
+    document.getElementById("filterTenantRoom")?.addEventListener("change", renderTenants);
 
     function setTenantViewMode(mode) {
       state.tenantViewMode = mode === "past" ? "past" : "current";
@@ -5181,7 +5729,7 @@
           </div>
         </form>
       `);
-      document.getElementById("editTenantForm").addEventListener("submit", (e) => {
+      document.getElementById("editTenantForm")?.addEventListener("submit", (e) => {
         e.preventDefault();
         const fd = new FormData(e.target);
         t.name = String(fd.get("name") || "").trim();
@@ -5286,7 +5834,7 @@
         `).join("");
     }
 
-    document.getElementById("financeRoomSelect").addEventListener("change", renderFinance);
+    document.getElementById("financeRoomSelect")?.addEventListener("change", renderFinance);
 
     function deleteExpense(id) {
       state.expenses = state.expenses.filter(e => e.id !== id);
@@ -5301,7 +5849,7 @@
       const ov = document.getElementById("modalOverlay");
       ov.classList.remove("hidden");
       ov.classList.add("flex");
-      lucide.createIcons();
+      if (window.lucide && typeof window.lucide.createIcons === "function") window.lucide.createIcons();
     }
 
     function closeModal() {
@@ -5309,7 +5857,7 @@
       ov.classList.add("hidden");
       ov.classList.remove("flex");
     }
-    document.getElementById("modalClose").addEventListener("click", closeModal);
+    document.getElementById("modalClose")?.addEventListener("click", closeModal);
 
     function openEditRoomModal(roomId) {
       if (!requirePerm("canEditRoomPrice", "Sửa giá phòng & thiết bị")) return;
@@ -5403,7 +5951,7 @@
           </div>
         </form>
       `);
-      document.getElementById("editRoomForm").addEventListener("submit", (e) => {
+      document.getElementById("editRoomForm")?.addEventListener("submit", (e) => {
         e.preventDefault();
         const fd = new FormData(e.target);
         const newStatus = fd.get("status");
@@ -5481,7 +6029,7 @@
           </div>
         </form>
       `);
-      document.getElementById("editRoomNoteForm").addEventListener("submit", (e) => {
+      document.getElementById("editRoomNoteForm")?.addEventListener("submit", (e) => {
         e.preventDefault();
         const raw = String(new FormData(e.target).get("customNote") || "").trim();
         r.customNote = (raw && raw !== DEFAULT_ROOM_NOTES.join("\n")) ? raw : "";
@@ -5581,7 +6129,7 @@
         czWrap.classList.toggle("hidden", zSel.value !== "__CUSTOM__");
       });
 
-      document.getElementById("addRoomForm").addEventListener("submit", (e) => {
+      document.getElementById("addRoomForm")?.addEventListener("submit", (e) => {
         e.preventDefault();
         const fd = new FormData(e.target);
         const id = String(fd.get("id") || "").trim().toUpperCase();
@@ -5631,7 +6179,7 @@
         }
       });
     }
-    document.getElementById("btnAddRoom").addEventListener("click", openAddRoomModal);
+    document.getElementById("btnAddRoom")?.addEventListener("click", openAddRoomModal);
 
     function openAddTenantModal(defaultRoomId) {
       if (!requirePerm("canManageTenants", "Thêm / cập nhật người thuê")) return;
@@ -5761,7 +6309,7 @@
       selEl.addEventListener("change", syncModeBox);
       syncModeBox();
 
-      document.getElementById("addTenantForm").addEventListener("submit", (e) => {
+      document.getElementById("addTenantForm")?.addEventListener("submit", (e) => {
         e.preventDefault();
         const fd = new FormData(e.target);
         const r = state.rooms.find(x => x.id === fd.get("roomId"));
@@ -5805,9 +6353,9 @@
         showToast(mode === "replace" ? `Đã thay khách mới vào phòng ${r.id} (khách cũ đã được bảo toàn trong Lịch sử)` : `Đã thêm khách vào phòng ${r.id}`);
       });
     }
-    document.getElementById("btnAddTenant").addEventListener("click", () => openAddTenantModal(""));
+    document.getElementById("btnAddTenant")?.addEventListener("click", () => openAddTenantModal(""));
 
-    document.getElementById("btnAddExpense").addEventListener("click", () => {
+    document.getElementById("btnAddExpense")?.addEventListener("click", () => {
       openModal("Thêm khoản chi vận hành", `
         <form id="addExpenseForm" class="space-y-3 text-sm">
           <div>
@@ -5824,7 +6372,7 @@
           </div>
         </form>
       `);
-      document.getElementById("addExpenseForm").addEventListener("submit", (e) => {
+      document.getElementById("addExpenseForm")?.addEventListener("submit", (e) => {
         e.preventDefault();
         const fd = new FormData(e.target);
         state.expenses.unshift({
@@ -5953,14 +6501,14 @@
       URL.revokeObjectURL(url);
     }
 
-    document.getElementById("btnExportBackup").addEventListener("click", () => {
+    document.getElementById("btnExportBackup")?.addEventListener("click", () => {
       const env = DataStore.exportEnvelope(state);
       const stamp = new Date().toISOString().slice(0, 16).replace(/[:T]/g, "-");
       downloadFile(`tdhouse-backup-v${SCHEMA_VERSION}-${stamp}.json`, JSON.stringify(env, null, 2), "application/json");
       showToast(`Đã sao lưu JSON (v${SCHEMA_VERSION}, ${env.roomCount} phòng, checksum ${env.checksum})`);
     });
 
-    document.getElementById("btnResetData").addEventListener("click", () => {
+    document.getElementById("btnResetData")?.addEventListener("click", () => {
       state.rooms = structuredClone(INITIAL_ROOMS);
       state.expenses = structuredClone(INITIAL_EXPENSES);
       state.pccc = structuredClone(INITIAL_PCCC);
@@ -5970,7 +6518,7 @@
       showToast("Đã khôi phục dữ liệu Excel gốc");
     });
 
-    document.getElementById("btnExportBillingCsv").addEventListener("click", () => {
+    document.getElementById("btnExportBillingCsv")?.addEventListener("click", () => {
       const m = state.currentMonth;
       const headers = ["STT", "Phòng", "Khách thuê", "Ngày chốt", "Khoảng thời gian", "Tiền phòng + Rác", "Điện cũ", "Điện mới", "Tiêu thụ (kW)", "Tiền điện", "Tiền nước", "Internet", "Xe điện", "Nợ cũ", "Khoản khác", "Tổng cộng (VNĐ)", "Số lần gửi HĐ", "Lần gửi gần nhất", "Trạng thái thanh toán", "Ngày thanh toán"];
       let sumRoom = 0, sumElec = 0, sumWat = 0, sumNet = 0, sumEbike = 0, sumDebt = 0, sumOther = 0, sumAll = 0;
@@ -6006,7 +6554,7 @@
       showToast("Đã xuất file Excel bảng thu tháng " + m);
     });
 
-    document.getElementById("btnExportTenantsCsv").addEventListener("click", () => {
+    document.getElementById("btnExportTenantsCsv")?.addEventListener("click", () => {
       const headers = ["STT", "Phòng", "Họ và Tên", "Ngày sinh", "Giới tính", "Số điện thoại", "Số CCCD", "Quê quán (CCCD)", "Nơi thường trú (CCCD)", "Số GPLX", "Nghề nghiệp", "Nơi làm việc", "Ghi chú", "Ngày đến", "Ngày đi", "Số ngày", "Tình trạng phòng", "Biển số xe", "Chủng loại", "Màu sắc", "Chủ xe giấy đăng ký", "Trạng thái tạm trú"];
       const rows = [];
       let stt = 1;
@@ -6072,7 +6620,7 @@
         </div>
       `;
     }
-    document.getElementById("taxPeriodSelect").addEventListener("change", renderTaxSummary);
+    document.getElementById("taxPeriodSelect")?.addEventListener("change", renderTaxSummary);
 
     function renderVehiclesAndPccc() {
       const q = document.getElementById("searchVehicle").value.trim().toLowerCase();
@@ -6132,7 +6680,7 @@
         </div>
       `).join("");
     }
-    document.getElementById("searchVehicle").addEventListener("input", renderVehiclesAndPccc);
+    document.getElementById("searchVehicle")?.addEventListener("input", renderVehiclesAndPccc);
     const btnExpVeh = document.getElementById("btnExportVehiclesExcel");
     if (btnExpVeh) {
       btnExpVeh.addEventListener("click", () => {
@@ -6160,7 +6708,7 @@
       renderVehiclesAndPccc();
     }
 
-    document.getElementById("btnAddPcccItem").addEventListener("click", () => {
+    document.getElementById("btnAddPcccItem")?.addEventListener("click", () => {
       openModal("Thêm nhân sự / Thiết bị PCCC", `
         <form id="pcccForm" class="space-y-3 text-sm">
           <div>
@@ -6188,7 +6736,7 @@
           </div>
         </form>
       `);
-      document.getElementById("pcccForm").addEventListener("submit", (e) => {
+      document.getElementById("pcccForm")?.addEventListener("submit", (e) => {
         e.preventDefault();
         const fd = new FormData(e.target);
         const tp = fd.get("type");
@@ -6207,7 +6755,7 @@
       });
     });
 
-    document.getElementById("btnRemindUnpaid").addEventListener("click", () => {
+    document.getElementById("btnRemindUnpaid")?.addEventListener("click", () => {
       const m = state.currentMonth;
       const unpaid = state.rooms.filter(r => r.status !== "vacant" && !getRecord(r, m).paid);
       openModal(`Nhắc nộp tiền kỳ ${m} (${unpaid.length} phòng)`, unpaid.length === 0
@@ -6241,7 +6789,7 @@
       fallbackCopy(txt, r.id);
     }
 
-    document.getElementById("btnExportVneidCsv").addEventListener("click", () => {
+    document.getElementById("btnExportVneidCsv")?.addEventListener("click", () => {
       const headers = ["STT", "Phòng", "Họ và Tên", "Ngày sinh", "Giới tính", "Số CCCD/ĐDCN", "Số điện thoại", "Quê quán", "Nơi thường trú", "Nghề nghiệp", "Cơ quan / Công ty", "Ngày đến lưu trú", "Tình trạng khai báo"];
       const rows = [];
       let stt = 1;
@@ -6264,7 +6812,7 @@
       showToast("Đã xuất file Excel mẫu khai báo lưu trú VNeID");
     });
 
-    document.getElementById("btnExportTaxCsv").addEventListener("click", () => {
+    document.getElementById("btnExportTaxCsv")?.addEventListener("click", () => {
       const period = document.getElementById("taxPeriodSelect").value;
       const months = getMonthsForTaxPeriod(period);
       const headers = ["STT", "Phòng", "Doanh thu thuê phòng chịu thuế (VNĐ)", "Điện/Nước/Mạng/Xe thu hộ (VNĐ)", "Tổng hóa đơn (VNĐ)", "Đã thu thực tế (VNĐ)", "Thuế HKD ước tính 10% (VNĐ)"];
@@ -6635,7 +7183,7 @@
         </form>
       `);
 
-      document.getElementById("tenantDocsForm").addEventListener("submit", (e) => {
+      document.getElementById("tenantDocsForm")?.addEventListener("submit", (e) => {
         e.preventDefault();
         const fd = new FormData(e.target);
         t.cccd = String(fd.get("cccd") || "").trim();
@@ -6719,7 +7267,7 @@
       renderTenants();
     }
 
-    document.getElementById("btnImportTenantDocs").addEventListener("click", () => {
+    document.getElementById("btnImportTenantDocs")?.addEventListener("click", () => {
       openModal("Nhập / Cập nhật hàng loạt từ Excel hoặc CSV", `
         <div class="space-y-3 text-sm">
           <p class="text-xs text-slate-600">Chọn file <strong>.xlsx, .xls hoặc .csv</strong> có các cột như: <em>Phòng, Họ tên, SĐT, CCCD, Bằng lái (GPLX), Biển số, Đăng ký xe</em>. Hệ thống sẽ tự khớp theo Phòng + Họ tên để cập nhật hoặc thêm khách mới.</p>
@@ -6730,7 +7278,7 @@
           </div>
         </div>
       `);
-      document.getElementById("excelImportInput").addEventListener("change", (e) => {
+      document.getElementById("excelImportInput")?.addEventListener("change", (e) => {
         const file = e.target.files[0];
         if (!file) return;
         if (typeof XLSX === "undefined") {
@@ -7054,10 +7602,22 @@
         vehicles:  isDemo || isOwnerOrAdmin || hasPerm("khach_thue") || hasPerm("chot_so")
       };
 
-      document.querySelectorAll(".nav-btn").forEach(btn => {
-        const t = btn.dataset.tab;
-        btn.classList.toggle("hidden", !tabPerms[t]);
+      document.querySelectorAll(".subnav-pill").forEach(btn => {
+        const t = btn.dataset.subtab;
+        if (t && t in tabPerms) btn.classList.toggle("hidden", !tabPerms[t]);
       });
+      document.querySelectorAll("#mainNav .nav-btn").forEach(btn => {
+        const g = btn.dataset.group;
+        if (g === "people") {
+          btn.classList.toggle("hidden", !(tabPerms.tenants || tabPerms.contracts));
+        } else if (g === "billing_group") {
+          btn.classList.toggle("hidden", !(tabPerms.billing || tabPerms.invoice));
+        } else {
+          const t = btn.dataset.tab;
+          btn.classList.toggle("hidden", !tabPerms[t]);
+        }
+      });
+      if (typeof syncNavGroupsUI === "function") syncNavGroupsUI(state.activeTab);
       document.querySelectorAll(".mnav-btn").forEach(btn => {
         const t = btn.dataset.mtab;
         if (t && t in tabPerms) {
@@ -7091,7 +7651,7 @@
         const firstAllowed = Object.keys(tabPerms).find(k => tabPerms[k]) || "billing";
         state.activeTab = firstAllowed;
         document.querySelectorAll(".tab-panel").forEach(p => p.classList.toggle("hidden", p.id !== `tab-${firstAllowed}`));
-        document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("tab-active", b.dataset.tab === firstAllowed));
+        if (typeof syncNavGroupsUI === "function") syncNavGroupsUI(firstAllowed);
       }
     }
 
@@ -7112,7 +7672,7 @@
             </div>
           </form>
         `);
-        document.getElementById("pinVerifyForm").addEventListener("submit", (e) => {
+        document.getElementById("pinVerifyForm")?.addEventListener("submit", (e) => {
           e.preventDefault();
           const pin = new FormData(e.target).get("pin");
           if (pin === target.pin) {
@@ -7152,7 +7712,7 @@
       return openAccessControlModal(editEmailOrIdx);
     }
 
-    document.getElementById("btnStaffPermissions").addEventListener("click", () => openStaffModal());
+    document.getElementById("btnStaffPermissions")?.addEventListener("click", () => openStaffModal());
 
     function renderContracts() {
       const kpiEl = document.getElementById("contractKpis");
@@ -7353,7 +7913,7 @@
         </form>
       `);
 
-      document.getElementById("roomContractForm").addEventListener("submit", (e) => {
+      document.getElementById("roomContractForm")?.addEventListener("submit", (e) => {
         e.preventDefault();
         const fd = new FormData(e.target);
         c.contractNo = String(fd.get("contractNo") || "").trim();
@@ -7647,7 +8207,7 @@
       const next = !document.body.classList.contains("dark-mode");
       localStorage.setItem("nha_tro_thuy_duong_dark", next ? "1" : "0");
       applyDarkModeFromStorage();
-      if (window.lucide) lucide.createIcons();
+      if (window.lucide && typeof window.lucide.createIcons === "function") window.lucide.createIcons();
     }
 
     async function downloadInvoicePng() {
@@ -7875,7 +8435,7 @@
       renderFinance();
       renderTaxSummary();
       renderVehiclesAndPccc();
-      lucide.createIcons();
+      if (window.lucide && typeof window.lucide.createIcons === "function") window.lucide.createIcons();
     }
 
     const mMonthEl = document.getElementById("mobileMonthSelect");
@@ -8290,14 +8850,14 @@
         document.getElementById("authLoginBody").classList.add("hidden");
         document.getElementById("authUnauthorizedBody").classList.remove("hidden");
         document.getElementById("unauthEmailText").textContent = `Tài khoản ${norm} hiện đang bị TẠM KHÓA (DISABLED).`;
-        if (window.lucide) lucide.createIcons();
+        if (window.lucide && typeof window.lucide.createIcons === "function") window.lucide.createIcons();
         return;
       }
       if (resolved.status === "UNAUTHORIZED") {
         document.getElementById("authLoginBody").classList.add("hidden");
         document.getElementById("authUnauthorizedBody").classList.remove("hidden");
         document.getElementById("unauthEmailText").textContent = `Email: ${norm}`;
-        if (window.lucide) lucide.createIcons();
+        if (window.lucide && typeof window.lucide.createIcons === "function") window.lucide.createIcons();
         return;
       }
 
@@ -8420,7 +8980,7 @@
         landing.style.setProperty("display", "flex", "important");
       }
       window.scrollTo({ top: 0, behavior: "smooth" });
-      if (window.lucide) lucide.createIcons();
+      if (window.lucide && typeof window.lucide.createIcons === "function") window.lucide.createIcons();
     }
 
     function showLoginOverlay() {
@@ -8438,7 +8998,7 @@
         overlay.style.setProperty("display", "flex", "important");
       }
       initGoogleOAuthIfConfigured();
-      if (window.lucide) lucide.createIcons();
+      if (window.lucide && typeof window.lucide.createIcons === "function") window.lucide.createIcons();
       setTimeout(() => { document.getElementById("loginEmailInput")?.focus(); }, 60);
     }
 
@@ -8504,7 +9064,7 @@
         renderAll();
       }
       renderAdminRolePreviewBar();
-      if (window.lucide) lucide.createIcons();
+      if (window.lucide && typeof window.lucide.createIcons === "function") window.lucide.createIcons();
     }
 
     function updateMaintBadge() {
@@ -8539,10 +9099,17 @@
         : "";
       const members = Array.isArray(r.tenants) && r.tenants.length ? r.tenants : [];
       const historySorted = [...(r.history || [])].sort((a, b) => parseMonthIndex(b.month) - parseMonthIndex(a.month));
+      const historyRecent6 = historySorted.slice(0, 6);
+      const tpRange = (typeof getBillingPeriodRange === "function") ? getBillingPeriodRange(r, curRec, m) : null;
+      const tpRangeText = (tpRange && tpRange.startFull && tpRange.endFull) ? `Từ ngày ${tpRange.startFull} đến ngày ${tpRange.endFull}` : escapeHtmlNote(curRec.period || m);
       const myReqs = (state.maintenanceRequests || []).filter(req => req.roomId === r.id);
       const notesLines = getRoomNotesText(r).split("\n").filter(Boolean);
 
       root.innerHTML = `
+        <div class="grid grid-cols-2 gap-2.5">
+          <button type="button" onclick="document.getElementById('tenantMaintForm')?.scrollIntoView({behavior:'smooth',block:'center'})" class="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-2xl bg-amber-500 hover:bg-amber-600 text-slate-900 font-extrabold text-xs sm:text-sm shadow-sm transition">🔧 Báo hỏng / Yêu cầu</button>
+          <a href="https://zalo.me/0975408105" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-2xl bg-[#059669] hover:bg-[#047857] text-white font-extrabold text-xs sm:text-sm shadow-sm transition">💬 Liên hệ Zalo</a>
+        </div>
         <section class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
           <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
             <h2 class="text-sm font-extrabold uppercase tracking-wide text-slate-900">1. Thông tin phòng & Hợp đồng</h2>
@@ -8569,7 +9136,8 @@
           </div>
           <div class="p-4 rounded-xl bg-emerald-50 border border-emerald-200 flex flex-wrap items-center justify-between gap-2">
             <div>
-              <div class="text-xs font-semibold text-emerald-800">Tổng tiền cần thanh toán kỳ ${escapeHtmlNote(curRec.period || m)}</div>
+              <div class="text-xs font-semibold text-emerald-800">Tổng tiền cần thanh toán kỳ ${m}</div>
+              <div class="text-[11px] font-bold text-emerald-700 mt-0.5">Kỳ tính phí: ${tpRangeText}</div>
               <div class="text-2xl font-extrabold text-emerald-900">${fmtVND(curRec.total)}</div>
             </div>
             <div class="text-xs text-emerald-800 space-y-0.5">
@@ -8582,7 +9150,7 @@
             <table class="w-full text-left border-collapse text-xs">
               <thead><tr><th class="py-2 px-2.5">Kỳ</th><th class="py-2 px-2.5 text-center">Điện</th><th class="py-2 px-2.5 text-right">Tiền điện</th><th class="py-2 px-2.5 text-right">Nước/DV</th><th class="py-2 px-2.5 text-right">Tổng</th><th class="py-2 px-2.5 text-center">TT</th></tr></thead>
               <tbody class="divide-y divide-slate-200">
-                ${historySorted.map(h => `
+                ${historyRecent6.map(h => `
                   <tr>
                     <td class="py-2 px-2.5 font-bold">${h.month}</td>
                     <td class="py-2 px-2.5 text-center">${h.elecOld ?? 0}→${h.elecNew ?? '—'}</td>
@@ -8605,6 +9173,7 @@
               <div>Ngân hàng: <strong>${escapeHtmlNote(bank.bankName || 'Liên hệ chủ trọ')}</strong></div>
               <div>Số TK: <strong class="text-emerald-700 text-sm">${escapeHtmlNote(bank.accountNo || '—')}</strong></div>
               <div>Nội dung CK: <strong>Tien phong ${r.id} T${m}</strong></div>
+              ${bank.accountNo ? `<button type="button" onclick="navigator.clipboard?.writeText('${escapeHtmlNote(bank.accountNo)}').then(()=>showToast('Đã sao chép số tài khoản!'))" class="mt-2 inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">📋 Sao chép số TK</button>` : ''}
             </div>
           </div>
           <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-2.5">
@@ -9607,7 +10176,7 @@
 
     document.getElementById("forgotPasswordForm")?.addEventListener("submit", submitForgotPasswordRequest);
 
-    document.getElementById("emailLoginForm").addEventListener("submit", (e) => {
+    document.getElementById("emailLoginForm")?.addEventListener("submit", (e) => {
       e.preventDefault();
       loginViaGoogleAppsScript(
         document.getElementById("loginEmailInput").value,
@@ -9616,15 +10185,17 @@
     });
 
     window.addEventListener("DOMContentLoaded", () => {
-      loadState();
-      applyDarkModeFromStorage();
-      renderAll();
-      applyAuthRoute();
-      if (getSessionUser()) {
-        loadFromGoogleSheets();
-      } else {
-        setCloudSyncStatus("synced", "Chờ đăng nhập");
-      }
+      try { loadState(); } catch (e) { console.error("[init:loadState]", e); }
+      try { applyDarkModeFromStorage(); } catch (e) { console.error("[init:darkMode]", e); }
+      try { renderAll(); } catch (e) { console.error("[init:renderAll]", e); }
+      try { applyAuthRoute(); } catch (e) { console.error("[init:applyAuthRoute]", e); }
+      try {
+        if (typeof getSessionUser === "function" && getSessionUser()) {
+          loadFromGoogleSheets();
+        } else {
+          setCloudSyncStatus("synced", "Chờ đăng nhập");
+        }
+      } catch (e) { console.error("[init:sync]", e); }
       try {
         const manifest = {
           name: "Quản Lý Nhà trọ Thùy Dương",
