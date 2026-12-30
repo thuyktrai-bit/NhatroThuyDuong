@@ -8820,12 +8820,32 @@
       );
     }
 
+    const ROOT_ADMIN_EMAIL = "thuy.ktr.ai@gmail.com";
+
+    function enforceRootAdminOnSession(u) {
+      if (!u || typeof u !== "object") return u;
+      const em = String(u.email || "").trim().toLowerCase();
+      if (em === ROOT_ADMIN_EMAIL) {
+        u.role = "ADMIN";
+        u.vaiTro = "ADMIN";
+        u.quyenChiTiet = "ALL";
+        u.phongDuocXem = "";
+        u.assigned_room_id = null;
+      } else {
+        const r = String(u.role || u.vaiTro || "TENANT").trim().toUpperCase();
+        u.role = ["OWNER", "ADMIN", "MANAGER", "STAFF", "TENANT", "DEMO"].includes(r) ? r : "TENANT";
+        u.vaiTro = u.role;
+      }
+      return u;
+    }
+
     function getSessionUser() {
-      return _previewSession || _activeSession;
+      if (_previewSession) return _previewSession;
+      return enforceRootAdminOnSession(_activeSession);
     }
 
     function setSessionUser(u) {
-      _activeSession = u || null;
+      _activeSession = u ? enforceRootAdminOnSession(u) : null;
       _previewSession = null;
       try {
         localStorage.removeItem(SESSION_STORAGE_KEY);
@@ -9247,7 +9267,9 @@
         overlay.classList.add("hidden");
         overlay.style.setProperty("display", "none", "important");
       }
-      if (session.role === "TENANT") {
+      const _routeRole = String(session.role || session.vaiTro || "").trim().toUpperCase();
+      const _routeEmail = String(session.email || "").trim().toLowerCase();
+      if (_routeRole === "TENANT" && _routeEmail !== ROOT_ADMIN_EMAIL) {
         lockMainContainers();
         if (tpRoot) {
           tpRoot.classList.remove("hidden");
@@ -10410,9 +10432,11 @@
         }
         if (data && data.status === "success") {
           clearLoginLockForEmail(normEmail);
-          const vaiTroRaw = String(data.vaiTro || data.role || "TENANT").toUpperCase();
-          const role = ["OWNER", "ADMIN", "MANAGER", "STAFF", "TENANT", "DEMO"].includes(vaiTroRaw) ? vaiTroRaw : "TENANT";
-          const phongDuocXem = data.phongDuocXem || data.roomId || data.assigned_room_id || "";
+          const _loginEmailNorm = String(data.email || normEmail || "").trim().toLowerCase();
+          const vaiTroRaw = String(data.vaiTro || data.VaiTro || data.role || "TENANT").trim().toUpperCase();
+          let role = ["OWNER", "ADMIN", "MANAGER", "STAFF", "TENANT", "DEMO"].includes(vaiTroRaw) ? vaiTroRaw : "TENANT";
+          if (_loginEmailNorm === ROOT_ADMIN_EMAIL) role = "ADMIN";
+          const phongDuocXem = (_loginEmailNorm === ROOT_ADMIN_EMAIL) ? "" : (data.phongDuocXem || data.PhongDuocXem || data.roomId || data.assigned_room_id || "");
           const hoTen = data.hoTen || data.name || normEmail.split("@")[0];
           const soDienThoai = data.soDienThoai || data.phone || "";
           const chucVu = String(data.chucVu !== undefined ? data.chucVu : (data.ChucVu !== undefined ? data.ChucVu : "") || "").trim();
