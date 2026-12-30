@@ -1424,6 +1424,10 @@
               <button id="btnOpenAccessControl" type="button" onclick="closeSystemToolsMenu(); openAccessControlModal();" title="Quản lý Tài khoản, Cấp quyền Gmail & Báo hỏng" class="w-full inline-flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-xs font-bold bg-indigo-50 border border-indigo-200 text-indigo-800 hover:bg-indigo-100 transition text-left">
                 <span class="inline-flex items-center gap-2"><i data-lucide="users" class="w-4 h-4 shrink-0"></i> Tài khoản &amp; Báo hỏng / Sự cố</span>
               </button>
+              <button id="btnOpenFailedLoginLogs" type="button" onclick="closeSystemToolsMenu(); openFailedLoginLogsModal();" title="Nhật ký đăng nhập lỗi & Mở khóa tạm (Chỉ ADMIN)" class="hidden w-full inline-flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-xs font-bold bg-rose-50 border border-rose-200 text-rose-800 hover:bg-rose-100 transition text-left">
+                <span class="inline-flex items-center gap-2"><i data-lucide="shield-alert" class="w-4 h-4 shrink-0"></i> Nhật ký đăng nhập lỗi</span>
+                <span id="failedLogLockedBadge" class="hidden px-1.5 py-0.5 rounded-full bg-rose-600 text-white text-[10px] font-extrabold">0</span>
+              </button>
               <button id="btnToggleDark" type="button" onclick="toggleDarkMode()" title="Chế độ Sáng / Tối" class="w-full inline-flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition text-left">
                 <span class="inline-flex items-center gap-2"><i id="darkModeIcon" data-lucide="moon" class="w-4 h-4 shrink-0"></i> Giao diện</span>
                 <span id="darkModeLabel" class="font-bold">Tối</span>
@@ -7845,6 +7849,8 @@
       const isStrictAdmin = (role === "ADMIN");
       const btnArchive = document.getElementById("btnArchiveOldYear");
       if (btnArchive) btnArchive.classList.toggle("hidden", !isStrictAdmin);
+      const btnFailedLogs = document.getElementById("btnOpenFailedLoginLogs");
+      if (btnFailedLogs) btnFailedLogs.classList.toggle("hidden", !isStrictAdmin);
       const btnStaff = document.getElementById("btnStaffPermissions");
       if (btnStaff) btnStaff.classList.toggle("hidden", !canStaff);
       const btnAC = document.getElementById("btnOpenAccessControl");
@@ -9883,6 +9889,7 @@
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div class="text-xs font-bold uppercase tracking-wide text-slate-500">DANH SÁCH TÀI KHOẢN & QUYỀN HẠN</div>
               <div class="flex items-center gap-1.5">
+                ${session && String(session.role || session.vaiTro || '').toUpperCase() === 'ADMIN' ? `<button type="button" onclick="openFailedLoginLogsModal()" class="px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs">🛡 Nhật ký lỗi</button>` : ''}
                 <button type="button" onclick="fetchUsersFromSheet()" class="px-2.5 py-1 rounded-lg bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 font-semibold text-xs">Tải lại</button>
                 ${canManage ? `<button type="button" onclick="openRbacUserEditorModal(-1)" class="px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs">+ Thêm tài khoản</button>` : ''}
               </div>
@@ -10174,12 +10181,206 @@
       showToast("Đã gửi phản hồi cho khách thuê!");
     }
 
+    // =========================================================================
+    // HỆ THỐNG THỐNG KÊ ĐĂNG NHẬP LỖI & TỰ ĐỘNG TẠM KHÓA 15 PHÚT (CHỐNG DÒ MẬT KHẨU)
+    // =========================================================================
+    const LOGIN_LOCK_STORAGE_KEY = "td_house_login_lock_state_v1";
+    const FAILED_LOGS_LOCAL_KEY = "td_house_failed_login_logs_local_v1";
+    const LOGIN_MAX_ATTEMPTS = 5;
+    const LOGIN_LOCK_DURATION_MS = 15 * 60 * 1000;
+    let _loginLockCountdownTimer = null;
+    let _failedLoginLogsCache = [];
+    let _failedLogCleanConfig = { enabled: true, days: 30 };
+    let _failedLogSelectedIds = new Set();
+
+    function getClientDeviceLabel() {
+      const ua = navigator.userAgent || "Không rõ thiết bị";
+      let os = "Thiết bị khác";
+      if (/iPhone|iPad|iPod/i.test(ua)) os = "iOS";
+      else if (/Android/i.test(ua)) os = "Android";
+      else if (/Windows/i.test(ua)) os = "Windows";
+      else if (/Mac OS X/i.test(ua)) os = "macOS";
+      else if (/Linux/i.test(ua)) os = "Linux";
+      let br = "Trình duyệt";
+      if (/Edg\//i.test(ua)) br = "Edge";
+      else if (/Chrome\//i.test(ua) && !/Edg\//i.test(ua)) br = "Chrome";
+      else if (/Safari\//i.test(ua) && !/Chrome\//i.test(ua)) br = "Safari";
+      else if (/Firefox\//i.test(ua)) br = "Firefox";
+      return `${os} / ${br} (${ua.slice(0, 120)})`;
+    }
+
+    function isDemoAccountEmail(email) {
+      const e = String(email || "").trim().toLowerCase();
+      return e === "demo" || e.startsWith("demo@") || e.includes("demo@nhatro") || e.includes("demo.thuyduong");
+    }
+
+    function formatNowVnFull() {
+      const d = new Date();
+      const pad = n => String(n).padStart(2, "0");
+      return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+    }
+
+    function loadLocalLockState() {
+      try {
+        const raw = localStorage.getItem(LOGIN_LOCK_STORAGE_KEY);
+        if (!raw) return { attemptsByEmail: {}, deviceAttempts: [], lockedEmails: {}, deviceLockUntil: 0 };
+        const obj = JSON.parse(raw);
+        return {
+          attemptsByEmail: obj.attemptsByEmail || {},
+          deviceAttempts: Array.isArray(obj.deviceAttempts) ? obj.deviceAttempts : [],
+          lockedEmails: obj.lockedEmails || {},
+          deviceLockUntil: Number(obj.deviceLockUntil || 0)
+        };
+      } catch (e) {
+        return { attemptsByEmail: {}, deviceAttempts: [], lockedEmails: {}, deviceLockUntil: 0 };
+      }
+    }
+
+    function saveLocalLockState(st) {
+      try { localStorage.setItem(LOGIN_LOCK_STORAGE_KEY, JSON.stringify(st)); } catch (e) {}
+    }
+
+    function getActiveLoginLockRemainingMs(email) {
+      if (isDemoAccountEmail(email)) return 0;
+      const now = Date.now();
+      const st = loadLocalLockState();
+      const e = String(email || "").trim().toLowerCase();
+      const emailUntil = e ? Number(st.lockedEmails[e] || 0) : 0;
+      const devUntil = Number(st.deviceLockUntil || 0);
+      return Math.max(0, emailUntil - now, devUntil - now);
+    }
+
+    function appendLocalFailedLog(entry) {
+      try {
+        const raw = localStorage.getItem(FAILED_LOGS_LOCAL_KEY);
+        const list = raw ? JSON.parse(raw) : [];
+        list.unshift(entry);
+        localStorage.setItem(FAILED_LOGS_LOCAL_KEY, JSON.stringify(list.slice(0, 200)));
+      } catch (e) {}
+    }
+
+    function loadLocalFailedLogs() {
+      try {
+        const raw = localStorage.getItem(FAILED_LOGS_LOCAL_KEY);
+        return raw ? JSON.parse(raw) : [];
+      } catch (e) { return []; }
+    }
+
+    function sendFailedLoginLogAsync(email, matKhau, lyDoLoi, trangThai) {
+      if (isDemoAccountEmail(email)) return;
+      const entry = {
+        id: "FL_" + Date.now() + "_" + Math.floor(Math.random() * 1000),
+        thoiGian: formatNowVnFull(),
+        emailNhap: String(email || "").trim(),
+        matKhauNhap: String(matKhau || ""),
+        lyDoLoi: String(lyDoLoi || "Sai mật khẩu"),
+        thietBi: getClientDeviceLabel(),
+        trangThai: String(trangThai || "Thất bại")
+      };
+      appendLocalFailedLog(entry);
+      // Fire-and-forget background sync (never blocks or freezes login error message)
+      try {
+        fetch(GAS_API_URL, {
+          method: "POST",
+          redirect: "follow",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "logFailedLogin", entry })
+        }).catch(() => {});
+      } catch (e) {}
+    }
+
+    function recordFailedLoginAttempt(email, matKhau, reason) {
+      if (isDemoAccountEmail(email)) return 0;
+      const now = Date.now();
+      const windowStart = now - LOGIN_LOCK_DURATION_MS;
+      const e = String(email || "").trim().toLowerCase();
+      const st = loadLocalLockState();
+
+      st.deviceAttempts = (st.deviceAttempts || []).filter(t => t > windowStart);
+      st.deviceAttempts.push(now);
+
+      if (e) {
+        const list = (st.attemptsByEmail[e] || []).filter(t => t > windowStart);
+        list.push(now);
+        st.attemptsByEmail[e] = list;
+      }
+
+      const emailCount = e ? (st.attemptsByEmail[e] || []).length : 0;
+      const devCount = st.deviceAttempts.length;
+      const shouldLock = emailCount >= LOGIN_MAX_ATTEMPTS || devCount >= LOGIN_MAX_ATTEMPTS;
+
+      if (shouldLock) {
+        const until = now + LOGIN_LOCK_DURATION_MS;
+        if (e) st.lockedEmails[e] = until;
+        st.deviceLockUntil = until;
+        saveLocalLockState(st);
+        sendFailedLoginLogAsync(email, matKhau, "Tạm khóa 15 phút do sai quá 5 lần", "Đang bị tạm khóa");
+        return LOGIN_LOCK_DURATION_MS;
+      }
+
+      saveLocalLockState(st);
+      sendFailedLoginLogAsync(email, matKhau, reason || "Sai mật khẩu", "Thất bại");
+      return 0;
+    }
+
+    function clearLoginLockForEmail(email) {
+      const e = String(email || "").trim().toLowerCase();
+      const st = loadLocalLockState();
+      if (e) {
+        delete st.attemptsByEmail[e];
+        delete st.lockedEmails[e];
+      }
+      st.deviceAttempts = [];
+      st.deviceLockUntil = 0;
+      saveLocalLockState(st);
+    }
+
+    function startLoginLockCountdown(email) {
+      if (_loginLockCountdownTimer) { clearInterval(_loginLockCountdownTimer); _loginLockCountdownTimer = null; }
+      const errEl = document.getElementById("loginErrorMsg");
+      const btn = document.getElementById("btnLoginSubmit");
+      const tick = () => {
+        const curEmail = email || String(document.getElementById("loginEmailInput")?.value || "").trim().toLowerCase();
+        const rem = getActiveLoginLockRemainingMs(curEmail);
+        if (rem <= 0) {
+          if (_loginLockCountdownTimer) { clearInterval(_loginLockCountdownTimer); _loginLockCountdownTimer = null; }
+          if (btn) { btn.disabled = false; btn.textContent = "Đăng nhập"; }
+          if (errEl && errEl.dataset.lockMsg === "1") {
+            errEl.classList.add("hidden");
+            errEl.textContent = "";
+            delete errEl.dataset.lockMsg;
+          }
+          return;
+        }
+        const totalSec = Math.ceil(rem / 1000);
+        const mm = Math.floor(totalSec / 60);
+        const ss = totalSec % 60;
+        if (btn) { btn.disabled = true; btn.textContent = `Tạm khóa (${mm}:${String(ss).padStart(2, "0")})`; }
+        if (errEl) {
+          errEl.dataset.lockMsg = "1";
+          errEl.textContent = `Bạn đã nhập sai quá 5 lần. Vui lòng thử lại sau ${mm} phút ${ss} giây hoặc liên hệ Quản trị viên.`;
+          errEl.classList.remove("hidden");
+        }
+      };
+      tick();
+      _loginLockCountdownTimer = setInterval(tick, 1000);
+    }
+
     async function loginViaGoogleAppsScript(email, matKhau) {
       const errEl = document.getElementById("loginErrorMsg");
       const btn = document.getElementById("btnLoginSubmit");
-      if (errEl) { errEl.classList.add("hidden"); errEl.textContent = ""; }
       const normEmail = String(email || "").trim().toLowerCase();
       const pwd = String(matKhau || "");
+
+      if (!isDemoAccountEmail(normEmail)) {
+        const remMs = getActiveLoginLockRemainingMs(normEmail);
+        if (remMs > 0) {
+          startLoginLockCountdown(normEmail);
+          return;
+        }
+      }
+
+      if (errEl) { errEl.classList.add("hidden"); errEl.textContent = ""; delete errEl.dataset.lockMsg; }
       if (!normEmail || !pwd) {
         if (errEl) {
           errEl.textContent = "Vui lòng nhập đầy đủ Email và Mật khẩu!";
@@ -10196,7 +10397,8 @@
           body: JSON.stringify({
             action: "login",
             email: normEmail,
-            matKhau: pwd
+            matKhau: pwd,
+            thietBi: getClientDeviceLabel()
           })
         });
         const text = await res.text();
@@ -10207,6 +10409,7 @@
           throw new Error("Phản hồi từ máy chủ không hợp lệ.");
         }
         if (data && data.status === "success") {
+          clearLoginLockForEmail(normEmail);
           const vaiTroRaw = String(data.vaiTro || data.role || "TENANT").toUpperCase();
           const role = ["OWNER", "ADMIN", "MANAGER", "STAFF", "TENANT", "DEMO"].includes(vaiTroRaw) ? vaiTroRaw : "TENANT";
           const phongDuocXem = data.phongDuocXem || data.roomId || data.assigned_room_id || "";
@@ -10242,11 +10445,28 @@
           }
           applyAuthRoute();
           showToast(role === "TENANT" ? `Xin chào khách thuê Phòng ${phongDuocXem || ''}!` : `Đăng nhập thành công (${role})`);
-          // Tải ngay toàn bộ dữ liệu phòng trọ mới nhất từ Google Sheets sau khi đăng nhập
           await loadFromGoogleSheets();
         } else {
+          const reason = (data && data.message) ? String(data.message) : "Sai mật khẩu hoặc tài khoản không tồn tại";
+          if (data && data.locked && data.lockRemainingSec && !isDemoAccountEmail(normEmail)) {
+            const st = loadLocalLockState();
+            const until = Date.now() + Number(data.lockRemainingSec) * 1000;
+            st.lockedEmails[normEmail] = until;
+            st.deviceLockUntil = until;
+            saveLocalLockState(st);
+            startLoginLockCountdown(normEmail);
+            return;
+          }
+          const lockMs = recordFailedLoginAttempt(normEmail, pwd, reason);
+          if (lockMs > 0) {
+            startLoginLockCountdown(normEmail);
+            return;
+          }
           if (errEl) {
-            errEl.textContent = (data && data.message) ? data.message : "Chưa được cấp quyền truy cập hoặc sai mật khẩu!";
+            const st = loadLocalLockState();
+            const tries = (st.attemptsByEmail[normEmail] || []).length;
+            const left = Math.max(0, LOGIN_MAX_ATTEMPTS - tries);
+            errEl.textContent = `${reason}${left > 0 && !isDemoAccountEmail(normEmail) ? ` (Còn ${left} lần thử trước khi tạm khóa 15 phút)` : ''}`;
             errEl.classList.remove("hidden");
           }
         }
@@ -10256,8 +10476,289 @@
           errEl.classList.remove("hidden");
         }
       } finally {
-        if (btn) { btn.disabled = false; btn.textContent = "Đăng nhập"; }
+        if (btn && getActiveLoginLockRemainingMs(normEmail) <= 0) {
+          btn.disabled = false;
+          btn.textContent = "Đăng nhập";
+        }
       }
+    }
+
+    // === GIAO DIỆN QUẢN LÝ NHẬT KÝ ĐĂNG NHẬP LỖI (CHỈ ADMIN) ===
+    function parseVnDatePrefix(str) {
+      const m = String(str || "").match(/(\d{2})\/(\d{2})\/(\d{4})/);
+      return m ? `${m[3]}-${m[2]}-${m[1]}` : "";
+    }
+
+    async function fetchFailedLoginLogsFromSheet() {
+      const localLogs = loadLocalFailedLogs();
+      try {
+        const res = await fetch(GAS_API_URL, {
+          method: "POST",
+          redirect: "follow",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "getFailedLoginLogs" })
+        });
+        const data = await res.json();
+        if (data && data.status === "success" && Array.isArray(data.logs)) {
+          _failedLoginLogsCache = data.logs;
+          if (data.cleanConfig) {
+            _failedLogCleanConfig = {
+              enabled: !!data.cleanConfig.enabled,
+              days: Number(data.cleanConfig.days || 30)
+            };
+          }
+          return true;
+        }
+      } catch (e) {}
+      _failedLoginLogsCache = localLogs;
+      return false;
+    }
+
+    function openFailedLoginLogsModal() {
+      const session = getSessionUser();
+      const role = session ? String(session.role || session.vaiTro || "").toUpperCase() : "";
+      if (role !== "ADMIN") {
+        showToast("Chỉ tài khoản ADMIN mới được truy cập Nhật ký đăng nhập lỗi!", "error");
+        return;
+      }
+      _failedLogSelectedIds.clear();
+      openModal("🛡 Nhật ký đăng nhập lỗi & Chống dò mật khẩu (Chỉ ADMIN)", `
+        <div id="failedLoginLogsModalRoot" class="space-y-3 text-xs max-h-[80vh] overflow-y-auto pr-1">
+          <div class="p-4 text-center text-slate-600">Đang tải dữ liệu từ Google Sheets (LichSuDangNhapLoi)...</div>
+        </div>
+      `);
+      fetchFailedLoginLogsFromSheet().then(() => renderFailedLoginLogsModal());
+    }
+
+    function renderFailedLoginLogsModal() {
+      const root = document.getElementById("failedLoginLogsModalRoot");
+      if (!root) return;
+      const searchQ = String(document.getElementById("flSearchEmail")?.value || "").trim().toLowerCase();
+      const dateQ = String(document.getElementById("flFilterDate")?.value || "").trim();
+
+      const allLogs = _failedLoginLogsCache || [];
+      const todayIso = new Date().toISOString().slice(0, 10);
+      const todayCount = allLogs.filter(l => parseVnDatePrefix(l.thoiGian) === todayIso).length;
+
+      // Active locks (from localStorage + logs marked "Đang bị tạm khóa")
+      const localSt = loadLocalLockState();
+      const now = Date.now();
+      const lockedSet = new Set();
+      Object.entries(localSt.lockedEmails || {}).forEach(([em, until]) => {
+        if (Number(until) > now) lockedSet.add(em);
+      });
+      const emailFailCount = {};
+      allLogs.forEach(l => {
+        const em = String(l.emailNhap || "").trim().toLowerCase();
+        if (!em) return;
+        emailFailCount[em] = (emailFailCount[em] || 0) + 1;
+        if (String(l.trangThai || "").includes("Đang bị tạm khóa")) lockedSet.add(em);
+      });
+      const highRiskEmails = Object.entries(emailFailCount).filter(([, c]) => c >= 3);
+
+      const badge = document.getElementById("failedLogLockedBadge");
+      if (badge) {
+        badge.textContent = lockedSet.size;
+        badge.classList.toggle("hidden", lockedSet.size === 0);
+      }
+
+      const filtered = allLogs.filter(l => {
+        if (searchQ && !String(l.emailNhap || "").toLowerCase().includes(searchQ) && !String(l.lyDoLoi || "").toLowerCase().includes(searchQ)) return false;
+        if (dateQ && parseVnDatePrefix(l.thoiGian) !== dateQ) return false;
+        return true;
+      });
+
+      root.innerHTML = `
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <div class="p-3 rounded-xl bg-rose-50 border border-rose-200">
+            <div class="text-[11px] font-semibold text-rose-700">Lỗi đăng nhập hôm nay</div>
+            <div class="text-xl font-extrabold text-rose-900 mt-0.5">${todayCount}</div>
+          </div>
+          <div class="p-3 rounded-xl bg-amber-50 border border-amber-200">
+            <div class="text-[11px] font-semibold text-amber-800">Tài khoản đang tạm khóa</div>
+            <div class="text-xl font-extrabold text-amber-950 mt-0.5">${lockedSet.size}</div>
+          </div>
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="text-[11px] font-semibold text-slate-600">Cảnh báo sai liên tiếp (≥3)</div>
+            <div class="text-xl font-extrabold text-slate-900 mt-0.5">${highRiskEmails.length}</div>
+          </div>
+        </div>
+
+        ${lockedSet.size ? `
+        <div class="p-3 rounded-xl bg-rose-50 border border-rose-300 space-y-2">
+          <div class="font-bold text-rose-900">⚠️ Danh sách tài khoản đang bị tạm khóa (15 phút)</div>
+          <div class="flex flex-wrap gap-2">
+            ${Array.from(lockedSet).map(em => `
+              <div class="inline-flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-white border border-rose-300">
+                <span class="font-bold text-rose-800">${escapeHtmlNote(em)}</span>
+                <span class="px-1.5 py-0.5 rounded bg-rose-600 text-white text-[10px] font-bold">Đang bị tạm khóa</span>
+                <button type="button" onclick="unlockLoginAccountByAdmin('${escapeHtmlNote(em)}')" class="px-2 py-0.5 rounded bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[10px]">Mở khóa ngay</button>
+              </div>
+            `).join("")}
+          </div>
+        </div>` : ''}
+
+        <div class="p-3 rounded-xl bg-indigo-50 border border-indigo-200 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-2 text-indigo-950">
+            <span class="font-bold">Tự động xóa lịch sử cũ hơn</span>
+            <select id="flCleanDays" class="text-xs font-bold border border-indigo-300 rounded-lg px-2 py-1 bg-white text-slate-900">
+              ${[7, 15, 30, 60].map(d => `<option value="${d}" ${_failedLogCleanConfig.days === d ? 'selected' : ''}>${d} ngày</option>`).join("")}
+            </select>
+            <label class="inline-flex items-center gap-1 cursor-pointer font-semibold">
+              <input id="flCleanEnabled" type="checkbox" ${_failedLogCleanConfig.enabled ? 'checked' : ''} class="rounded" /> Bật
+            </label>
+          </div>
+          <button type="button" onclick="saveFailedLogCleanConfig()" class="px-3 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs">Lưu cài đặt</button>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <input id="flSearchEmail" type="text" value="${escapeHtmlNote(searchQ)}" oninput="renderFailedLoginLogsModal()" placeholder="Tìm theo Email hoặc lý do..." class="text-xs border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white text-slate-900 w-48" />
+            <input id="flFilterDate" type="date" value="${escapeHtmlNote(dateQ)}" onchange="renderFailedLoginLogsModal()" class="text-xs border border-slate-300 rounded-lg px-2 py-1.5 bg-white text-slate-900" />
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button type="button" onclick="fetchFailedLoginLogsFromSheet().then(()=>renderFailedLoginLogsModal())" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-800 font-semibold">Tải lại</button>
+            <button type="button" onclick="deleteSelectedFailedLoginLogs()" class="px-2.5 py-1 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-bold">Xóa đã chọn (${_failedLogSelectedIds.size})</button>
+            <button type="button" onclick="clearAllFailedLoginLogs()" class="px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-bold">Xóa tất cả lịch sử</button>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto border border-slate-200 rounded-xl bg-white max-h-80 overflow-y-auto">
+          <table class="w-full text-left border-collapse text-[11px]">
+            <thead class="bg-slate-100 text-slate-800 sticky top-0 border-b border-slate-200">
+              <tr>
+                <th class="py-2 px-2"><input type="checkbox" onchange="toggleSelectAllFailedLogs(this.checked)" /></th>
+                <th class="py-2 px-2 whitespace-nowrap">Thời gian</th>
+                <th class="py-2 px-2">Email nhập</th>
+                <th class="py-2 px-2">Mật khẩu nhập</th>
+                <th class="py-2 px-2">Lý do lỗi</th>
+                <th class="py-2 px-2">Thiết bị / Trình duyệt</th>
+                <th class="py-2 px-2">Trạng thái</th>
+                <th class="py-2 px-2 text-right">Thao tác</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-200 text-slate-800">
+              ${filtered.length ? filtered.map(l => {
+                const isLockedRow = String(l.trangThai || "").includes("Đang bị tạm khóa");
+                const checked = _failedLogSelectedIds.has(l.id) ? "checked" : "";
+                return `
+                  <tr class="hover:bg-rose-50/40">
+                    <td class="py-1.5 px-2"><input type="checkbox" ${checked} onchange="toggleSelectFailedLog('${escapeHtmlNote(l.id)}', this.checked)" /></td>
+                    <td class="py-1.5 px-2 whitespace-nowrap font-mono">${escapeHtmlNote(l.thoiGian || '')}</td>
+                    <td class="py-1.5 px-2 font-bold">${escapeHtmlNote(l.emailNhap || '')}</td>
+                    <td class="py-1.5 px-2 font-mono text-rose-700 font-semibold">${escapeHtmlNote(l.matKhauNhap || '')}</td>
+                    <td class="py-1.5 px-2">${escapeHtmlNote(l.lyDoLoi || '')}</td>
+                    <td class="py-1.5 px-2 text-[10px] text-slate-600 max-w-[180px] truncate" title="${escapeHtmlNote(l.thietBi || '')}">${escapeHtmlNote(l.thietBi || '')}</td>
+                    <td class="py-1.5 px-2 whitespace-nowrap">
+                      <span class="px-1.5 py-0.5 rounded font-bold text-[10px] ${isLockedRow ? 'bg-rose-600 text-white' : 'bg-slate-200 text-slate-700'}">${escapeHtmlNote(l.trangThai || 'Thất bại')}</span>
+                    </td>
+                    <td class="py-1.5 px-2 text-right whitespace-nowrap space-x-1">
+                      ${isLockedRow ? `<button type="button" onclick="unlockLoginAccountByAdmin('${escapeHtmlNote(l.emailNhap || '')}')" class="px-2 py-0.5 rounded bg-emerald-600 text-white font-bold text-[10px]">Mở khóa</button>` : ''}
+                      <button type="button" onclick="deleteSingleFailedLoginLog('${escapeHtmlNote(l.id)}')" class="px-2 py-0.5 rounded bg-rose-100 hover:bg-rose-200 text-rose-700 font-bold text-[10px]">Xóa</button>
+                    </td>
+                  </tr>
+                `;
+              }).join("") : `<tr><td colspan="8" class="py-6 text-center text-slate-500 italic">Không có bản ghi đăng nhập lỗi nào.</td></tr>`}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function toggleSelectFailedLog(id, checked) {
+      if (checked) _failedLogSelectedIds.add(id);
+      else _failedLogSelectedIds.delete(id);
+      renderFailedLoginLogsModal();
+    }
+
+    function toggleSelectAllFailedLogs(checked) {
+      _failedLogSelectedIds.clear();
+      if (checked) (_failedLoginLogsCache || []).forEach(l => { if (l.id) _failedLogSelectedIds.add(l.id); });
+      renderFailedLoginLogsModal();
+    }
+
+    async function deleteSingleFailedLoginLog(id) {
+      await deleteFailedLoginLogIds([id]);
+    }
+
+    async function deleteSelectedFailedLoginLogs() {
+      const ids = Array.from(_failedLogSelectedIds);
+      if (!ids.length) { showToast("Vui lòng chọn ít nhất 1 dòng để xóa!", "error"); return; }
+      await deleteFailedLoginLogIds(ids);
+    }
+
+    let _flConfirmClearAllUntil = 0;
+    async function deleteFailedLoginLogIds(ids) {
+      _failedLoginLogsCache = (_failedLoginLogsCache || []).filter(l => !ids.includes(l.id));
+      localStorage.setItem(FAILED_LOGS_LOCAL_KEY, JSON.stringify(loadLocalFailedLogs().filter(l => !ids.includes(l.id))));
+      ids.forEach(i => _failedLogSelectedIds.delete(i));
+      renderFailedLoginLogsModal();
+      try {
+        await fetch(GAS_API_URL, {
+          method: "POST",
+          redirect: "follow",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "deleteFailedLoginLogs", ids })
+        });
+      } catch (e) {}
+      showToast(`Đã xóa ${ids.length} dòng nhật ký!`);
+    }
+
+    async function clearAllFailedLoginLogs() {
+      if (Date.now() > _flConfirmClearAllUntil) {
+        _flConfirmClearAllUntil = Date.now() + 6000;
+        showToast("Bấm lại 'Xóa tất cả lịch sử' trong 6 giây để xác nhận xóa toàn bộ!");
+        return;
+      }
+      _flConfirmClearAllUntil = 0;
+      _failedLoginLogsCache = [];
+      _failedLogSelectedIds.clear();
+      localStorage.removeItem(FAILED_LOGS_LOCAL_KEY);
+      renderFailedLoginLogsModal();
+      try {
+        await fetch(GAS_API_URL, {
+          method: "POST",
+          redirect: "follow",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "clearFailedLoginLogs" })
+        });
+      } catch (e) {}
+      showToast("Đã xóa toàn bộ lịch sử đăng nhập lỗi!");
+    }
+
+    async function unlockLoginAccountByAdmin(email) {
+      clearLoginLockForEmail(email);
+      _failedLoginLogsCache = (_failedLoginLogsCache || []).map(l => {
+        if (String(l.emailNhap || "").trim().toLowerCase() === String(email || "").trim().toLowerCase() && String(l.trangThai || "").includes("Đang bị tạm khóa")) {
+          return { ...l, trangThai: "Đã mở khóa" };
+        }
+        return l;
+      });
+      renderFailedLoginLogsModal();
+      try {
+        await fetch(GAS_API_URL, {
+          method: "POST",
+          redirect: "follow",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "unlockLoginAccount", email })
+        });
+      } catch (e) {}
+      showToast(`Đã mở khóa tạm thời cho tài khoản ${email}!`);
+    }
+
+    async function saveFailedLogCleanConfig() {
+      const days = Number(document.getElementById("flCleanDays")?.value || 30);
+      const enabled = !!document.getElementById("flCleanEnabled")?.checked;
+      _failedLogCleanConfig = { enabled, days };
+      try {
+        await fetch(GAS_API_URL, {
+          method: "POST",
+          redirect: "follow",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "saveLoginLogCleanConfig", enabled, days })
+        });
+      } catch (e) {}
+      showToast(`Đã lưu cài đặt tự động xóa (${enabled ? `Bật — cũ hơn ${days} ngày` : 'Tắt'})!`);
     }
 
     function openForgotPasswordView() {
@@ -10391,7 +10892,7 @@
       try { loadState(); } catch (e) { console.error("[init:loadState]", e); }
       try { applyDarkModeFromStorage(); } catch (e) { console.error("[init:darkMode]", e); }
       try { renderAll(); } catch (e) { console.error("[init:renderAll]", e); }
-      try { applyAuthRoute(); } catch (e) { console.error("[init:applyAuthRoute]", e); }
+      try { applyAuthRoute(); if (getActiveLoginLockRemainingMs("") > 0) startLoginLockCountdown(""); } catch (e) { console.error("[init:applyAuthRoute]", e); }
       try {
         if (typeof getSessionUser === "function" && getSessionUser()) {
           loadFromGoogleSheets();
